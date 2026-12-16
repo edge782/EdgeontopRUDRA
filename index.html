@@ -107,8 +107,8 @@ footer{font-size:12px;color:var(--mu)}
 <section>
  <h2>Real-data backtest: signal kitna sahi raha</h2>
  <button id="btb" style="font:inherit;color:inherit;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer">Test chalao (har timeframe)</button>
- <div id="bt" style="margin-top:10px"></div>
- <style>#bt table{width:100%;border-collapse:collapse}#bt td,#bt th{padding:6px 4px;border-top:1px solid var(--bd);text-align:left;font-weight:400}#bt small{display:block;color:var(--mu);font-size:11px}</style>
+ <div id="btr" style="margin-top:10px"></div>
+ <style>#btr table{width:100%;border-collapse:collapse}#btr td,#btr th{padding:6px 4px;border-top:1px solid var(--bd);text-align:left;font-weight:400}#btr small{display:block;color:var(--mu);font-size:11px}</style>
 </section>
 
 <footer>Ye indicator-based signal hai, guarantee nahi. Pehle paper trade aur backtest karo, aur stop-loss zaroor lagao.</footer>
@@ -264,7 +264,7 @@ async function load(){
 }
 
 async function backtest(){
- const out=$('bt'),btn=$('btb'),HZ=4,rows=[];
+ const out=$('btr'),btn=$('btb'),HZ=4,rows=[];
  btn.disabled=true;
  const cell=([w,n])=>{if(!n)return'<td>—</td>';const p=w/n*100;return`<td style="color:${p>=60?'var(--buy)':p<50?'var(--sell)':'var(--wait)'}"><b>${p.toFixed(0)}%</b><small>${n} signals</small></td>`};
  for(const t of Object.keys(LSP)){
