@@ -58,6 +58,40 @@ h2{font-size:14px;margin:0 0 10px;color:var(--mu);font-weight:600}
 .tk small{display:block;color:var(--mu);font-size:11px}
 footer{font-size:12px;color:var(--mu)}
 @media(prefers-reduced-motion:reduce){.nd,.hb i{transition:none}}
+body{background:radial-gradient(900px 420px at 90% -100px,color-mix(in srgb,var(--wait) 16%,transparent),transparent),radial-gradient(700px 420px at -10% 8%,color-mix(in srgb,var(--buy) 11%,transparent),transparent),var(--bg);background-attachment:fixed}
+section,header{border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+header{position:sticky;top:8px;z-index:5;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--s) 88%,transparent)}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--wait)}
+#vd{text-align:center;padding:22px 14px;background:linear-gradient(135deg,var(--s),color-mix(in srgb,var(--wait) 14%,var(--s)))}
+#vd[data-v=buy]{border-color:var(--buy);background:linear-gradient(135deg,var(--s),color-mix(in srgb,var(--buy) 22%,var(--s)))}
+#vd[data-v=sell]{border-color:var(--sell);background:linear-gradient(135deg,var(--s),color-mix(in srgb,var(--sell) 22%,var(--s)))}
+.tk button{border-radius:14px;border-top:3px solid var(--bd)}
+.tk button[aria-pressed=true]{border-color:var(--wait);box-shadow:0 0 0 2px color-mix(in srgb,var(--wait) 35%,transparent)}
+.chh{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:4px}
+.lg{font-size:11px;color:var(--mu)}.lg i{display:inline-block;width:10px;height:3px;margin:0 4px 2px 8px;border-radius:2px}
+.l1{background:#f2b84b}.l2{background:#5aa9ff}.l3{background:#b48cff}
+.ch canvas{width:100%;height:330px;display:block;border-radius:10px;background:var(--s2)}
+.mom{font-size:12.5px;color:var(--mu);margin-top:8px}.sm{font-size:12px}
+#fab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 7px;border:0;border-radius:14px 0 0 14px;background:linear-gradient(180deg,var(--wait),#e8892b);color:#1a1200;font:700 11px system-ui;cursor:pointer;box-shadow:-4px 6px 18px rgba(0,0,0,.35)}
+#fab:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+#sp{position:fixed;z-index:30;right:0;top:0;bottom:0;width:min(430px,100%);overflow:auto;background:var(--s);border-left:1px solid var(--bd);padding:14px;box-shadow:-12px 0 40px rgba(0,0,0,.45)}
+#sp[hidden]{display:none}
+.sph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:17px}
+.sph button{font:inherit;color:inherit;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer}
+.spi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.spi label{font-size:12px;color:var(--mu)}
+.spi input{width:100%;margin-top:4px;background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit}
+.sv{text-align:center;padding:16px;border-radius:14px;margin-bottom:10px;background:var(--s2);border:1px solid var(--bd)}
+.sv .v{font-size:34px}
+.sv[data-v=buy]{border-color:var(--buy)}.sv[data-v=buy] .v{color:var(--buy)}
+.sv[data-v=sell]{border-color:var(--sell)}.sv[data-v=sell] .v{color:var(--sell)}
+.sv[data-v=wait] .v{color:var(--wait)}
+.lv{margin:10px 0}
+.tfr{display:grid;grid-template-columns:36px 92px 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+.tfr .chip{margin:0;text-align:center}.tfr small{color:var(--mu);font-size:12px}
+.wn{margin:8px 0;padding:8px 10px;border-left:3px solid var(--wait);background:var(--s2);border-radius:6px;font-size:13px}
+@media(max-width:560px){main{padding-right:50px}}
 </style>
 </head>
 <body>
@@ -70,6 +104,12 @@ footer{font-size:12px;color:var(--mu)}
  </div>
 </header>
 <div class="tk" id="tk"></div>
+
+<section class="ch">
+ <div class="chh"><h2 id="cht">Chart</h2><div class="lg"><i class="l1"></i>EMA9<i class="l2"></i>EMA15<i class="l3"></i>EMA50</div></div>
+ <canvas id="cv" role="img" aria-label="Candlestick chart"></canvas>
+ <div class="mom" id="mom"></div>
+</section>
 
 <section id="vd" data-v="wait">
  <div class="v" id="vt">…</div>
@@ -100,7 +140,7 @@ footer{font-size:12px;color:var(--mu)}
 </section>
 
 <section>
- <h2>Candle patterns (last closed candles)</h2>
+ <h2>Candle + chart patterns</h2>
  <div id="pt"></div>
 </section>
 
@@ -113,6 +153,14 @@ footer{font-size:12px;color:var(--mu)}
 
 <footer>Ye indicator-based signal hai, guarantee nahi. Pehle paper trade aur backtest karo, aur stop-loss zaroor lagao.</footer>
 </main>
+
+<button id="fab" aria-label="Scalp signal kholo" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Scalp</button>
+<aside id="sp" hidden role="dialog" aria-label="Scalp signal">
+ <div class="sph"><b>Scalp setup</b><button id="spx" aria-label="Band karo">Band</button></div>
+ <div class="spi"><label>Stoploss (pts)<input id="slp" type="number" value="30" min="1"></label><label>Target 1<input id="t1p" type="number" value="60" min="1"></label><label>Target 2<input id="t2p" type="number" value="70" min="1"></label></div>
+ <div id="scb" class="mu">Scalp icon dabate hi data aayega…</div>
+ <p class="mu sm">1 point = 1 price unit maana hai (BTC/ETH/Gold me $1). Alag chahiye to upar ke number badal do. Ye signal guarantee nahi hai.</p>
+</aside>
 
 <script>
 const H=[{r:'https://data-api.binance.vision/api/v3',w:'wss://data-stream.binance.vision',d:'@depth20@1000ms'},{r:'https://api.binance.com/api/v3',w:'wss://stream.binance.com:9443',d:'@depth20@1000ms'}];
@@ -130,43 +178,57 @@ function rsi(c,n=14){let g=0,l=0;for(let i=1;i<=n;i++){const d=c[i]-c[i-1];d>0?g
  return l?100-100/(1+g/l):100}
 
 function pats(k){
- const n=k.length,c=k[n-1],p=k[n-2],q=k[n-3],o=[];
- const body=x=>Math.abs(x.c-x.o),rng=x=>(x.h-x.l)||1e-9,up=x=>x.c>x.o,dn=x=>x.c<x.o;
- const uw=x=>x.h-Math.max(x.o,x.c),lw=x=>Math.min(x.o,x.c)-x.l;
- if(body(c)<=rng(c)*.1)o.push(['Doji (confusion)',0]);
- if(body(c)>0&&lw(c)>=body(c)*2&&uw(c)<=body(c)*.5)o.push(['Hammer',1]);
- if(body(c)>0&&uw(c)>=body(c)*2&&lw(c)<=body(c)*.5)o.push(['Shooting star',-1]);
+ const n=k.length;if(n<4)return[];
+ const c=k[n-1],p=k[n-2],q=k[n-3],o=[];
+ const bd=x=>Math.abs(x.c-x.o),rg=x=>(x.h-x.l)||1e-9,up=x=>x.c>x.o,dn=x=>x.c<x.o,mid=x=>(x.o+x.c)/2;
+ const uw=x=>x.h-Math.max(x.o,x.c),lw=x=>Math.min(x.o,x.c)-x.l,big=x=>bd(x)>rg(x)*.6;
+ const dr=n>=7?k[n-2].c-k[n-7].c:0,dT=dr<0,uT=dr>0;
+ if(bd(c)<=rg(c)*.1)o.push(['Doji (confusion)',0]);
+ if(dT&&bd(c)>0&&lw(c)>=bd(c)*2&&uw(c)<=bd(c)*.5)o.push(['Hammer (neeche se bounce)',1]);
+ if(uT&&bd(c)>0&&uw(c)>=bd(c)*2&&lw(c)<=bd(c)*.5)o.push(['Shooting star (upar se reject)',-1]);
  if(dn(p)&&up(c)&&c.c>=p.o&&c.o<=p.c)o.push(['Bullish engulfing',1]);
  if(up(p)&&dn(c)&&c.c<=p.o&&c.o>=p.c)o.push(['Bearish engulfing',-1]);
- if(up(c)&&up(p)&&up(q)&&c.c>p.c&&p.c>q.c)o.push(['3 green candles ek ke baad ek',1]);
- if(dn(c)&&dn(p)&&dn(q)&&c.c<p.c&&p.c<q.c)o.push(['3 red candles ek ke baad ek',-1]);
+ if(dT&&dn(q)&&big(q)&&bd(p)<=bd(q)*.4&&up(c)&&c.c>mid(q))o.push(['Morning star',1]);
+ if(uT&&up(q)&&big(q)&&bd(p)<=bd(q)*.4&&dn(c)&&c.c<mid(q))o.push(['Evening star',-1]);
+ if(dT&&dn(p)&&big(p)&&up(c)&&c.o<p.c&&c.c>mid(p)&&c.c<p.o)o.push(['Piercing line',.8]);
+ if(uT&&up(p)&&big(p)&&dn(c)&&c.o>p.c&&c.c<mid(p)&&c.c>p.o)o.push(['Dark cloud cover',-.8]);
+ if(dT&&dn(p)&&big(p)&&up(c)&&c.o>p.c&&c.c<p.o)o.push(['Bullish harami',.5]);
+ if(uT&&up(p)&&big(p)&&dn(c)&&c.o<p.c&&c.c>p.o)o.push(['Bearish harami',-.5]);
+ if(dT&&dn(p)&&up(c)&&Math.abs(p.l-c.l)<=rg(c)*.05)o.push(['Tweezer bottom',.6]);
+ if(uT&&up(p)&&dn(c)&&Math.abs(p.h-c.h)<=rg(c)*.05)o.push(['Tweezer top',-.6]);
+ if([q,p,c].every(x=>bd(x)>rg(x)*.5)){
+  if(up(c)&&up(p)&&up(q)&&c.c>p.c&&p.c>q.c)o.push(['3 green candles ek ke baad ek',1]);
+  if(dn(c)&&dn(p)&&dn(q)&&c.c<p.c&&p.c<q.c)o.push(['3 red candles ek ke baad ek',-1])}
+ if(bd(c)>=rg(c)*.9)o.push([up(c)?'Bullish marubozu (strong)':'Bearish marubozu (strong)',up(c)?.5:-.5]);
+ if(c.h<p.h&&c.l>p.l)o.push(['Inside bar (breakout aane wala)',0]);
  return o}
 
-function analyse(){
- const cl=K.map(k=>k.c),n=cl.length,px=cl[n-1];
+function analyse(Kx=K,lv=1){
+ const cl=Kx.map(k=>k.c),n=cl.length,px=cl[n-1];
  const e9=emaS(cl,9),e15=emaS(cl,15),e50=emaS(cl,50)[n-1],e200=emaS(cl,200)[n-1];
- const kc=K.filter(k=>k.x),m=kc.length,F=[];
+ const kc=Kx.filter(k=>k.x),m=kc.length,F=[],S=struct(kc);
  const bull=e9[n-1]>e15[n-1],up3=bull&&e9[n-4]<=e15[n-4],dn3=!bull&&e9[n-4]>=e15[n-4];
  let t=(px>e50?.25:-.25)+(px>e200?.25:-.25)+(bull?.3:-.3);
  if(up3)t+=.2;if(dn3)t-=.2;
- F.push(['Trend (EMA)',30,clip(t),`EMA9 ${bull?'upar':'neeche'} EMA15${up3||dn3?' (abhi cross hua)':''}, price ${px>e200?'upar':'neeche'} EMA200`]);
+ F.push(['Trend (EMA)',25,clip(t),`EMA9 ${bull?'upar':'neeche'} EMA15${up3||dn3?' (abhi cross hua)':''}, price ${px>e200?'upar':'neeche'} EMA200`]);
  const r=rsi(cl);
- F.push(['RSI',15,clip(r>70?-.6:r<30?.6:(r-50)/50*.5),`RSI ${r.toFixed(0)}${r>70?' (overbought)':r<30?' (oversold)':''}`]);
+ F.push(['RSI',10,clip(r>70?-.6:r<30?.6:(r-50)/50*.5),`RSI ${r.toFixed(0)}${r>70?' (overbought)':r<30?' (oversold)':''}`]);
  const lc=kc[m-1],av=kc.slice(m-21,m-1).reduce((s,k)=>s+k.v,0)/20,vr=lc.v/av,dr=lc.c>=lc.o?1:-1;
- F.push(['Volume',15,dr*clip((vr-.7)/1.3,.1,1),`Last candle ${dr>0?'green':'red'}, volume average ka ${vr.toFixed(1)}x`]);
+ F.push(['Volume',10,dr*clip((vr-.7)/1.3,.1,1),`Last candle ${dr>0?'green':'red'}, volume average ka ${vr.toFixed(1)}x`]);
  const P=pats(kc);
  F.push(['Candle pattern',15,clip(P.reduce((s,p)=>s+p[1],0)),P.length?P.map(p=>p[0]).join(', '):'Koi khaas pattern nahi']);
+ F.push(['Structure + chart pattern',20,S.s,S.N[0]||'Swing data kam hai']);
  const l5=kc.slice(-5),tr=l5.reduce((s,k)=>s+k.tb,0)/l5.reduce((s,k)=>s+k.v,0);
  F.push(['Buyer pressure',10,clip((tr-.5)*5),`Pichhli 5 candles me ${(tr*100).toFixed(0)}% buying`]);
- const bt=book.b+book.a,im=bt?(book.b-book.a)/bt:0;
- F.push(['Order book',10,clip(im*2),bt?`Bids ${(50+im*50).toFixed(0)}%, asks ${(50-im*50).toFixed(0)}%`:'Data aa raha hai…']);
+ const bt=lv?book.b+book.a:0,im=bt?(book.b-book.a)/bt:0;
+ F.push(['Order book',5,clip(im*2),bt?`Bids ${(50+im*50).toFixed(0)}%, asks ${(50-im*50).toFixed(0)}%`:'Data aa raha hai…']);
  let s=0;
  if(ext.fg!=null)s+=ext.fg<=25?.5:ext.fg>=75?-.5:0;
  if(ext.fr!=null)s+=ext.fr>5e-4?-.5:ext.fr<-3e-4?.5:0;
  F.push(['Sentiment',5,clip(s),`Fear & Greed ${ext.fg??'—'}, funding ${ext.fr!=null?(ext.fr*100).toFixed(3)+'%':'—'}`]);
  const sc=F.reduce((a,f)=>a+f[1]*f[2],0);
  const bp=(tr*.6+(.5+im/2)*.4)*100;
- return{px,F,P,sc,bp}}
+ return{px,F,P,S,sc,bp}}
 
 function render(){
  if(K.length<210)return;
@@ -192,7 +254,9 @@ function render(){
  $('lsl').textContent=ext.ls!=null?`Long ${(ext.ls/(1+ext.ls)*100).toFixed(0)}% accounts`:'';
  $('fl').innerHTML=a.F.map(f=>{const x=f[2],c=f[1]*x,col=x>=0?'var(--buy)':'var(--sell)';
   return `<div class="f"><div><b>${f[0]}</b><small>${f[3]}</small></div><div class="bar"><i style="left:${x>=0?50:50+x*50}%;width:${Math.abs(x)*50}%;background:${col}"></i></div><span style="color:${col}">${sgn(c)}${c.toFixed(0)}</span></div>`}).join('');
- $('pt').innerHTML=a.P.length?a.P.map(p=>`<span class="chip ${p[1]>0?'p':p[1]<0?'n':'z'}">${p[0]}</span>`).join(''):'<span class="mu">Abhi koi pattern nahi bana.</span>';
+ const cc=p=>`<span class="chip ${p[1]>0?'p':p[1]<0?'n':'z'}">${p[0]}</span>`,al=[...a.P,...a.S.cp];
+ $('pt').innerHTML=(al.length?al.map(cc).join(''):'<span class="mu">Abhi koi pattern nahi bana.</span>')+a.S.N.map(x=>`<div class="mu sm">${x}</div>`).join('');
+ draw(a);
 }
 
 const COINS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold (XAUUSD)']];
@@ -257,7 +321,7 @@ async function load(){
    const r=await fetch(`${hs()[i].r}/klines?symbol=${sym}&interval=${tf}&limit=300`);
    if(!r.ok)throw 0;
    K=(await r.json()).map(a=>({t:a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4],v:+a[5],tb:+a[9],x:a[6]<Date.now()}));
-   hi=i;if(sym!=='XAUUSDT')sh=i;connect();extra();mark();tickers();return;
+   hi=i;if(sym!=='XAUUSDT')sh=i;connect();extra();mark();tickers();if(!$('sp').hidden)scalpRun();return;
   }catch(e){}
  }
  st('Data nahi mila. Internet check karo, phir page refresh karo.',1);
@@ -281,7 +345,7 @@ async function backtest(){
    const t1=(px>E[2][i]?.25:-.25)+(px>E[3][i]?.25:-.25)+(bu?.3:-.3)+(u3?.2:0)-(d3?.2:0);
    const r=rsi(cl.slice(0,i+1)),av=C.slice(i-20,i).reduce((s,k)=>s+k.v,0)/20,dr=px>=C[i].o?1:-1;
    const l5=C.slice(i-4,i+1),tr=l5.reduce((s,k)=>s+k.tb,0)/l5.reduce((s,k)=>s+k.v,0);
-   const sc=(30*clip(t1)+15*clip(r>70?-.6:r<30?.6:(r-50)/50*.5)+15*dr*clip((C[i].v/av-.7)/1.3,.1,1)+15*clip(pats(C.slice(i-2,i+1)).reduce((s,p)=>s+p[1],0))+10*clip((tr-.5)*5))/85*100;
+   const sc=(25*clip(t1)+10*clip(r>70?-.6:r<30?.6:(r-50)/50*.5)+10*dr*clip((C[i].v/av-.7)/1.3,.1,1)+15*clip(pats(C.slice(i-6,i+1)).reduce((s,p)=>s+p[1],0))+20*struct(C.slice(Math.max(0,i-119),i+1)).s+10*clip((tr-.5)*5))/90*100;
    const g=cl[i+HZ]-px;N++;if(g>0)up++;
    if(sc>=30){const w=g>0?1:0;R.b[0]+=w;R.b[1]++;if(sc>=55){R.x[0]+=w;R.x[1]++}}
    else if(sc<=-30){const w=g<0?1:0;R.s[0]+=w;R.s[1]++;if(sc<=-55){R.x[0]+=w;R.x[1]++}}
@@ -289,8 +353,104 @@ async function backtest(){
   rows.push(`<tr><td><b>${t}</b></td>${cell(R.b)}${cell(R.s)}${cell(R.x)}<td>${(up/N*100).toFixed(0)}%</td></tr>`);
  }
  btn.disabled=false;
- out.innerHTML=rows.length?`<table><tr class="mu"><th>TF</th><th>Buy</th><th>Sell</th><th>Strong</th><th>Market up</th></tr>${rows.join('')}</table><p class="mu" style="font-size:12px;margin:8px 0 0">Test: signal ke 4 candle baad price us direction me gaya ya nahi (fees/slippage ginti me nahi). Order book aur sentiment ka history nahi milta, isliye sirf candle-based 85% hissa test hua. Buy ka hit-rate "Market up" se, aur Sell ka (100 - Market up) se upar ho tabhi edge hai. Signals aapas me overlap karte hain, isliye asli sample dikhne se chhota hai.</p>`:'<span class="mu">Data nahi mila. Internet check karo.</span>';
+ out.innerHTML=rows.length?`<table><tr class="mu"><th>TF</th><th>Buy</th><th>Sell</th><th>Strong</th><th>Market up</th></tr>${rows.join('')}</table><p class="mu" style="font-size:12px;margin:8px 0 0">Test: signal ke 4 candle baad price us direction me gaya ya nahi (fees/slippage ginti me nahi). Order book aur sentiment ka history nahi milta, isliye sirf candle-based 90% hissa test hua. Buy ka hit-rate "Market up" se, aur Sell ka (100 - Market up) se upar ho tabhi edge hai. Signals aapas me overlap karte hain, isliye asli sample dikhne se chhota hai.</p>`:'<span class="mu">Data nahi mila. Internet check karo.</span>';
 }
+const mapK=a=>({t:a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4],v:+a[5],tb:+a[9],x:a[6]<Date.now()});
+function atr(k,n=14){const m=Math.min(n,k.length-1);let s=0;for(let i=k.length-m;i<k.length;i++)s+=Math.max(k[i].h-k[i].l,Math.abs(k[i].h-k[i-1].c),Math.abs(k[i].l-k[i-1].c));return s/m}
+function swings(k,L=3){const H=[],Lo=[];for(let i=L;i<k.length-L;i++){let h=1,l=1;for(let j=1;j<=L;j++){if(k[i].h<=k[i-j].h||k[i].h<=k[i+j].h)h=0;if(k[i].l>=k[i-j].l||k[i].l>=k[i+j].l)l=0}if(h)H.push([i,k[i].h]);if(l)Lo.push([i,k[i].l])}return{H,Lo}}
+function struct(k0){
+ const k=k0.slice(-120),n=k.length,o={s:0,N:[],cp:[],A:0,up:null,dn:null,res:null,sup:null,off:Math.max(0,k0.length-120)};
+ if(n<20)return o;
+ const px=k[n-1].c,A=o.A=atr(k),{H,Lo}=swings(k),N=o.N,cp=o.cp;
+ o.up=H.map(v=>v[1]).filter(v=>v>px).sort((a,b)=>a-b)[0]??null;
+ o.dn=Lo.map(v=>v[1]).filter(v=>v<px).sort((a,b)=>b-a)[0]??null;
+ if(H.length<2||Lo.length<2)return o;
+ const [h1,h2]=H.slice(-2),[l1,l2]=Lo.slice(-2);let s=0;
+ const hh=h2[1]>h1[1],hl=l2[1]>l1[1];
+ if(hh&&hl){s+=.4;N.push('Structure: Higher High + Higher Low (uptrend)')}
+ else if(!hh&&!hl){s-=.4;N.push('Structure: Lower High + Lower Low (downtrend)')}
+ else N.push('Structure: mixed, market range jaisa');
+ if(px>h2[1]){s+=.2;N.push('BOS: price ne last swing high tod diya')}
+ else if(px<l2[1]){s-=.2;N.push('BOS: price ne last swing low tod diya')}
+ const dH=h2[1]-h1[1],dL=l2[1]-l1[1],sH=dH/(h2[0]-h1[0]),sL=dL/(l2[0]-l1[0]),f=A*.5;
+ const hU=dH>f,hD=dH<-f,lU=dL>f,lD=dL<-f,par=Math.abs(sH-sL)<=.4*Math.max(Math.abs(sH),Math.abs(sL));
+ let nm=null,nd=0;
+ if(hU&&lU){nm=par?'Rising parallel channel':'Rising channel/wedge';nd=.1}
+ else if(hD&&lD){nm=par?'Falling parallel channel':'Falling channel/wedge';nd=-.1}
+ else if(hD&&lU)nm='Symmetrical triangle (breakout aane wala)';
+ else if(!hD&&!hU&&lU){nm='Ascending triangle';nd=.15}
+ else if(!lU&&!lD&&hD){nm='Descending triangle';nd=-.15}
+ else if(!hU&&!hD&&!lU&&!lD)nm='Range / rectangle';
+ if(nm){cp.push([nm,Math.sign(nd)]);s+=nd}
+ const ln=(p,q,x)=>p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]),rs=ln(h1,h2,n-1),su=ln(l1,l2,n-1);
+ o.res=[h1,h2];o.sup=[l1,l2];
+ if(px>rs+A*.2){s+=.3;cp.push(['Resistance trendline breakout',1])}
+ else if(px<su-A*.2){s-=.3;cp.push(['Support trendline breakdown',-1])}
+ const mn=(a,b)=>Math.min(...k.slice(a,b+1).map(x=>x.l)),mx=(a,b)=>Math.max(...k.slice(a,b+1).map(x=>x.h));
+ if(Math.abs(h2[1]-h1[1])<=A*.6&&h2[0]-h1[0]>=5&&px<h2[1]){if(px<mn(h1[0],h2[0])){s-=.4;cp.push(['Double Top (neckline toota)',-1])}else cp.push(['Double Top ban raha',-.3])}
+ if(Math.abs(l2[1]-l1[1])<=A*.6&&l2[0]-l1[0]>=5&&px>l2[1]){if(px>mx(l1[0],l2[0])){s+=.4;cp.push(['Double Bottom (neckline toota)',1])}else cp.push(['Double Bottom ban raha',.3])}
+ if(H.length>=3){const [a,b,c]=H.slice(-3);if(b[1]>a[1]+A*.3&&b[1]>c[1]+A*.3&&Math.abs(a[1]-c[1])<=A*1.2&&px<Math.min(mn(a[0],b[0]),mn(b[0],c[0]))){s-=.4;cp.push(['Head & Shoulders (neckline toota)',-1])}}
+ if(Lo.length>=3){const [a,b,c]=Lo.slice(-3);if(b[1]<a[1]-A*.3&&b[1]<c[1]-A*.3&&Math.abs(a[1]-c[1])<=A*1.2&&px>Math.max(mx(a[0],b[0]),mx(b[0],c[0]))){s+=.4;cp.push(['Inverse Head & Shoulders (neckline toota)',1])}}
+ o.s=clip(s);return o}
+
+let SC=null,sb=0;
+function draw(a){
+ const cv=$('cv'),W=cv.clientWidth,HH=cv.clientHeight;if(!W)return;
+ const dp=devicePixelRatio||1;cv.width=W*dp;cv.height=HH*dp;
+ const g=cv.getContext('2d');g.scale(dp,dp);
+ const q=getComputedStyle(document.documentElement),cv_=n=>q.getPropertyValue(n).trim(),CB=cv_('--buy'),CS=cv_('--sell'),MU=cv_('--mu'),BD=cv_('--bd'),TX=cv_('--tx'),BG=cv_('--bg');
+ const NV=Math.min(70,K.length),V=K.slice(-NV),off=K.length-NV;
+ const E=[9,15,50].map(n=>emaS(K.map(k=>k.c),n).slice(-NV));
+ const L=4,R=60,T=8,Bt=HH-6,ph=(Bt-T)*.8,vh=(Bt-T)*.16,cw=(W-L-R)/NV;
+ let mx=Math.max(...V.map(k=>k.h)),mn=Math.min(...V.map(k=>k.l));const pd=(mx-mn)*.06;mx+=pd;mn-=pd;
+ const y=p=>T+(mx-p)/(mx-mn)*ph,x=i=>L+(i+.5)*cw,mv=Math.max(...V.map(k=>k.v))||1,fp=p=>p.toLocaleString('en-US',{maximumFractionDigits:2});
+ const hl=(p,c,t,d)=>{if(p==null||p<mn||p>mx)return;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=1;g.setLineDash(d);g.beginPath();g.moveTo(L,y(p));g.lineTo(W-R,y(p));g.stroke();g.setLineDash([]);g.fillText(t,L+4,y(p)-3)};
+ g.font='11px system-ui,sans-serif';
+ for(let i=0;i<=4;i++){const p=mn+(mx-mn)*i/4;g.strokeStyle=BD;g.globalAlpha=.5;g.beginPath();g.moveTo(L,y(p));g.lineTo(W-R,y(p));g.stroke();g.globalAlpha=1;g.fillStyle=MU;g.fillText(fp(p),W-R+4,y(p)+4)}
+ const bias=E[0][NV-1]>E[1][NV-1]?1:-1;let nb=0,ns=0;
+ V.forEach((k,i)=>{const j=i+off;if(j<6||!k.x)return;const d=pats(K.slice(j-6,j+1)).reduce((s,p)=>s+p[1],0);if(Math.abs(d)<.3)return;
+  const u=d>0;u?nb++:ns++;g.globalAlpha=(u?1:-1)===bias?.3:.14;g.fillStyle=u?CB:CS;g.fillRect(x(i)-cw/2,T,cw,ph);g.globalAlpha=1;
+  const m=u?y(k.l)+10:y(k.h)-10,s=u?-1:1;g.beginPath();g.moveTo(x(i),m+s*5);g.lineTo(x(i)-4,m-s*3);g.lineTo(x(i)+4,m-s*3);g.fill()});
+ V.forEach((k,i)=>{g.globalAlpha=.3;g.fillStyle=k.c>=k.o?CB:CS;const h=k.v/mv*vh;g.fillRect(x(i)-cw*.3,Bt-h,cw*.6,h)});g.globalAlpha=1;
+ V.forEach((k,i)=>{const c=k.c>=k.o?CB:CS;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=1;g.beginPath();g.moveTo(x(i),y(k.h));g.lineTo(x(i),y(k.l));g.stroke();const t=y(Math.max(k.o,k.c)),b=y(Math.min(k.o,k.c));g.fillRect(x(i)-cw*.32,t,cw*.64,Math.max(1,b-t))});
+ ['#f2b84b','#5aa9ff','#b48cff'].forEach((c,z)=>{g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();E[z].forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.stroke()});
+ const S=a.S,ln=(p,r,xx)=>p[1]+(r[1]-p[1])*(xx-p[0])/(r[0]-p[0]);
+ [[S.res,CS],[S.sup,CB]].forEach(([t,c])=>{if(!t)return;const v=vi=>ln(t[0],t[1],vi+off-S.off),a0=Math.max(0,t[0][0]+S.off-off);g.strokeStyle=c;g.lineWidth=1.5;g.setLineDash([6,4]);g.beginPath();g.moveTo(x(a0),y(v(a0)));g.lineTo(x(NV-1),y(v(NV-1)));g.stroke();g.setLineDash([])});
+ hl(S.up,CS,'Resistance',[2,4]);hl(S.dn,CB,'Support',[2,4]);
+ if(SC&&SC.sym===sym&&SC.dir)[['Entry',SC.px,TX],['SL',SC.sl,CS],['TP1',SC.t1,CB],['TP2',SC.t2,CB]].forEach(([t,p,c])=>hl(p,c,t,[1,3]));
+ const lp=K[K.length-1].c;g.strokeStyle=TX;g.setLineDash([3,3]);g.beginPath();g.moveTo(L,y(lp));g.lineTo(W-R,y(lp));g.stroke();g.setLineDash([]);
+ g.fillStyle=TX;g.fillRect(W-R,y(lp)-8,R,16);g.fillStyle=BG;g.fillText(fp(lp),W-R+4,y(lp)+4);
+ $('cht').textContent=`${(COINS.find(c=>c[0]===sym)||[0,sym])[1]} · ${tf}`;
+ $('mom').innerHTML=`<b style="color:var(--${bias>0?'buy':'sell'})">${bias>0?'Bull':'Bear'} momentum</b> chal raha hai. Red ▼ = neeche jaane wali candle (${ns}), Green ▲ = upar jaane wali candle (${nb}). ${bias>0?'Green':'Red'} highlight zyada gehra hai kyunki wo momentum ki taraf hai. Dotted lines = trendline/channel, support, resistance.`}
+
+async function scalpRun(){
+ const box=$('scb'),T=['4h','1h','15m','5m'],R=[],id=++sb,sy=sym;
+ if(!SC||SC.sym!==sy)box.textContent='4h, 1h, 15m, 5m ka data aa raha hai…';
+ for(const t of T){let C=null;
+  for(const h of hs()){try{const r=await fetch(`${h.r}/klines?symbol=${sy}&interval=${t}&limit=300`);if(r.ok){C=(await r.json()).map(mapK);break}}catch(e){}}
+  if(id!==sb)return;
+  if(!C||C.length<210){box.textContent='Data nahi mila. Internet check karo.';return}
+  R.push([t,analyse(C,0),C])}
+ const s=R.map(r=>r[1].sc),tot=s[0]*.3+s[1]*.3+s[2]*.25+s[3]*.15;
+ let dir=tot>=22?1:tot<=-22?-1:0;const ag=s.filter(v=>v*dir>0).length;
+ if(dir&&(ag<3||s[1]*dir<=0))dir=0;
+ const pc=R[3][2],px=pc[pc.length-1].c,A5=R[3][1].S.A,sl=+$('slp').value||30,t1=+$('t1p').value||60,t2=+$('t2p').value||70,w=[];
+ if(dir){
+  if(sl<A5)w.push(`SL ${sl} pts hai, 5m ATR ${A5.toFixed(1)} pts hai. Itna chhota SL normal noise me hi hit ho sakta hai.`);
+  const lv=(dir>0?[R[1][1].S.up,R[2][1].S.up]:[R[1][1].S.dn,R[2][1].S.dn]).filter(v=>v!=null).map(v=>Math.abs(v-px)).filter(v=>v<t1).sort((a,b)=>a-b)[0];
+  if(lv!=null)w.push(`Target 1 se pehle ${dir>0?'resistance':'support'} sirf ${lv.toFixed(0)} pts door hai.`)}
+ const cc=v=>v>=15?'p':v<=-15?'n':'z',lb=v=>v>=15?'Buy':v<=-15?'Sell':'Wait',pf=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+ const rows=R.map(r=>{const a=r[1],v=a.sc,nt=[...a.S.cp,...a.P].map(p=>p[0]).slice(0,3).join(', ');return `<div class="tfr"><b>${r[0]}</b><span class="chip ${cc(v)}">${lb(v)} ${sgn(v)}${v.toFixed(0)}</span><small>${a.S.N[0]||''}${nt?' · '+nt:''}</small></div>`}).join('');
+ const lvl=dir?`<div class="g3 lv"><div><small>Entry</small><b>${pf(px)}</b></div><div><small>Stoploss (${sl})</small><b style="color:var(--sell)">${pf(px-dir*sl)}</b></div><div><small>Target (${t1} / ${t2})</small><b style="color:var(--buy)">${pf(px+dir*t1)}<br>${pf(px+dir*t2)}</b></div></div><p class="sm mu">R:R 1:${(t1/sl).toFixed(1)}. Is R:R par ${(sl/(sl+t1)*100).toFixed(0)}% se zyada trade sahi hon tabhi profit banta hai.</p>`:'';
+ box.innerHTML=`<div class="sv" data-v="${dir>0?'buy':dir<0?'sell':'wait'}"><div class="v">${dir>0?'Scalp BUY':dir<0?'Scalp SELL':'Ruko (Wait)'}</div><div class="mu">${dir?`${ag}/4 timeframe sahmat, combined score ${sgn(tot)}${tot.toFixed(0)}`:'4 timeframe ek direction me nahi hain. Aise me scalp lena fizool risk hai.'}</div></div>${lvl}${w.map(x=>`<div class="wn">${x}</div>`).join('')}<h2 style="margin-top:14px">Timeframe wise</h2>${rows}`;
+ SC={sym:sy,dir,px,sl:px-dir*sl,t1:px+dir*t1,t2:px+dir*t2};
+ if(K.length>=210)render()}
+$('fab').onclick=()=>{const o=$('sp').hidden;$('sp').hidden=!o;$('fab').setAttribute('aria-expanded',o);if(o)scalpRun()};
+$('spx').onclick=()=>{$('sp').hidden=true;$('fab').setAttribute('aria-expanded',false);$('fab').focus()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sp').hidden)$('spx').click()});
+['slp','t1p','t2p'].forEach(i=>$(i).onchange=scalpRun);
+setInterval(()=>{if(!$('sp').hidden)scalpRun()},30000);
+addEventListener('resize',()=>{if(K.length>=210)render()});
 $('btb').onclick=backtest;
 $('sym').onchange=e=>{sym=e.target.value;load()};
 $('tf').onchange=e=>{tf=e.target.value;load()};
