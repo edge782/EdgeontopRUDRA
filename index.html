@@ -92,6 +92,9 @@ h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--wa
 .tfr .chip{margin:0;text-align:center}.tfr small{color:var(--mu);font-size:12px}
 .wn{margin:8px 0;padding:8px 10px;border-left:3px solid var(--wait);background:var(--s2);border-radius:6px;font-size:13px}
 @media(max-width:560px){main{padding-right:50px}}
+.rbn{font:inherit;color:inherit;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer}
+.rc{padding:8px 0;border-top:1px solid var(--bd)}.rc:first-child{border-top:0}
+.ev{padding:6px 0;border-top:1px solid var(--bd);font-size:13px}.ev small{color:var(--mu);margin-right:6px}
 </style>
 </head>
 <body>
@@ -104,6 +107,14 @@ h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--wa
  </div>
 </header>
 <div class="tk" id="tk"></div>
+<section id="rd">
+ <h2>Market radar (live)</h2>
+ <div id="rb"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="rbn" id="ra">Alerts ON karo</button><button class="rbn" id="wk">Screen ON rakho</button></div>
+ <div class="mu sm" id="rs">Radar scan ho raha hai…</div>
+ <h2 style="margin-top:14px">Live moves</h2>
+ <div id="rf"><span class="mu sm">Abhi tak koi naya move nahi. Badlaav hote hi yahan aayega.</span></div>
+</section>
 
 <section class="ch">
  <div class="chh"><h2 id="cht">Chart</h2><div class="lg"><i class="l1"></i>EMA9<i class="l2"></i>EMA15<i class="l3"></i>EMA50</div></div>
@@ -454,6 +465,57 @@ addEventListener('resize',()=>{if(K.length>=210)render()});
 $('btb').onclick=backtest;
 $('sym').onchange=e=>{sym=e.target.value;load()};
 $('tf').onchange=e=>{tf=e.target.value;load()};
+
+/* ===== MARKET RADAR ===== */
+const RT=['1m','5m','15m','1h','4h'],RS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold']],L={up:'▲ Trend',dn:'▼ Trend',rg:'Sideways',mx:'Mixed'};
+const RR={},RP={},RF=[];let rbz=0,wl=null;
+function adx(k,n=14){const T=[],P=[],M=[];
+ for(let i=1;i<k.length;i++){const u=k[i].h-k[i-1].h,d=k[i-1].l-k[i].l;
+  T.push(Math.max(k[i].h-k[i].l,Math.abs(k[i].h-k[i-1].c),Math.abs(k[i].l-k[i-1].c)));P.push(u>d&&u>0?u:0);M.push(d>u&&d>0?d:0)}
+ let st=0,sp=0,sm=0,p=0,m=0;const dx=[];
+ for(let i=0;i<n;i++){st+=T[i];sp+=P[i];sm+=M[i]}
+ for(let i=n;i<T.length;i++){st+=T[i]-st/n;sp+=P[i]-sp/n;sm+=M[i]-sm/n;p=100*sp/st;m=100*sm/st;dx.push(100*Math.abs(p-m)/((p+m)||1))}
+ let a=dx.slice(0,n).reduce((x,y)=>x+y,0)/n;for(let i=n;i<dx.length;i++)a=(a*(n-1)+dx[i])/n;
+ return{a,p,m}}
+function regime(C){const X=adx(C),cl=C.map(k=>k.c),e9=emaS(cl,9),e50=emaS(cl,50),n=cl.length-1,u=X.p>X.m&&e9[n]>e50[n],d=X.m>X.p&&e9[n]<e50[n];
+ return{a:X.a,r:X.a>=25&&u?'up':X.a>=25&&d?'dn':X.a<20?'rg':'mx'}}
+function ntf(b){if(!window.Notification||Notification.permission!=='granted')return;
+ const o={body:b,tag:'r'+Date.now(),vibrate:[200,100,200],icon:'icon-192.png'};
+ (navigator.serviceWorker?navigator.serviceWorker.ready:Promise.reject()).then(r=>r.showNotification('EDGEonTOP Radar',o)).catch(()=>{try{new Notification('EDGEonTOP Radar',o)}catch(e){}})}
+function ev(t){const T=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),b=/breakout|breakdown|toota|BOS/.test(t)?'⚡ ':'';
+ RF.unshift(`<div class="ev"><small>${T}</small>${b}${t}</div>`);RF.length=Math.min(RF.length,40);$('rf').innerHTML=RF.join('');ntf(b+t)}
+function rrender(){
+ $('rb').innerHTML=RS.map(([s,nm])=>{
+  const g=r=>RT.filter(t=>RR[s+t]&&RR[s+t].reg===r).join(', ')||'—',
+  ch=RT.map(t=>{const x=RR[s+t];return x?`<span class="chip ${x.reg==='up'?'p':x.reg==='dn'?'n':x.reg==='rg'?'z':''}">${t} · ${L[x.reg]} ${x.adx.toFixed(0)}</span>`:`<span class="chip">${t} …</span>`}).join(''),
+  fm=RT.flatMap(t=>RR[s+t]?RR[s+t].pat.map(p=>`${p} (${t})`):[]);
+  return `<div class="rc"><b>${nm}</b><div>${ch}</div><div class="sm mu">Trend ▲ ${g('up')} · Trend ▼ ${g('dn')} · Sideways ${g('rg')}<br>Structure: ${fm.length?fm.join(', '):'koi structure nahi ban raha'}</div></div>`}).join('');
+ $('rs').textContent='Last scan '+new Date().toLocaleTimeString('en-IN')+' · Number = ADX (25+ trend, 20 se kam sideways). Har 20 sec me check hota hai.'}
+async function radar(){
+ if(rbz)return;rbz=1;
+ await Promise.all(RS.flatMap(([s,nm])=>RT.map(async t=>{try{
+  let C=null;
+  for(const h of s==='XAUUSDT'?FUT:H){try{const r=await fetch(`${h.r}/klines?symbol=${s}&interval=${t}&limit=300`);if(r.ok){C=(await r.json()).map(mapK);break}}catch(e){}}
+  if(!C||C.length<210)return;
+  const an=analyse(C,0),R=regime(C),k=s+t,bos=an.S.N.find(x=>x.startsWith('BOS'))||'',
+  now={reg:R.r,adx:R.a,pat:an.S.cp.map(p=>p[0]),bos},sig=now.reg+'|'+now.pat.join()+'|'+bos,p=RP[k];
+  RR[k]=now;
+  if(!p){RP[k]={sig,c:now,pend:null,n:0};return}
+  if(sig===p.sig){p.pend=null;return}
+  if(sig===p.pend)p.n++;else{p.pend=sig;p.n=1}
+  if(p.n<2)return;
+  const c=p.c;p.sig=sig;p.c=now;p.pend=null;
+  if(c.reg!==now.reg)ev(`${nm} ${t}: ${L[c.reg]} → ${L[now.reg]} (ADX ${now.adx.toFixed(0)})`);
+  now.pat.filter(x=>!c.pat.includes(x)).forEach(x=>ev(`${nm} ${t}: ${x}`));
+  if(bos&&bos!==c.bos)ev(`${nm} ${t}: ${bos}`)}catch(e){}})));
+ rbz=0;rrender()}
+async function wake(){try{wl=await navigator.wakeLock.request('screen');$('wk').textContent='Screen ON hai ✓'}catch(e){$('wk').textContent='Screen lock is phone me nahi chala'}}
+$('wk').onclick=wake;
+document.addEventListener('visibilitychange',()=>{if(wl&&document.visibilityState==='visible')wake()});
+$('ra').onclick=async()=>{if(!window.Notification){$('ra').textContent='Is browser me alerts nahi';return}
+ const p=await Notification.requestPermission();$('ra').textContent=p==='granted'?'Alerts ON ✓':'Blocked: settings me allow karo';if(p==='granted')ntf('Radar alerts chalu ho gaye ✓')};
+if(window.Notification&&Notification.permission==='granted')$('ra').textContent='Alerts ON ✓';
+setInterval(radar,20000);radar();
 tiles();load();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
