@@ -66,7 +66,7 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 .chh{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:4px}
 .lg{font-size:11px;color:var(--mu)}.lg i{display:inline-block;width:10px;height:3px;margin:0 4px 2px 8px;border-radius:2px}
 .l1{background:#f2b84b}.l2{background:#5aa9ff}.l3{background:#b48cff}
-.ch canvas{width:100%;height:380px;display:block;border-radius:12px;background:var(--s2);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.ch canvas{width:100%;height:380px;display:block;border-radius:12px;background:#000;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
 .oh{font-size:12px;margin:0 0 8px;min-height:18px;white-space:nowrap;overflow-x:auto}.oh b{font-weight:700}
 #lvb{padding:5px 12px}#lvb[hidden]{display:none}
 .mom{font-size:12.5px;color:var(--mu);margin-top:10px}
@@ -390,17 +390,17 @@ function struct(k0){
  if(Lo.length>=3){const [a,b,c]=Lo.slice(-3);if(b[1]<a[1]-A*.3&&b[1]<c[1]-A*.3&&Math.abs(a[1]-c[1])<=A*1.2&&px>Math.max(mx(a[0],b[0]),mx(b[0],c[0]))){s+=.4;cp.push(['Inverse Head & Shoulders (neckline toota)',1])}}
  o.s=clip(s);return o}
 
-let SC=null,sb=0,vo=0,NVz=70,LA=null,CH=null;
+const DVO=-8;let SC=null,sb=0,vo=DVO,NVz=70,LA=null,CH=null;
 function draw(a){
  a=a||LA;if(!a||K.length<30)return;LA=a;
  const cv=$('cv'),W=cv.clientWidth,HH=cv.clientHeight;if(!W)return;
  const dp=Math.min(3,Math.max(2,devicePixelRatio||1)),sn=v=>Math.round(v*dp)/dp,pw=Math.round(W*dp),phh=Math.round(HH*dp);
  if(cv.width!==pw||cv.height!==phh){cv.width=pw;cv.height=phh}
- const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,HH);
- const q=getComputedStyle(document.documentElement),cs=n=>q.getPropertyValue(n).trim(),CB=cs('--buy'),CS=cs('--sell'),MU=cs('--mu'),BD=cs('--bd'),TX=cs('--tx'),BG=cs('--bg');
- const NV=Math.min(NVz,K.length);vo=clip(vo,0,Math.max(0,K.length-NV));
- const end=K.length-vo,off=end-NV,V=K.slice(off,end),nV=V.length,cl=K.map(k=>k.c),E=[9,15,50].map(n=>emaS(cl,n).slice(off,end));
- const L=6,R=64,T=10,Bt=HH-22,ph=(Bt-T)*.8,vh=(Bt-T)*.16,cw=(W-L-R)/nV;
+ const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#000';g.fillRect(0,0,W,HH);
+ const q=getComputedStyle(document.documentElement),cs=n=>q.getPropertyValue(n).trim(),CB='#2fd69f',CS='#ff5f73',MU='#8793aa',BD='#233049',TX='#eaf0fa',BG='#000';
+ const NV=Math.min(NVz,K.length);vo=clip(vo,-Math.floor(NV*.8),Math.max(0,K.length-NV));
+ const off=K.length-vo-NV,end=Math.min(K.length,off+NV),V=K.slice(off,end),nV=V.length,cl=K.map(k=>k.c),E=[9,15,50].map(n=>emaS(cl,n).slice(off,end));
+ const L=6,R=64,T=10,Bt=HH-22,ph=(Bt-T)*.8,vh=(Bt-T)*.16,cw=(W-L-R)/NV;
  let mx=Math.max(...V.map(k=>k.h)),mn=Math.min(...V.map(k=>k.l));const pd=(mx-mn)*.06||1;mx+=pd;mn-=pd;
  const y=p=>T+(mx-p)/(mx-mn)*ph,x=i=>L+(i+.5)*cw,mv=Math.max(...V.map(k=>k.v))||1,fp=p=>p.toLocaleString('en-US',{maximumFractionDigits:2});
  const hl=(p,c,t,d)=>{if(p==null||p<mn||p>mx)return;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=1;g.setLineDash(d);g.beginPath();g.moveTo(L,y(p));g.lineTo(W-R,y(p));g.stroke();g.setLineDash([]);g.fillText(t,L+4,y(p)-3)};
@@ -413,7 +413,7 @@ function draw(a){
  g.textAlign='left';
  const bias=E[0][nV-1]>E[1][nV-1]?1:-1;let nb=0,ns=0;
  V.forEach((k,i)=>{const j=i+off;if(j<6||!k.x)return;const d=pats(K.slice(j-6,j+1)).reduce((s,p)=>s+p[1],0);if(Math.abs(d)<.3)return;
-  const u=d>0;u?nb++:ns++;g.globalAlpha=(u?1:-1)===bias?.3:.14;g.fillStyle=u?CB:CS;g.fillRect(x(i)-cw/2,T,cw,ph);g.globalAlpha=1;
+  const u=d>0;u?nb++:ns++;g.fillStyle=u?CB:CS;
   const m=u?y(k.l)+10:y(k.h)-10,s=u?-1:1;g.beginPath();g.moveTo(x(i),m+s*5);g.lineTo(x(i)-4,m-s*3);g.lineTo(x(i)+4,m-s*3);g.fill()});
  V.forEach((k,i)=>{g.globalAlpha=.3;g.fillStyle=k.c>=k.o?CB:CS;const h=k.v/mv*vh,bw=Math.max(1,sn(cw*.6));g.fillRect(sn(x(i)-bw/2),sn(Bt-h),bw,h)});g.globalAlpha=1;
  const bw=Math.max(1,sn(cw*.68)),ww=cw>14?2:1;
@@ -423,7 +423,7 @@ function draw(a){
  ['#f2b84b','#5aa9ff','#b48cff'].forEach((c,z)=>{g.strokeStyle=c;g.lineWidth=1.5;g.lineJoin='round';g.beginPath();E[z].forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.stroke()});
  g.restore();
  const S=a.S,bs=a.base||0,ln=(p,r,xx)=>p[1]+(r[1]-p[1])*(xx-p[0])/(r[0]-p[0]);
- if(vo===0){
+ if(vo<=0){
   g.save();g.beginPath();g.rect(L,T,W-L-R,ph);g.clip();
   [[S.res,CS],[S.sup,CB]].forEach(([t,c])=>{if(!t)return;const v=vi=>ln(t[0],t[1],vi+off-bs-S.off),a0=Math.max(0,t[0][0]+S.off+bs-off);g.strokeStyle=c;g.lineWidth=1.5;g.setLineDash([6,4]);g.beginPath();g.moveTo(x(a0),y(v(a0)));g.lineTo(x(nV-1),y(v(nV-1)));g.stroke();g.setLineDash([])});
   g.restore();
@@ -439,9 +439,9 @@ function draw(a){
   if(CH.y>=T&&CH.y<=T+ph){const p=mx-(CH.y-T)/ph*(mx-mn);g.fillStyle=MU;g.fillRect(W-R,CH.y-8,R,16);g.fillStyle=BG;g.fillText(fp(p),W-R+4,CH.y+4)}}
  const chg=(kk.c-kk.o)/kk.o*100;
  $('oh').innerHTML=`<span class="mu">${new Date(kk.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})}</span> O <b>${fp(kk.o)}</b> H <b>${fp(kk.h)}</b> L <b>${fp(kk.l)}</b> C <b style="color:var(--${chg>=0?'buy':'sell'})">${fp(kk.c)}</b> <span class="mu">(${sgn(chg)}${chg.toFixed(2)}%)</span>`;
- $('lvb').hidden=vo===0;
+ $('lvb').hidden=vo===DVO;
  $('cht').textContent=`${(COINS.find(c=>c[0]===sym)||[0,sym])[1]} · ${tf}`;
- $('mom').innerHTML=`<b style="color:var(--${bias>0?'buy':'sell'})">${bias>0?'Bull':'Bear'} momentum</b> chal raha hai. Red ▼ = neeche jaane wali candle (${ns}), Green ▲ = upar jaane wali candle (${nb}). ${bias>0?'Green':'Red'} highlight zyada gehra hai kyunki wo momentum ki taraf hai. Dotted lines = trendline/channel, support, resistance.<br>Chart ko ungli se kheench kar aage-peeche karo, do ungli se zoom, tap karke us candle ka price dekho.`}
+ $('mom').innerHTML=`<b style="color:var(--${bias>0?'buy':'sell'})">${bias>0?'Bull':'Bear'} momentum</b> chal raha hai. Red ▼ = neeche jaane wali candle (${ns}), Green ▲ = upar jaane wali candle (${nb}). Dotted lines = trendline/channel, support, resistance.<br>Chart ko ungli se kheench kar aage-peeche karo (left kheenchne par live candle ke aage khali jagah banti hai), do ungli se zoom in/out, tap karke us candle ka price dekho.`}
 
 /* ===== chart pan / zoom / crosshair ===== */
 const cvE=$('cv'),PT=new Map();let DR=null,P0=0,Z0=70,rq=0;
@@ -456,7 +456,7 @@ cvE.addEventListener('pointermove',e=>{
  const r=cvE.getBoundingClientRect();
  if(!PT.has(e.pointerId)){if(e.pointerType==='mouse'){CH={x:e.clientX-r.left,y:e.clientY-r.top};rdraw()}return}
  PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(PT.size===2){NVz=clip(Math.round(Z0*P0/pdist()),20,300);rdraw();return}
+ if(PT.size===2){NVz=clip(Math.round(Z0*P0/pdist()),8,300);rdraw();return}
  if(DR){const dx=e.clientX-DR.x;DR.mv=Math.max(DR.mv,Math.abs(dx));if(DR.mv>5){CH=null;vo=DR.vo+Math.round(dx/cwNow());rdraw()}}});
 const cvUp=e=>{const d=DR;PT.delete(e.pointerId);
  if(d&&d.mv<=5&&e.type==='pointerup'&&e.pointerType!=='mouse'){const r=cvE.getBoundingClientRect();CH=CH?null:{x:e.clientX-r.left,y:e.clientY-r.top};rdraw()}
@@ -465,8 +465,8 @@ cvE.addEventListener('pointerup',cvUp);cvE.addEventListener('pointercancel',cvUp
 cvE.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!PT.size){CH=null;rdraw()}});
 cvE.addEventListener('wheel',e=>{e.preventDefault();
  if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))vo-=Math.round((e.deltaX||e.deltaY)/cwNow());
- else NVz=clip(Math.round(NVz*(e.deltaY>0?1.12:.89)),20,300);rdraw()},{passive:false});
-$('lvb').onclick=()=>{vo=0;CH=null;draw(LA)};
+ else NVz=clip(Math.round(NVz*(e.deltaY>0?1.12:.89)),8,300);rdraw()},{passive:false});
+$('lvb').onclick=()=>{vo=DVO;CH=null;draw(LA)};
 
 async function scalpRun(){
  const box=$('scb'),T=['4h','1h','15m','5m'],R=[],id=++sb,sy=sym;
@@ -497,7 +497,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('lb').hidden)$('
 setInterval(()=>{if(!$('sp').hidden)scalpRun()},30000);
 addEventListener('resize',()=>{if(K.length>=210)render()});
 $('sym').onchange=e=>{setSym(e.target.value);load()};
-$('tf').onchange=e=>{tf=e.target.value;vo=0;CH=null;load()};
+$('tf').onchange=e=>{tf=e.target.value;vo=DVO;CH=null;load()};
 
 /* ===== MARKET RADAR ===== */
 const RT=['1m','5m','15m','1h','4h'],RS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold']],L={up:'▲ Trend',dn:'▼ Trend',rg:'Sideways',mx:'Mixed'};
@@ -660,7 +660,7 @@ $('nl').onclick=e=>{const i=e.target.closest('img');if(i){$('lbi').src=i.src;$('
 $('lb').onclick=()=>{$('lb').hidden=true;$('lbi').removeAttribute('src')};
 npurge().then(nbadge);setInterval(()=>{npurge().then(()=>{if(!$('np').hidden)nlist();nbadge()})},60000);
 setInterval(radar,20000);radar();
-function setSym(s){vo=0;CH=null;sym=s;$('sym').value=s;lsSet('sym',s)}
+function setSym(s){vo=DVO;CH=null;sym=s;$('sym').value=s;lsSet('sym',s)}
 $('sym').value=sym;
 tiles();load();
 </script>
