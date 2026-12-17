@@ -111,6 +111,8 @@ h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--wa
  <h2>Market radar (live)</h2>
  <div id="rb"></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="rbn" id="ra">Alerts ON karo</button><button class="rbn" id="wk">Screen ON rakho</button><button class="rbn" id="vbb">🔊 Dobara bolo</button><button class="rbn" id="vstp">⏹ Chup</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 6px"><button class="rbn" id="sv">☁️ Server alerts ON karo</button><select id="sm" aria-label="Server alert type"><option value="scalp">Sirf Scalp signal</option><option value="all">Scalp + Radar moves</option></select><button class="rbn" id="tp" hidden>🔔 Test push</button></div>
+ <div class="sm" id="sst" style="margin-bottom:4px"></div><div class="sm mu" id="sse" style="margin-bottom:8px"></div>
  <div class="sm" id="vtx" style="margin-bottom:8px"></div><div class="mu sm" id="rs">Radar scan ho raha hai…</div>
  <h2 style="margin-top:14px">Live moves</h2>
  <div id="rf"><span class="mu sm">Abhi tak koi naya move nahi. Badlaav hote hi yahan aayega.</span></div>
@@ -178,7 +180,8 @@ const H=[{r:'https://data-api.binance.vision/api/v3',w:'wss://data-stream.binanc
 const FUT=[{r:'https://fapi.binance.com/fapi/v1',w:'wss://fstream.binance.com/market',p:'wss://fstream.binance.com/public',d:'@depth20@500ms'}];
 const hs=()=>sym==='XAUUSDT'?FUT:H;
 const LSP={'1m':'5m','5m':'5m','15m':'15m','1h':'1h','4h':'4h'};
-let sym='BTCUSDT',tf='15m',K=[],ws=null,hi=0,rt=0,et=0,book={b:0,a:0},ext={fg:null,fr:null,ls:null};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let sym=['BTCUSDT','ETHUSDT','XAUUSDT'].includes(lsGet('sym'))?lsGet('sym'):'BTCUSDT',tf='15m',K=[],ws=null,hi=0,rt=0,et=0,book={b:0,a:0},ext={fg:null,fr:null,ls:null};
 const $=id=>document.getElementById(id);
 const clip=(x,a=-1,b=1)=>Math.max(a,Math.min(b,x));
 const sgn=x=>x>0?'+':'';
@@ -274,7 +277,7 @@ const COINS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold (XAUUSD)']];
 const tws={};let sh=0;
 function tiles(){
  $('tk').innerHTML=COINS.map(([s,n])=>`<button data-s="${s}"><b>${n}</b><span class="p" id="p-${s}">—</span><span class="c" id="c-${s}"></span><small id="r-${s}"></small></button>`).join('');
- $('tk').onclick=e=>{const b=e.target.closest('button');if(b){sym=b.dataset.s;$('sym').value=sym;load();report(sym)}}}
+ $('tk').onclick=e=>{const b=e.target.closest('button');if(b){setSym(b.dataset.s);load();report(sym)}}}
 function mark(){document.querySelectorAll('#tk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sym))}
 function ticker(k,ss,h){
  if(tws[k])return;
@@ -459,11 +462,11 @@ async function scalpRun(){
 $('fab').onclick=()=>{const o=$('sp').hidden;$('sp').hidden=!o;$('fab').setAttribute('aria-expanded',o);if(o)scalpRun()};
 $('spx').onclick=()=>{$('sp').hidden=true;$('fab').setAttribute('aria-expanded',false);$('fab').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sp').hidden)$('spx').click()});
-['slp','t1p','t2p'].forEach(i=>$(i).onchange=scalpRun);
+['slp','t1p','t2p'].forEach(i=>{const v=lsGet(i);if(v&&+v>0)$(i).value=v;$(i).onchange=()=>{lsSet(i,$(i).value);scalpRun();pushSync()}});
 setInterval(()=>{if(!$('sp').hidden)scalpRun()},30000);
 addEventListener('resize',()=>{if(K.length>=210)render()});
 $('btb').onclick=backtest;
-$('sym').onchange=e=>{sym=e.target.value;load()};
+$('sym').onchange=e=>{setSym(e.target.value);load()};
 $('tf').onchange=e=>{tf=e.target.value;load()};
 
 /* ===== MARKET RADAR ===== */
@@ -479,11 +482,11 @@ function adx(k,n=14){const T=[],P=[],M=[];
  return{a,p,m}}
 function regime(C){const X=adx(C),cl=C.map(k=>k.c),e9=emaS(cl,9),e50=emaS(cl,50),n=cl.length-1,u=X.p>X.m&&e9[n]>e50[n],d=X.m>X.p&&e9[n]<e50[n];
  return{a:X.a,r:X.a>=25&&u?'up':X.a>=25&&d?'dn':X.a<20?'rg':'mx'}}
-function ntf(b){if(!window.Notification||Notification.permission!=='granted')return;
- const o={body:b,tag:'r'+Date.now(),vibrate:[200,100,200],icon:'icon-192.png'};
- (navigator.serviceWorker?navigator.serviceWorker.ready:Promise.reject()).then(r=>r.showNotification('EDGEonTOP Radar',o)).catch(()=>{try{new Notification('EDGEonTOP Radar',o)}catch(e){}})}
-function ev(t){const T=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),b=/breakout|breakdown|toota|BOS/.test(t)?'⚡ ':'';
- RF.unshift(`<div class="ev"><small>${T}</small>${b}${t}</div>`);RF.length=Math.min(RF.length,40);$('rf').innerHTML=RF.join('');ntf(b+t)}
+function ntf(b,ti,tg){if(!window.Notification||Notification.permission!=='granted')return;
+ const o={body:b,tag:tg||'r'+Date.now(),renotify:true,vibrate:[200,100,200],icon:'icon-192.png'};
+ (navigator.serviceWorker?navigator.serviceWorker.ready:Promise.reject()).then(r=>r.showNotification(ti||'EDGEonTOP Radar',o)).catch(()=>{try{new Notification(ti||'EDGEonTOP Radar',o)}catch(e){}})}
+function ev(t,s){const T=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),b=/breakout|breakdown|toota|BOS/.test(t)?'⚡ ':'';
+ RF.unshift(`<div class="ev"><small>${T}</small>${b}${t}</div>`);RF.length=Math.min(RF.length,40);$('rf').innerHTML=RF.join('');if(s===sym&&!window.PUSHON)ntf(b+t)}
 function rrender(){
  $('rb').innerHTML=RS.map(([s,nm])=>{
   const g=r=>RT.filter(t=>RR[s+t]&&RR[s+t].reg===r).join(', ')||'—',
@@ -505,9 +508,9 @@ async function radar(){
   if(sig===p.pend)p.n++;else{p.pend=sig;p.n=1}
   if(p.n<2)return;
   const c=p.c;p.sig=sig;p.c=now;p.pend=null;
-  if(c.reg!==now.reg)ev(`${nm} ${t}: ${L[c.reg]} → ${L[now.reg]} (ADX ${now.adx.toFixed(0)})`);
-  now.pat.filter(x=>!c.pat.includes(x)).forEach(x=>ev(`${nm} ${t}: ${x}`));
-  if(bos&&bos!==c.bos)ev(`${nm} ${t}: ${bos}`)}catch(e){}})));
+  if(c.reg!==now.reg)ev(`${nm} ${t}: ${L[c.reg]} → ${L[now.reg]} (ADX ${now.adx.toFixed(0)})`,s);
+  now.pat.filter(x=>!c.pat.includes(x)).forEach(x=>ev(`${nm} ${t}: ${x}`,s));
+  if(bos&&bos!==c.bos)ev(`${nm} ${t}: ${bos}`,s)}catch(e){}})));
  rbz=0;rrender()}
 async function wake(){try{wl=await navigator.wakeLock.request('screen');$('wk').textContent='Screen ON hai ✓'}catch(e){$('wk').textContent='Screen lock is phone me nahi chala'}}
 $('wk').onclick=wake;
@@ -547,7 +550,83 @@ $('vbb').onclick=()=>report(sym);
 $('vstp').onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel()};
 if(window.speechSynthesis)speechSynthesis.getVoices();
 setInterval(radar,20000);radar();
+/* ===== SERVER ALERTS (Firebase push) ===== */
+function pushCfg(){return{coin:sym,sl:+$('slp').value||30,t1:+$('t1p').value||60,t2:+$('t2p').value||70,mode:$('sm').value==='all'?'all':'scalp'}}
+function pushSync(){if(window.pushApi)window.pushApi.sync()}
+function setSym(s){sym=s;$('sym').value=s;lsSet('sym',s);uiAlert();pushSync()}
+function uiAlert(){const n=(COINS.find(c=>c[0]===sym)||[0,sym])[1],on=!!window.PUSHON;
+ $('sst').textContent=(on?'☁️ Server alerts ON ✓ (app band ho tab bhi aayenge). ':'')+`Notification sirf ${n} ka aayega.`;
+ $('sv').textContent=on?'☁️ Server alerts band karo':'☁️ Server alerts ON karo';$('tp').hidden=!on}
+$('sm').onchange=()=>{lsSet('sm',$('sm').value);pushSync()};
+$('sv').onclick=()=>window.pushApi?window.pushApi.toggle():($('sse').textContent='Firebase load nahi hua. Internet check karo, phir page refresh karo.');
+$('tp').onclick=()=>window.pushApi&&window.pushApi.test();
+$('sym').value=sym;$('sm').value=lsGet('sm')==='all'?'all':'scalp';uiAlert();
 tiles();load();
+</script>
+<script>
+/* ===== FIREBASE CONFIG =====
+   Firebase console > Project settings > Your apps > Web app se copy karo.
+   vapidKey: Project settings > Cloud Messaging > Web Push certificates > Generate key pair */
+window.FB={apiKey:'',authDomain:'',projectId:'',messagingSenderId:'',appId:'',vapidKey:''};
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,doc,setDoc,deleteDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getMessaging,getToken,deleteToken,onMessage,isSupported} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
+import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
+
+const FB=window.FB||{},g=id=>document.getElementById(id);
+const rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}},wr=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const note=(t,bad)=>{const e=g('sse');e.textContent=t||'';e.style.color=bad?'var(--sell)':''};
+const configured=!!(FB.apiKey&&FB.projectId&&FB.messagingSenderId&&FB.appId&&FB.vapidKey);
+let app,auth,fs,msg,fn,user=null,token=null,last='',hooked=false,busy=false;
+
+function init(){if(app)return;
+ app=initializeApp({apiKey:FB.apiKey,authDomain:FB.authDomain,projectId:FB.projectId,messagingSenderId:FB.messagingSenderId,appId:FB.appId});
+ auth=getAuth(app);fs=getFirestore(app);msg=getMessaging(app);fn=getFunctions(app,'asia-south1')}
+
+async function sync(){
+ if(!window.PUSHON||!token||!user)return;
+ const s=window.pushCfg(),key=JSON.stringify([s,token]);
+ if(key===last)return;
+ try{await setDoc(doc(fs,'devices',user.uid),{token,coin:s.coin,sl:s.sl,t1:s.t1,t2:s.t2,mode:s.mode,updatedAt:serverTimestamp()});last=key}
+ catch(e){note('Save nahi hua: '+(e.code||e.message),1);throw e}}
+
+async function enable(silent){
+ if(busy)return;busy=true;
+ try{
+  if(!configured){note('Pehle index.html me FB (Firebase config) bharo.',1);return}
+  if(!('serviceWorker' in navigator)||!window.Notification||!(await isSupported())){note('Is browser me push support nahi hai. iPhone par pehle app ko Home Screen par add karke kholo.',1);return}
+  if(Notification.permission!=='granted'){
+   if(silent)return;
+   if(await Notification.requestPermission()!=='granted'){note('Notification allow nahi hua. Browser settings me allow karo.',1);return}}
+  note('Server se jud raha hai…');
+  init();
+  const c=encodeURIComponent(JSON.stringify({apiKey:FB.apiKey,projectId:FB.projectId,messagingSenderId:FB.messagingSenderId,appId:FB.appId}));
+  const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js?c='+c,{scope:'./firebase-cloud-messaging-push-scope'});
+  token=await getToken(msg,{vapidKey:FB.vapidKey,serviceWorkerRegistration:reg});
+  if(!token)throw new Error('Token nahi mila');
+  await auth.authStateReady();
+  user=auth.currentUser||(await signInAnonymously(auth)).user;
+  window.PUSHON=true;last='';await sync();wr('push','1');
+  if(!hooked){hooked=true;onMessage(msg,p=>{const d=p.data||{};window.ntf(d.body||'',d.title,d.tag);window.ev((d.title||'')+': '+(d.body||'').replace(/\n/g,' · '))})}
+  note('');
+ }catch(e){window.PUSHON=false;note('Server alerts chalu nahi hue: '+(e.code||e.message),1)}
+ finally{busy=false;window.uiAlert()}}
+
+async function disable(){
+ window.PUSHON=false;wr('push','0');
+ try{if(user&&fs)await deleteDoc(doc(fs,'devices',user.uid));if(msg)await deleteToken(msg)}catch(e){}
+ token=null;last='';note('');window.uiAlert()}
+
+async function test(){
+ if(!window.PUSHON)return;note('Test bhej raha hoon…');
+ try{await httpsCallable(fn,'sendTest')();note('Test bhej diya. Kuch seconds me notification aana chahiye.')}
+ catch(e){note('Test fail: '+(e.code||e.message),1)}}
+
+window.pushApi={toggle:()=>window.PUSHON?disable():enable(false),sync:()=>sync().catch(()=>{}),test};
+if(rd('push')==='1'&&configured&&window.Notification&&Notification.permission==='granted')enable(true);
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 </body>
