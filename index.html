@@ -522,7 +522,7 @@ function chartImg(kc,i,E,o){
  const S=2,W=800,H=450,cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;
  const g=cv.getContext('2d');g.scale(S,S);g.textAlign='left';
  const BU='#2fd69f',SE='#ff5f73',hx=o.col||'#f6b94a',sn=v=>Math.round(v*S)/S;
- g.fillStyle='#0f1626';g.fillRect(0,0,W,H);
+ g.fillStyle='#000000';g.fillRect(0,0,W,H);
  const s0=Math.max(0,i-44),V=kc.slice(s0,i+1),n=V.length,L=16,R=104,T=96,B=H-44,cw=(W-L-R)/n;
  let mx=Math.max(...V.map(k=>k.h)),mn=Math.min(...V.map(k=>k.l));const pd=(mx-mn)*.08||1;mx+=pd;mn-=pd;
  const y=p=>T+(mx-p)/(mx-mn)*(B-T),x=j=>L+(j+.5)*cw,fp=p=>p.toLocaleString('en-US',{maximumFractionDigits:mx-mn>20?0:2});
@@ -542,7 +542,7 @@ function chartImg(kc,i,E,o){
  g.restore();
  const k=V[n-1];
  g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(sn(x(n-1)-bw/2)-3,sn(y(Math.max(k.o,k.c)))-3,bw+6,Math.max(1.5,Math.abs(y(k.o)-y(k.c)))+6);
- g.fillStyle=hx;g.fillRect(W-R+2,y(k.c)-11,R-6,22);g.fillStyle='#0f1626';g.font='800 14px system-ui,sans-serif';g.fillText(fp(k.c),W-R+8,y(k.c)+5);
+ g.fillStyle=hx;g.fillRect(W-R+2,y(k.c)-11,R-6,22);g.fillStyle='#000000';g.font='800 14px system-ui,sans-serif';g.fillText(fp(k.c),W-R+8,y(k.c)+5);
  g.fillStyle='#fff';fit(o.title,W-2*L,30,800);g.fillText(o.title,L,42);
  g.fillStyle=hx;fit(o.sub,W-2*L,20,700);g.fillText(o.sub,L,74);
  g.font='600 15px system-ui,sans-serif';let lx=L;
