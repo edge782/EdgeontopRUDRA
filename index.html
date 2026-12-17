@@ -2,105 +2,109 @@
 <html lang="hi-Latn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>EDGEonTOP(Rudra)</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f1420">
+<meta name="theme-color" content="#0a0f18">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EDGEonTOP">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#0f1420;--s:#171f31;--s2:#222d46;--tx:#e8ecf5;--mu:#8b97b3;--buy:#3ddc97;--sell:#ff5d73;--wait:#f2b84b;--bd:#2a3550}
-@media(prefers-color-scheme:light){:root{--bg:#f2f4f9;--s:#fff;--s2:#e4e9f3;--tx:#141a2a;--mu:#5d6985;--buy:#0f9d68;--sell:#d7283f;--wait:#a06b00;--bd:#d4dae8}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:720px;margin:0 auto;padding:14px 14px 40px;display:grid;gap:12px}
-section,header{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:14px}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.sel{display:flex;gap:8px}
-select{background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit}
-select:focus-visible{outline:2px solid var(--wait);outline-offset:2px}
-.px{font-size:26px;font-weight:700}
+:root{--bg:#0a0f18;--s:#111927;--s2:#19243a;--tx:#eaf0fa;--mu:#8793aa;--buy:#2fd69f;--sell:#ff5f73;--wait:#f6b94a;--bd:#233049;--ac:#5aa9ff}
+@media(prefers-color-scheme:light){:root{--bg:#eef2f8;--s:#fff;--s2:#e8edf6;--tx:#121a2b;--mu:#5b6883;--buy:#0c9a69;--sell:#d4263d;--wait:#a86a00;--bd:#d6ddea;--ac:#2a6fd6}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(800px 380px at 100% -80px,color-mix(in srgb,var(--ac) 14%,transparent),transparent),radial-gradient(600px 360px at -10% 0,color-mix(in srgb,var(--buy) 9%,transparent),transparent),var(--bg);background-attachment:fixed}
+main{max-width:900px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:grid;gap:12px}
+section,header{background:var(--s);border:1px solid var(--bd);border-radius:18px;padding:16px}
+header{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:12px 14px;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--s) 85%,transparent)}
+.sel{display:flex;gap:8px;justify-self:end}
+select{background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;font:inherit;font-weight:600}
+select:focus-visible,.tk button:focus-visible,.rbn:focus-visible,#fab:focus-visible,.sph button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.px{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .st{font-size:12px;color:var(--mu)}.st.bad{color:var(--sell)}
-h2{font-size:14px;margin:0 0 10px;color:var(--mu);font-weight:600}
-.mu{color:var(--mu)}
-.v{font-size:46px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;font-weight:700}
+h2:before{content:"";width:4px;height:16px;border-radius:2px;background:var(--ac)}
+.mu{color:var(--mu)}.sm{font-size:12.5px}
+.v{font-size:52px;font-weight:800;line-height:1.05;letter-spacing:-.03em}
+#vd{text-align:center;padding:28px 16px;border-width:1.5px;background:linear-gradient(160deg,var(--s),color-mix(in srgb,var(--wait) 16%,var(--s)))}
+#vd[data-v=buy]{border-color:var(--buy);background:linear-gradient(160deg,var(--s),color-mix(in srgb,var(--buy) 24%,var(--s)));box-shadow:0 0 40px color-mix(in srgb,var(--buy) 20%,transparent)}
+#vd[data-v=sell]{border-color:var(--sell);background:linear-gradient(160deg,var(--s),color-mix(in srgb,var(--sell) 24%,var(--s)));box-shadow:0 0 40px color-mix(in srgb,var(--sell) 20%,transparent)}
 #vd[data-v=buy] .v{color:var(--buy)}#vd[data-v=sell] .v{color:var(--sell)}#vd[data-v=wait] .v{color:var(--wait)}
-.meter{position:relative;height:10px;border-radius:5px;margin:16px 0 4px;background:linear-gradient(90deg,var(--sell),var(--s2) 50%,var(--buy))}
-.nd{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--tx);left:calc(50% - 2px);transition:left .4s}
+.meter{position:relative;height:12px;border-radius:6px;margin:20px 0 6px;background:linear-gradient(90deg,var(--sell),var(--s2) 50%,var(--buy))}
+.nd{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px;background:var(--tx);box-shadow:0 0 0 2px var(--s);left:calc(50% - 2px);transition:left .4s}
 .sc{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
 #why{margin:10px 0 0;font-size:14px}
-.hb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--sell)}
+.hb{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--sell)}
 .hb i{display:block;background:var(--buy);width:50%;transition:width .4s}
-.row{display:flex;justify-content:space-between;margin-top:8px;font-weight:600}
+.row{display:flex;justify-content:space-between;margin-top:10px;font-weight:700}
 .row .b{color:var(--buy)}.row .s{color:var(--sell)}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.g3>div{background:var(--s2);border-radius:8px;padding:10px}
+.g3>div{background:var(--s2);border-radius:12px;padding:12px 10px}
 .g3 small{display:block;color:var(--mu);font-size:12px}
 .g3 b{font-size:17px}
-.f{display:grid;grid-template-columns:1fr 72px 34px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+.f{display:grid;grid-template-columns:1fr 72px 34px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}
 .f:first-child{border-top:0}
 .f small{display:block;color:var(--mu);font-size:12px}
 .bar{position:relative;height:8px;background:var(--s2);border-radius:4px}
 .bar i{position:absolute;top:0;height:8px;border-radius:4px}
-.f span{text-align:right;font-weight:600}
-.chip{display:inline-block;padding:4px 10px;border-radius:99px;border:1px solid var(--bd);margin:0 6px 6px 0;font-size:13px}
-.chip.p{border-color:var(--buy);color:var(--buy)}.chip.n{border-color:var(--sell);color:var(--sell)}.chip.z{border-color:var(--wait);color:var(--wait)}
-.tk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tk button{font:inherit;color:inherit;text-align:left;background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer}
-.tk button[aria-pressed=true]{border-color:var(--wait)}
-.tk button:focus-visible{outline:2px solid var(--wait);outline-offset:2px}
-.tk b{display:block;font-size:12px;color:var(--mu);font-weight:600}
-.tk .p{display:block;font-size:16px;font-weight:700}
-.tk .c{display:block;font-size:13px;font-weight:600}
+.f span{text-align:right;font-weight:700}
+.chip{display:inline-block;padding:4px 11px;border-radius:99px;border:1px solid var(--bd);margin:0 6px 6px 0;font-size:13px;font-weight:600}
+.chip.p{border-color:var(--buy);color:var(--buy);background:color-mix(in srgb,var(--buy) 12%,transparent)}
+.chip.n{border-color:var(--sell);color:var(--sell);background:color-mix(in srgb,var(--sell) 12%,transparent)}
+.chip.z{border-color:var(--wait);color:var(--wait);background:color-mix(in srgb,var(--wait) 12%,transparent)}
+.tk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tk button{font:inherit;color:inherit;text-align:left;background:var(--s);border:1px solid var(--bd);border-radius:16px;padding:12px;cursor:pointer;transition:border-color .2s,background .2s}
+.tk button[aria-pressed=true]{border-color:var(--wait);background:color-mix(in srgb,var(--wait) 12%,var(--s))}
+.tk b{display:block;font-size:13px;color:var(--mu);font-weight:700}
+.tk .p{display:block;font-size:17px;font-weight:800}
+.tk .c{display:block;font-size:13px;font-weight:700}
 .tk small{display:block;color:var(--mu);font-size:11px}
-footer{font-size:12px;color:var(--mu)}
-@media(prefers-reduced-motion:reduce){.nd,.hb i{transition:none}}
-body{background:radial-gradient(900px 420px at 90% -100px,color-mix(in srgb,var(--wait) 16%,transparent),transparent),radial-gradient(700px 420px at -10% 8%,color-mix(in srgb,var(--buy) 11%,transparent),transparent),var(--bg);background-attachment:fixed}
-section,header{border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
-header{position:sticky;top:8px;z-index:5;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--s) 88%,transparent)}
-h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
-h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--wait)}
-#vd{text-align:center;padding:22px 14px;background:linear-gradient(135deg,var(--s),color-mix(in srgb,var(--wait) 14%,var(--s)))}
-#vd[data-v=buy]{border-color:var(--buy);background:linear-gradient(135deg,var(--s),color-mix(in srgb,var(--buy) 22%,var(--s)))}
-#vd[data-v=sell]{border-color:var(--sell);background:linear-gradient(135deg,var(--s),color-mix(in srgb,var(--sell) 22%,var(--s)))}
-.tk button{border-radius:14px;border-top:3px solid var(--bd)}
-.tk button[aria-pressed=true]{border-color:var(--wait);box-shadow:0 0 0 2px color-mix(in srgb,var(--wait) 35%,transparent)}
+footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 .chh{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:4px}
 .lg{font-size:11px;color:var(--mu)}.lg i{display:inline-block;width:10px;height:3px;margin:0 4px 2px 8px;border-radius:2px}
 .l1{background:#f2b84b}.l2{background:#5aa9ff}.l3{background:#b48cff}
-.ch canvas{width:100%;height:330px;display:block;border-radius:10px;background:var(--s2)}
-.mom{font-size:12.5px;color:var(--mu);margin-top:8px}.sm{font-size:12px}
-#fab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 7px;border:0;border-radius:14px 0 0 14px;background:linear-gradient(180deg,var(--wait),#e8892b);color:#1a1200;font:700 11px system-ui;cursor:pointer;box-shadow:-4px 6px 18px rgba(0,0,0,.35)}
-#fab:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
-#sp{position:fixed;z-index:30;right:0;top:0;bottom:0;width:min(430px,100%);overflow:auto;background:var(--s);border-left:1px solid var(--bd);padding:14px;box-shadow:-12px 0 40px rgba(0,0,0,.45)}
+.ch canvas{width:100%;height:330px;display:block;border-radius:12px;background:var(--s2)}
+.mom{font-size:12.5px;color:var(--mu);margin-top:10px}
+.rbn{font:inherit;font-size:13px;font-weight:600;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:9px 14px;cursor:pointer;transition:transform .1s}
+.rbn:active{transform:scale(.96)}
+.rbn.pri{background:var(--wait);border-color:transparent;color:#1a1200}
+.rc{padding:10px 0;border-top:1px solid var(--bd)}.rc:first-child{border-top:0}
+.ev{padding:8px 0;border-top:1px solid var(--bd);font-size:13px}.ev small{color:var(--mu);margin-right:8px}
+.hl{min-width:0}
+.tb{display:flex;gap:8px;justify-self:end}
+.tb button{display:flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:99px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font:700 13px system-ui;cursor:pointer}
+.tb button[hidden]{display:none}
+.tb button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#fab{background:linear-gradient(180deg,var(--wait),#e8892b);border-color:transparent;color:#1a1200}
+#sp{position:fixed;z-index:30;right:0;top:0;bottom:0;width:min(430px,100%);overflow:auto;background:var(--s);border-left:1px solid var(--bd);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));box-shadow:-12px 0 40px rgba(0,0,0,.45)}
 #sp[hidden]{display:none}
-.sph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:17px}
-.sph button{font:inherit;color:inherit;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer}
+.sph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:17px}
+.sph button{font:inherit;color:inherit;background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:6px 14px;cursor:pointer}
 .spi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .spi label{font-size:12px;color:var(--mu)}
-.spi input{width:100%;margin-top:4px;background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit}
-.sv{text-align:center;padding:16px;border-radius:14px;margin-bottom:10px;background:var(--s2);border:1px solid var(--bd)}
-.sv .v{font-size:34px}
+.spi input{width:100%;margin-top:4px;background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px;font:inherit}
+.sv{text-align:center;padding:18px;border-radius:16px;margin-bottom:10px;background:var(--s2);border:1.5px solid var(--bd)}
+.sv .v{font-size:36px}
 .sv[data-v=buy]{border-color:var(--buy)}.sv[data-v=buy] .v{color:var(--buy)}
 .sv[data-v=sell]{border-color:var(--sell)}.sv[data-v=sell] .v{color:var(--sell)}
 .sv[data-v=wait] .v{color:var(--wait)}
 .lv{margin:10px 0}
-.tfr{display:grid;grid-template-columns:36px 92px 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+.tfr{display:grid;grid-template-columns:36px 92px 1fr;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}
 .tfr .chip{margin:0;text-align:center}.tfr small{color:var(--mu);font-size:12px}
-.wn{margin:8px 0;padding:8px 10px;border-left:3px solid var(--wait);background:var(--s2);border-radius:6px;font-size:13px}
-@media(max-width:560px){main{padding-right:50px}}
-.rbn{font:inherit;color:inherit;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer}
-.rc{padding:8px 0;border-top:1px solid var(--bd)}.rc:first-child{border-top:0}
-.ev{padding:6px 0;border-top:1px solid var(--bd);font-size:13px}.ev small{color:var(--mu);margin-right:6px}
+.wn{margin:8px 0;padding:9px 12px;border-left:3px solid var(--wait);background:var(--s2);border-radius:8px;font-size:13px}
+@media(max-width:560px){.v{font-size:44px}}@media(max-width:380px){.px{font-size:24px}.tb button{padding:0 10px}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88%;padding:10px 16px;border-radius:12px;background:var(--tx);color:var(--bg);font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <header>
- <div><div class="st">EDGEonTOP(Rudra)</div><div class="px" id="px">—</div><div class="st" id="st">Connect ho raha hai…</div></div>
+ <div class="hl"><div class="st">EDGEonTOP(Rudra)</div><div class="st" id="st">Connect ho raha hai…</div></div><div class="tb"><button id="fsb" aria-label="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="fab" aria-label="Scalp signal kholo" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Scalp</button></div><div class="px" id="px">—</div>
  <div class="sel">
   <select id="sym" aria-label="Coin"><option value="BTCUSDT">BTC</option><option value="ETHUSDT">ETH</option><option value="XAUUSDT">Gold (XAUUSD)</option></select>
   <select id="tf" aria-label="Timeframe"><option value="1m">1 min</option><option value="5m">5 min</option><option value="15m" selected>15 min</option><option value="1h">1 ghanta</option><option value="4h">4 ghante</option></select>
@@ -110,9 +114,8 @@ h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--wa
 <section id="rd">
  <h2>Market radar (live)</h2>
  <div id="rb"></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="rbn" id="ra">Alerts ON karo</button><button class="rbn" id="wk">Screen ON rakho</button><button class="rbn" id="vbb">🔊 Dobara bolo</button><button class="rbn" id="vstp">⏹ Chup</button></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 6px"><button class="rbn" id="sv">☁️ Server alerts ON karo</button><select id="sm" aria-label="Server alert type"><option value="scalp">Sirf Scalp signal</option><option value="all">Scalp + Radar moves</option></select><button class="rbn" id="tp" hidden>🔔 Test push</button></div>
- <div class="sm" id="sst" style="margin-bottom:4px"></div><div class="sm mu" id="sse" style="margin-bottom:8px"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="rbn pri" id="ra">Alerts ON karo</button><button class="rbn" id="nv"></button><button class="rbn" id="wk">Screen ON rakho</button><button class="rbn" id="vbb">🔊 Dobara bolo</button><button class="rbn" id="vstp">⏹ Chup</button></div>
+ 
  <div class="sm" id="vtx" style="margin-bottom:8px"></div><div class="mu sm" id="rs">Radar scan ho raha hai…</div>
  <h2 style="margin-top:14px">Live moves</h2>
  <div id="rf"><span class="mu sm">Abhi tak koi naya move nahi. Badlaav hote hi yahan aayega.</span></div>
@@ -157,17 +160,9 @@ h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--wa
  <div id="pt"></div>
 </section>
 
-<section>
- <h2>Real-data backtest: signal kitna sahi raha</h2>
- <button id="btb" style="font:inherit;color:inherit;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer">Test chalao (har timeframe)</button>
- <div id="btr" style="margin-top:10px"></div>
- <style>#btr table{width:100%;border-collapse:collapse}#btr td,#btr th{padding:6px 4px;border-top:1px solid var(--bd);text-align:left;font-weight:400}#btr small{display:block;color:var(--mu);font-size:11px}</style>
-</section>
-
 <footer>Ye indicator-based signal hai, guarantee nahi. Pehle paper trade aur backtest karo, aur stop-loss zaroor lagao.</footer>
 </main>
 
-<button id="fab" aria-label="Scalp signal kholo" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Scalp</button>
 <aside id="sp" hidden role="dialog" aria-label="Scalp signal">
  <div class="sph"><b>Scalp setup</b><button id="spx" aria-label="Band karo">Band</button></div>
  <div class="spi"><label>Stoploss (pts)<input id="slp" type="number" value="30" min="1"></label><label>Target 1<input id="t1p" type="number" value="60" min="1"></label><label>Target 2<input id="t2p" type="number" value="70" min="1"></label></div>
@@ -341,34 +336,6 @@ async function load(){
  st('Data nahi mila. Internet check karo, phir page refresh karo.',1);
 }
 
-async function backtest(){
- const out=$('btr'),btn=$('btb'),HZ=4,rows=[];
- btn.disabled=true;
- const cell=([w,n])=>{if(!n)return'<td>—</td>';const p=w/n*100;return`<td style="color:${p>=60?'var(--buy)':p<50?'var(--sell)':'var(--wait)'}"><b>${p.toFixed(0)}%</b><small>${n} signals</small></td>`};
- for(const t of Object.keys(LSP)){
-  out.textContent=`${t} ka real data test ho raha hai…`;
-  let C=null;
-  for(const h of hs()){
-   try{const r=await fetch(`${h.r}/klines?symbol=${sym}&interval=${t}&limit=1000`);
-    if(r.ok){C=(await r.json()).slice(0,-1).map(a=>({o:+a[1],h:+a[2],l:+a[3],c:+a[4],v:+a[5],tb:+a[9]}));break}}catch(e){}
-  }
-  if(!C||C.length<260)continue;
-  const cl=C.map(k=>k.c),E=[9,15,50,200].map(n=>emaS(cl,n)),R={b:[0,0],s:[0,0],x:[0,0]};let up=0,N=0;
-  for(let i=210;i<C.length-HZ;i++){
-   const px=cl[i],bu=E[0][i]>E[1][i],u3=bu&&E[0][i-3]<=E[1][i-3],d3=!bu&&E[0][i-3]>=E[1][i-3];
-   const t1=(px>E[2][i]?.25:-.25)+(px>E[3][i]?.25:-.25)+(bu?.3:-.3)+(u3?.2:0)-(d3?.2:0);
-   const r=rsi(cl.slice(0,i+1)),av=C.slice(i-20,i).reduce((s,k)=>s+k.v,0)/20,dr=px>=C[i].o?1:-1;
-   const l5=C.slice(i-4,i+1),tr=l5.reduce((s,k)=>s+k.tb,0)/l5.reduce((s,k)=>s+k.v,0);
-   const sc=(25*clip(t1)+10*clip(r>70?-.6:r<30?.6:(r-50)/50*.5)+10*dr*clip((C[i].v/av-.7)/1.3,.1,1)+15*clip(pats(C.slice(i-6,i+1)).reduce((s,p)=>s+p[1],0))+20*struct(C.slice(Math.max(0,i-119),i+1)).s+10*clip((tr-.5)*5))/90*100;
-   const g=cl[i+HZ]-px;N++;if(g>0)up++;
-   if(sc>=30){const w=g>0?1:0;R.b[0]+=w;R.b[1]++;if(sc>=55){R.x[0]+=w;R.x[1]++}}
-   else if(sc<=-30){const w=g<0?1:0;R.s[0]+=w;R.s[1]++;if(sc<=-55){R.x[0]+=w;R.x[1]++}}
-  }
-  rows.push(`<tr><td><b>${t}</b></td>${cell(R.b)}${cell(R.s)}${cell(R.x)}<td>${(up/N*100).toFixed(0)}%</td></tr>`);
- }
- btn.disabled=false;
- out.innerHTML=rows.length?`<table><tr class="mu"><th>TF</th><th>Buy</th><th>Sell</th><th>Strong</th><th>Market up</th></tr>${rows.join('')}</table><p class="mu" style="font-size:12px;margin:8px 0 0">Test: signal ke 4 candle baad price us direction me gaya ya nahi (fees/slippage ginti me nahi). Order book aur sentiment ka history nahi milta, isliye sirf candle-based 90% hissa test hua. Buy ka hit-rate "Market up" se, aur Sell ka (100 - Market up) se upar ho tabhi edge hai. Signals aapas me overlap karte hain, isliye asli sample dikhne se chhota hai.</p>`:'<span class="mu">Data nahi mila. Internet check karo.</span>';
-}
 const mapK=a=>({t:a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4],v:+a[5],tb:+a[9],x:a[6]<Date.now()});
 function atr(k,n=14){const m=Math.min(n,k.length-1);let s=0;for(let i=k.length-m;i<k.length;i++)s+=Math.max(k[i].h-k[i].l,Math.abs(k[i].h-k[i-1].c),Math.abs(k[i].l-k[i-1].c));return s/m}
 function swings(k,L=3){const H=[],Lo=[];for(let i=L;i<k.length-L;i++){let h=1,l=1;for(let j=1;j<=L;j++){if(k[i].h<=k[i-j].h||k[i].h<=k[i+j].h)h=0;if(k[i].l>=k[i-j].l||k[i].l>=k[i+j].l)l=0}if(h)H.push([i,k[i].h]);if(l)Lo.push([i,k[i].l])}return{H,Lo}}
@@ -462,10 +429,9 @@ async function scalpRun(){
 $('fab').onclick=()=>{const o=$('sp').hidden;$('sp').hidden=!o;$('fab').setAttribute('aria-expanded',o);if(o)scalpRun()};
 $('spx').onclick=()=>{$('sp').hidden=true;$('fab').setAttribute('aria-expanded',false);$('fab').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sp').hidden)$('spx').click()});
-['slp','t1p','t2p'].forEach(i=>{const v=lsGet(i);if(v&&+v>0)$(i).value=v;$(i).onchange=()=>{lsSet(i,$(i).value);scalpRun();pushSync()}});
+['slp','t1p','t2p'].forEach(i=>{const v=lsGet(i);if(v&&+v>0)$(i).value=v;$(i).onchange=()=>{lsSet(i,$(i).value);scalpRun()}});
 setInterval(()=>{if(!$('sp').hidden)scalpRun()},30000);
 addEventListener('resize',()=>{if(K.length>=210)render()});
-$('btb').onclick=backtest;
 $('sym').onchange=e=>{setSym(e.target.value);load()};
 $('tf').onchange=e=>{tf=e.target.value;load()};
 
@@ -482,11 +448,43 @@ function adx(k,n=14){const T=[],P=[],M=[];
  return{a,p,m}}
 function regime(C){const X=adx(C),cl=C.map(k=>k.c),e9=emaS(cl,9),e50=emaS(cl,50),n=cl.length-1,u=X.p>X.m&&e9[n]>e50[n],d=X.m>X.p&&e9[n]<e50[n];
  return{a:X.a,r:X.a>=25&&u?'up':X.a>=25&&d?'dn':X.a<20?'rg':'mx'}}
-function ntf(b,ti,tg){if(!window.Notification||Notification.permission!=='granted')return;
- const o={body:b,tag:tg||'r'+Date.now(),renotify:true,vibrate:[200,100,200],icon:'icon-192.png'};
+function ntf(b,ti,tg,im){if(!window.Notification||Notification.permission!=='granted')return;
+ const o={body:b,tag:tg||'r'+Date.now(),renotify:true,vibrate:[200,100,200],icon:'icon-192.png'};if(im)o.image=im;
  (navigator.serviceWorker?navigator.serviceWorker.ready:Promise.reject()).then(r=>r.showNotification(ti||'EDGEonTOP Radar',o)).catch(()=>{try{new Notification(ti||'EDGEonTOP Radar',o)}catch(e){}})}
-function ev(t,s){const T=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),b=/breakout|breakdown|toota|BOS/.test(t)?'⚡ ':'';
- RF.unshift(`<div class="ev"><small>${T}</small>${b}${t}</div>`);RF.length=Math.min(RF.length,40);$('rf').innerHTML=RF.join('');if(s===sym&&!window.PUSHON)ntf(b+t)}
+/* ===== STRONG CANDLE ALERT: body 80%+ aur EMA 9 + EMA 15 dono cross karke close ===== */
+const SB={},SBM=.8,SBE=[9,15];
+function candleImg(kc,i,E,nm,t,bull,pct){
+ const W=800,H=400,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const g=cv.getContext('2d'),BU='#2fd69f',SE='#ff5f73',hx=bull?BU:SE;
+ g.fillStyle='#0f1626';g.fillRect(0,0,W,H);
+ const s0=Math.max(0,i-27),V=kc.slice(s0,i+1),n=V.length,L=16,R=96,T=84,B=H-34,cw=(W-L-R)/n;
+ let mx=Math.max(...V.map(k=>k.h)),mn=Math.min(...V.map(k=>k.l));const pd=(mx-mn)*.08;mx+=pd;mn-=pd;
+ const y=p=>T+(mx-p)/(mx-mn)*(B-T),x=j=>L+(j+.5)*cw,fp=p=>p.toLocaleString('en-US',{maximumFractionDigits:mx-mn>20?0:2});
+ g.font='600 15px system-ui,sans-serif';
+ for(let j=0;j<=4;j++){const p=mn+(mx-mn)*j/4;g.strokeStyle='#26324a';g.lineWidth=1;g.beginPath();g.moveTo(L,y(p));g.lineTo(W-R,y(p));g.stroke();g.fillStyle='#8793aa';g.fillText(fp(p),W-R+8,y(p)+5)}
+ g.globalAlpha=.16;g.fillStyle=hx;g.fillRect(x(n-1)-cw*.75,T-6,cw*1.5,B-T+12);g.globalAlpha=1;
+ V.forEach((k,j)=>{const c=k.c>=k.o?BU:SE,a=y(Math.max(k.o,k.c)),b=y(Math.min(k.o,k.c));g.strokeStyle=c;g.fillStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(x(j),y(k.h));g.lineTo(x(j),y(k.l));g.stroke();g.fillRect(x(j)-cw*.34,a,cw*.68,Math.max(2,b-a))});
+ [['#f6b94a',E[0]],['#5aa9ff',E[1]]].forEach(([c,A])=>{g.strokeStyle=c;g.lineWidth=2.5;g.beginPath();A.slice(s0,i+1).forEach((v,j)=>j?g.lineTo(x(j),y(v)):g.moveTo(x(j),y(v)));g.stroke()});
+ const k=V[n-1];g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x(n-1)-cw*.34-2,y(Math.max(k.o,k.c))-2,cw*.68+4,Math.abs(y(k.o)-y(k.c))+4);
+ g.fillStyle='#fff';g.font='800 28px system-ui,sans-serif';g.fillText(nm+' · '+t,L,38);
+ g.fillStyle=hx;g.font='700 19px system-ui,sans-serif';g.fillText((bull?'Strong bullish':'Strong bearish')+' candle · body '+pct+'%',L,66);
+ g.font='600 15px system-ui,sans-serif';g.fillStyle='#f6b94a';g.fillText('EMA 9',L,H-10);g.fillStyle='#5aa9ff';g.fillText('EMA 15',L+72,H-10);
+ g.fillStyle='#8793aa';g.textAlign='right';g.fillText('Close '+fp(k.c),W-14,H-10);
+ return cv.toDataURL('image/png')}
+function strong(s,t,nm,C){
+ const kc=C.filter(c=>c.x),m=kc.length,k=s+t,b=SB[k];
+ SB[k]=kc[m-1].t;
+ if(!b)return;
+ const E=SBE.map(n=>emaS(kc.map(c=>c.c),n));
+ kc.forEach((c,i)=>{
+  const r=c.h-c.l,bd=Math.abs(c.c-c.o);
+  if(c.t<=b||i<60||!r||bd/r<SBM)return;
+  const hi=Math.max(E[0][i],E[1][i]),lo=Math.min(E[0][i],E[1][i]),bull=c.c>c.o;
+  if(bull?!(c.o<=lo&&c.c>=hi):!(c.o>=hi&&c.c<=lo))return;
+  const pct=Math.round(bd/r*100);
+  ev(`${nm} ${t}: 🔥 Strong ${bull?'BULLISH':'BEARISH'} candle (body ${pct}%), EMA ${SBE.join(' & ')} dono cross karke close`,s,`${CN[s]}, ${TFH[t]} चार्ट पर मज़बूत ${bull?'बुलिश':'बेयरिश'} कैंडल, बॉडी ${pct} प्रतिशत, दोनों ईएमए को ${bull?'ऊपर':'नीचे'} की तरफ़ काटकर बंद हुई।`,s===sym?candleImg(kc,i,E,nm,t,bull,pct):null)})}
+function ev(t,s,v,im){const T=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),b=/breakout|breakdown|toota|BOS/.test(t)?'⚡ ':'';
+ RF.unshift(`<div class="ev"><small>${T}</small>${b}${t}</div>`);RF.length=Math.min(RF.length,40);$('rf').innerHTML=RF.join('');if(s===sym){ntf(b+t,0,0,im);say(v)}}
 function rrender(){
  $('rb').innerHTML=RS.map(([s,nm])=>{
   const g=r=>RT.filter(t=>RR[s+t]&&RR[s+t].reg===r).join(', ')||'—',
@@ -499,7 +497,7 @@ async function radar(){
  await Promise.all(RS.flatMap(([s,nm])=>RT.map(async t=>{try{
   let C=null;
   for(const h of s==='XAUUSDT'?FUT:H){try{const r=await fetch(`${h.r}/klines?symbol=${s}&interval=${t}&limit=300`);if(r.ok){C=(await r.json()).map(mapK);break}}catch(e){}}
-  if(!C||C.length<210)return;
+  if(!C||C.length<210)return;strong(s,t,nm,C);
   const an=analyse(C,0),R=regime(C),k=s+t,bos=an.S.N.find(x=>x.startsWith('BOS'))||'',
   now={reg:R.r,adx:R.a,pat:an.S.cp.map(p=>p[0]),bos,sc:an.sc,px:an.px},sig=now.reg+'|'+now.pat.join()+'|'+bos,p=RP[k];
   RR[k]=now;
@@ -508,15 +506,15 @@ async function radar(){
   if(sig===p.pend)p.n++;else{p.pend=sig;p.n=1}
   if(p.n<2)return;
   const c=p.c;p.sig=sig;p.c=now;p.pend=null;
-  if(c.reg!==now.reg)ev(`${nm} ${t}: ${L[c.reg]} → ${L[now.reg]} (ADX ${now.adx.toFixed(0)})`,s);
-  now.pat.filter(x=>!c.pat.includes(x)).forEach(x=>ev(`${nm} ${t}: ${x}`,s));
-  if(bos&&bos!==c.bos)ev(`${nm} ${t}: ${bos}`,s)}catch(e){}})));
+  if(c.reg!==now.reg)ev(`${nm} ${t}: ${L[c.reg]} → ${L[now.reg]} (ADX ${now.adx.toFixed(0)})`,s,`${CN[s]} का ${TFH[t]} चार्ट अब ${RH[now.reg]}।`);
+  now.pat.filter(x=>!c.pat.includes(x)).forEach(x=>ev(`${nm} ${t}: ${x}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर ${hp(x)}।`));
+  if(bos&&bos!==c.bos)ev(`${nm} ${t}: ${bos}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर कीमत ने पिछला स्विंग ${/high/.test(bos)?'हाई':'लो'} तोड़ा।`)}catch(e){}})));
  rbz=0;rrender()}
 async function wake(){try{wl=await navigator.wakeLock.request('screen');$('wk').textContent='Screen ON hai ✓'}catch(e){$('wk').textContent='Screen lock is phone me nahi chala'}}
 $('wk').onclick=wake;
 document.addEventListener('visibilitychange',()=>{if(wl&&document.visibilityState==='visible')wake()});
 $('ra').onclick=async()=>{if(!window.Notification){$('ra').textContent='Is browser me alerts nahi';return}
- const p=await Notification.requestPermission();$('ra').textContent=p==='granted'?'Alerts ON ✓':'Blocked: settings me allow karo';if(p==='granted')ntf('Radar alerts chalu ho gaye ✓')};
+ const p=await Notification.requestPermission();$('ra').textContent=p==='granted'?'Alerts ON ✓':'Blocked: settings me allow karo';if(p==='granted'){ntf('Radar alerts chalu ho gaye ✓');say('रडार अलर्ट चालू हो गए। अब हर नोटिफ़िकेशन बोलकर बताया जाएगा।')}};
 if(window.Notification&&Notification.permission==='granted')$('ra').textContent='Alerts ON ✓';
 
 /* ===== HINDI VOICE BOT ===== */
@@ -546,87 +544,24 @@ function report(s){
  o.push(d?`स्कैल्प सिग्नल ${d>0?'खरीदारी':'बिकवाली'} का है, चार में से ${ag} टाइमफ्रेम सहमत हैं।`:'स्कैल्प सिग्नल अभी रुकने का है, टाइमफ्रेम एक दिशा में नहीं हैं।');
  o.push('यह गारंटी नहीं है, स्टॉपलॉस ज़रूर लगाइए।');
  speak(o.join(' '))}
+let NSP=lsGet('nv')!=='0';
+function say(v){if(!v||!NSP||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+ const ss=speechSynthesis,u=new SpeechSynthesisUtterance(v),vo=ss.getVoices().find(x=>/^hi/i.test(x.lang.replace('_','-')));
+ u.lang='hi-IN';u.rate=.95;if(vo)u.voice=vo;ss.speak(u)}
+const nvb=()=>{$('nv').textContent=NSP?'🔊 Notification bolkar aayega ✓':'🔇 Notification awaaz band'};
+$('nv').onclick=()=>{NSP=!NSP;lsSet('nv',NSP?'1':'0');nvb();if(NSP)say('आवाज़ चालू है।');else if(window.speechSynthesis)speechSynthesis.cancel()};nvb();
+function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.className='on';clearTimeout(e._t);e._t=setTimeout(()=>{e.className=''},3200)}
+const DE=document.documentElement,fsq=DE.requestFullscreen||DE.webkitRequestFullscreen;
+if(!fsq)$('fsb').hidden=true;
+$('fsb').onclick=()=>{const d=document,on=d.fullscreenElement||d.webkitFullscreenElement,f=on?(d.exitFullscreen||d.webkitExitFullscreen):fsq,no=()=>toast('Yahan full screen allow nahi hai. Chrome browser me kholo ya Home Screen par add karo.');
+ try{const q=f.call(on?d:DE);if(q&&q.catch)q.catch(no)}catch(e){no()}};
 $('vbb').onclick=()=>report(sym);
 $('vstp').onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel()};
 if(window.speechSynthesis)speechSynthesis.getVoices();
 setInterval(radar,20000);radar();
-/* ===== SERVER ALERTS (Firebase push) ===== */
-function pushCfg(){return{coin:sym,sl:+$('slp').value||30,t1:+$('t1p').value||60,t2:+$('t2p').value||70,mode:$('sm').value==='all'?'all':'scalp'}}
-function pushSync(){if(window.pushApi)window.pushApi.sync()}
-function setSym(s){sym=s;$('sym').value=s;lsSet('sym',s);uiAlert();pushSync()}
-function uiAlert(){const n=(COINS.find(c=>c[0]===sym)||[0,sym])[1],on=!!window.PUSHON;
- $('sst').textContent=(on?'☁️ Server alerts ON ✓ (app band ho tab bhi aayenge). ':'')+`Notification sirf ${n} ka aayega.`;
- $('sv').textContent=on?'☁️ Server alerts band karo':'☁️ Server alerts ON karo';$('tp').hidden=!on}
-$('sm').onchange=()=>{lsSet('sm',$('sm').value);pushSync()};
-$('sv').onclick=()=>window.pushApi?window.pushApi.toggle():($('sse').textContent='Firebase load nahi hua. Internet check karo, phir page refresh karo.');
-$('tp').onclick=()=>window.pushApi&&window.pushApi.test();
-$('sym').value=sym;$('sm').value=lsGet('sm')==='all'?'all':'scalp';uiAlert();
+function setSym(s){sym=s;$('sym').value=s;lsSet('sym',s)}
+$('sym').value=sym;
 tiles();load();
-</script>
-<script>
-/* ===== FIREBASE CONFIG =====
-   Firebase console > Project settings > Your apps > Web app se copy karo.
-   vapidKey: Project settings > Cloud Messaging > Web Push certificates > Generate key pair */
-window.FB={apiKey:'',authDomain:'',projectId:'',messagingSenderId:'',appId:'',vapidKey:''};
-</script>
-<script type="module">
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,setDoc,deleteDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import {getMessaging,getToken,deleteToken,onMessage,isSupported} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
-import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
-
-const FB=window.FB||{},g=id=>document.getElementById(id);
-const rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}},wr=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const note=(t,bad)=>{const e=g('sse');e.textContent=t||'';e.style.color=bad?'var(--sell)':''};
-const configured=!!(FB.apiKey&&FB.projectId&&FB.messagingSenderId&&FB.appId&&FB.vapidKey);
-let app,auth,fs,msg,fn,user=null,token=null,last='',hooked=false,busy=false;
-
-function init(){if(app)return;
- app=initializeApp({apiKey:FB.apiKey,authDomain:FB.authDomain,projectId:FB.projectId,messagingSenderId:FB.messagingSenderId,appId:FB.appId});
- auth=getAuth(app);fs=getFirestore(app);msg=getMessaging(app);fn=getFunctions(app,'asia-south1')}
-
-async function sync(){
- if(!window.PUSHON||!token||!user)return;
- const s=window.pushCfg(),key=JSON.stringify([s,token]);
- if(key===last)return;
- try{await setDoc(doc(fs,'devices',user.uid),{token,coin:s.coin,sl:s.sl,t1:s.t1,t2:s.t2,mode:s.mode,updatedAt:serverTimestamp()});last=key}
- catch(e){note('Save nahi hua: '+(e.code||e.message),1);throw e}}
-
-async function enable(silent){
- if(busy)return;busy=true;
- try{
-  if(!configured){note('Pehle index.html me FB (Firebase config) bharo.',1);return}
-  if(!('serviceWorker' in navigator)||!window.Notification||!(await isSupported())){note('Is browser me push support nahi hai. iPhone par pehle app ko Home Screen par add karke kholo.',1);return}
-  if(Notification.permission!=='granted'){
-   if(silent)return;
-   if(await Notification.requestPermission()!=='granted'){note('Notification allow nahi hua. Browser settings me allow karo.',1);return}}
-  note('Server se jud raha hai…');
-  init();
-  const c=encodeURIComponent(JSON.stringify({apiKey:FB.apiKey,projectId:FB.projectId,messagingSenderId:FB.messagingSenderId,appId:FB.appId}));
-  const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js?c='+c,{scope:'./firebase-cloud-messaging-push-scope'});
-  token=await getToken(msg,{vapidKey:FB.vapidKey,serviceWorkerRegistration:reg});
-  if(!token)throw new Error('Token nahi mila');
-  await auth.authStateReady();
-  user=auth.currentUser||(await signInAnonymously(auth)).user;
-  window.PUSHON=true;last='';await sync();wr('push','1');
-  if(!hooked){hooked=true;onMessage(msg,p=>{const d=p.data||{};window.ntf(d.body||'',d.title,d.tag);window.ev((d.title||'')+': '+(d.body||'').replace(/\n/g,' · '))})}
-  note('');
- }catch(e){window.PUSHON=false;note('Server alerts chalu nahi hue: '+(e.code||e.message),1)}
- finally{busy=false;window.uiAlert()}}
-
-async function disable(){
- window.PUSHON=false;wr('push','0');
- try{if(user&&fs)await deleteDoc(doc(fs,'devices',user.uid));if(msg)await deleteToken(msg)}catch(e){}
- token=null;last='';note('');window.uiAlert()}
-
-async function test(){
- if(!window.PUSHON)return;note('Test bhej raha hoon…');
- try{await httpsCallable(fn,'sendTest')();note('Test bhej diya. Kuch seconds me notification aana chahiye.')}
- catch(e){note('Test fail: '+(e.code||e.message),1)}}
-
-window.pushApi={toggle:()=>window.PUSHON?disable():enable(false),sync:()=>sync().catch(()=>{}),test};
-if(rd('push')==='1'&&configured&&window.Notification&&Notification.permission==='granted')enable(true);
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 </body>
