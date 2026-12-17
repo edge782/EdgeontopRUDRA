@@ -110,8 +110,8 @@ h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--wa
 <section id="rd">
  <h2>Market radar (live)</h2>
  <div id="rb"></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="rbn" id="ra">Alerts ON karo</button><button class="rbn" id="wk">Screen ON rakho</button></div>
- <div class="mu sm" id="rs">Radar scan ho raha hai…</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="rbn" id="ra">Alerts ON karo</button><button class="rbn" id="wk">Screen ON rakho</button><button class="rbn" id="vbb">🔊 Dobara bolo</button><button class="rbn" id="vstp">⏹ Chup</button></div>
+ <div class="sm" id="vtx" style="margin-bottom:8px"></div><div class="mu sm" id="rs">Radar scan ho raha hai…</div>
  <h2 style="margin-top:14px">Live moves</h2>
  <div id="rf"><span class="mu sm">Abhi tak koi naya move nahi. Badlaav hote hi yahan aayega.</span></div>
 </section>
@@ -274,7 +274,7 @@ const COINS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold (XAUUSD)']];
 const tws={};let sh=0;
 function tiles(){
  $('tk').innerHTML=COINS.map(([s,n])=>`<button data-s="${s}"><b>${n}</b><span class="p" id="p-${s}">—</span><span class="c" id="c-${s}"></span><small id="r-${s}"></small></button>`).join('');
- $('tk').onclick=e=>{const b=e.target.closest('button');if(b){sym=b.dataset.s;$('sym').value=sym;load()}}}
+ $('tk').onclick=e=>{const b=e.target.closest('button');if(b){sym=b.dataset.s;$('sym').value=sym;load();report(sym)}}}
 function mark(){document.querySelectorAll('#tk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sym))}
 function ticker(k,ss,h){
  if(tws[k])return;
@@ -498,7 +498,7 @@ async function radar(){
   for(const h of s==='XAUUSDT'?FUT:H){try{const r=await fetch(`${h.r}/klines?symbol=${s}&interval=${t}&limit=300`);if(r.ok){C=(await r.json()).map(mapK);break}}catch(e){}}
   if(!C||C.length<210)return;
   const an=analyse(C,0),R=regime(C),k=s+t,bos=an.S.N.find(x=>x.startsWith('BOS'))||'',
-  now={reg:R.r,adx:R.a,pat:an.S.cp.map(p=>p[0]),bos},sig=now.reg+'|'+now.pat.join()+'|'+bos,p=RP[k];
+  now={reg:R.r,adx:R.a,pat:an.S.cp.map(p=>p[0]),bos,sc:an.sc,px:an.px},sig=now.reg+'|'+now.pat.join()+'|'+bos,p=RP[k];
   RR[k]=now;
   if(!p){RP[k]={sig,c:now,pend:null,n:0};return}
   if(sig===p.sig){p.pend=null;return}
@@ -515,6 +515,37 @@ document.addEventListener('visibilitychange',()=>{if(wl&&document.visibilityStat
 $('ra').onclick=async()=>{if(!window.Notification){$('ra').textContent='Is browser me alerts nahi';return}
  const p=await Notification.requestPermission();$('ra').textContent=p==='granted'?'Alerts ON ✓':'Blocked: settings me allow karo';if(p==='granted')ntf('Radar alerts chalu ho gaye ✓')};
 if(window.Notification&&Notification.permission==='granted')$('ra').textContent='Alerts ON ✓';
+
+/* ===== HINDI VOICE BOT ===== */
+const TFH={'1m':'एक मिनट','5m':'पाँच मिनट','15m':'पंद्रह मिनट','1h':'एक घंटे','4h':'चार घंटे'},
+CN={BTCUSDT:'बिटकॉइन',ETHUSDT:'ईथेरियम',XAUUSDT:'गोल्ड'},
+RH={up:'ऊपर की तरफ ट्रेंड में है',dn:'नीचे की तरफ ट्रेंड में है',rg:'साइडवेज यानी रेंज में है',mx:'मिला-जुला है, ट्रेंड या तो बन रहा है या कमज़ोर है'},
+HI=[[/Inverse Head/,'इनवर्स हेड एंड शोल्डर, नेकलाइन टूटी'],[/Head & Sh/,'हेड एंड शोल्डर, नेकलाइन टूटी'],[/Double Top ban/,'डबल टॉप बन रहा है'],[/Double Top/,'डबल टॉप, नेकलाइन टूटी'],[/Double Bottom ban/,'डबल बॉटम बन रहा है'],[/Double Bottom/,'डबल बॉटम, नेकलाइन टूटी'],[/Resistance trendline/,'रेजिस्टेंस ट्रेंडलाइन ब्रेकआउट हुआ'],[/Support trendline/,'सपोर्ट ट्रेंडलाइन ब्रेकडाउन हुआ'],[/Rising parallel/,'ऊपर चढ़ता पैरेलल चैनल'],[/Rising/,'ऊपर चढ़ता चैनल या वेज'],[/Falling parallel/,'नीचे गिरता पैरेलल चैनल'],[/Falling/,'नीचे गिरता चैनल या वेज'],[/Symmetrical/,'सिमेट्रिकल ट्राइएंगल, ब्रेकआउट आने वाला है'],[/Ascending/,'एसेंडिंग ट्राइएंगल'],[/Descending/,'डिसेंडिंग ट्राइएंगल'],[/Range/,'रेंज या रेक्टैंगल']],
+hp=n=>(HI.find(x=>x[0].test(n))||[0,n.replace(/\(.*\)/,'')])[1];
+function speak(txt){
+ const ss=window.speechSynthesis;$('vtx').textContent=txt;
+ if(!ss||!window.SpeechSynthesisUtterance){$('vtx').textContent='Is phone me awaaz support nahi hai, text upar likha hai. '+txt;return}
+ ss.cancel();
+ const vo=ss.getVoices().find(v=>/^hi/i.test(v.lang.replace('_','-')));
+ (txt.match(/[^।]+।?/g)||[]).forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=.95;if(vo)u.voice=vo;ss.speak(u)})}
+function report(s){
+ const T=['4h','1h','15m','5m','1m'],x=t=>RR[s+t];
+ if(!x('4h')||!x('5m')){speak('डेटा अभी आ रहा है, कुछ सेकंड बाद दोबारा छुइए।');return}
+ const ch=parseFloat($('c-'+s).textContent)||0,px=x('15m').px,
+ o=[`${CN[s]} का भाव ${px>1000?Math.round(px):px.toFixed(2)} डॉलर है। पिछले चौबीस घंटे में ${Math.abs(ch).toFixed(1)} प्रतिशत ${ch>=0?'ऊपर':'नीचे'} है।`];
+ T.forEach(t=>{const r=x(t);if(r)o.push(`${TFH[t]} के चार्ट पर बाज़ार ${RH[r.reg]}, ए डी एक्स ${Math.round(r.adx)}।`)});
+ const st=T.flatMap(t=>x(t)?x(t).pat.map(p=>`${TFH[t]} पर ${hp(p)}`):[]);
+ o.push(st.length?'स्ट्रक्चर: '+st.join('। ')+'।':'अभी किसी भी टाइमफ्रेम पर कोई साफ़ स्ट्रक्चर नहीं बन रहा है।');
+ const bs=T.filter(t=>x(t)&&x(t).bos).map(t=>`${TFH[t]} पर कीमत ने पिछला स्विंग ${/high/.test(x(t).bos)?'हाई':'लो'} तोड़ा`);
+ if(bs.length)o.push('ब्रेक ऑफ़ स्ट्रक्चर: '+bs.join('। ')+'।');
+ const sc=['4h','1h','15m','5m'].map(t=>x(t).sc),tot=sc[0]*.3+sc[1]*.3+sc[2]*.25+sc[3]*.15;
+ let d=tot>=22?1:tot<=-22?-1:0;const ag=sc.filter(v=>v*d>0).length;if(d&&(ag<3||sc[1]*d<=0))d=0;
+ o.push(d?`स्कैल्प सिग्नल ${d>0?'खरीदारी':'बिकवाली'} का है, चार में से ${ag} टाइमफ्रेम सहमत हैं।`:'स्कैल्प सिग्नल अभी रुकने का है, टाइमफ्रेम एक दिशा में नहीं हैं।');
+ o.push('यह गारंटी नहीं है, स्टॉपलॉस ज़रूर लगाइए।');
+ speak(o.join(' '))}
+$('vbb').onclick=()=>report(sym);
+$('vstp').onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel()};
+if(window.speechSynthesis)speechSynthesis.getVoices();
 setInterval(radar,20000);radar();
 tiles();load();
 </script>
