@@ -117,6 +117,21 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:88%;padding:10px 16px;border-radius:12px;background:var(--tx);color:var(--bg);font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== VOLUME RADAR ===== */
+.vg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:700px){.vg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vcd{background:var(--s2);border:1.5px solid var(--bd);border-radius:14px;padding:11px 10px;min-width:0;transition:border-color .4s,box-shadow .4s}
+.vch{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.vch b{font-size:13px}
+.vlb{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;color:var(--mu)}
+.vrv{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:6px 0 6px;color:var(--mu)}
+.vbar{position:relative;height:8px;border-radius:4px;background:var(--bg);overflow:hidden}
+.vbar i{display:block;height:100%;width:0;border-radius:4px;background:var(--mu);transition:width .5s,background .5s}
+.vbar:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--tx);opacity:.55}
+.vcd small{display:block;color:var(--mu);font-size:11.5px;margin-top:5px;line-height:1.35}
+.vcd small b{color:var(--tx);font-weight:700}
+#vst{margin-left:auto;font-weight:400}
 </style>
 </head>
 <body>
@@ -133,6 +148,12 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
  <div class="chh"><h2 id="cht">Chart</h2><div class="lg"><i class="l1"></i>EMA9<i class="l2"></i>EMA15<i class="l3"></i>EMA50</div><button class="rbn" id="lvb" hidden>Live ▶</button></div><div class="oh" id="oh"></div>
  <canvas id="cv" role="img" aria-label="Candlestick chart"></canvas>
  <div class="mom" id="mom"></div>
+</section>
+
+<section id="vol">
+ <h2>Volume radar (live)<span class="st" id="vst">Connect ho raha hai…</span></h2>
+ <div class="vg" id="vg"></div>
+ <p class="mu sm" style="margin:10px 0 0">Green = apne normal (pichhle 2 ghante ke average) se zyada volume, Red = kam volume. Bar ki beech wali line = normal (1×). "Abhi" = pichhle ~5 minute ka volume per minute. Gold = Binance futures (XAUUSDT) ka volume, baaki 3 Binance spot ka. Data live Binance se aa raha hai.</p>
 </section>
 
 <section id="rd">
@@ -307,7 +328,7 @@ function ticker(k,ss,h){
  const w=tws[k]=new WebSocket(`${h().w}/stream?streams=${ss.map(x=>x.toLowerCase()+'@miniTicker').join('/')}`);
  w.onmessage=e=>{const d=JSON.parse(e.data).data,t=d.s,ch=(d.c-d.o)/d.o*100,c=$('c-'+t);
   $('p-'+t).textContent=f(d.c);c.textContent=sgn(ch)+ch.toFixed(2)+'%';c.style.color=ch>=0?'var(--buy)':'var(--sell)';
-  $('r-'+t).textContent=`24h ${f(d.l)} - ${f(d.h)}`};
+  $('r-'+t).textContent=`24h ${f(d.l)} - ${f(d.h)}`;vol24(d)};
  w.onclose=()=>{tws[k]=null;setTimeout(()=>ticker(k,ss,h),3000)}}
 function tickers(){ticker('s',['BTCUSDT','ETHUSDT','PAXGUSDT'],()=>H[sh]);ticker('f',['XAUUSDT'],()=>FUT[0])}
 
@@ -693,6 +714,57 @@ rfr();npurge().then(nbadge);setInterval(()=>{npurge().then(()=>{if(!$('np').hidd
 setInterval(radar,20000);radar();
 function setSym(s){vo=DVO;CH=null;sym=s;$('sym').value=s;lsSet('sym',s);mark();rrender();rfr()}
 $('sym').value=sym;
+
+/* ===== VOLUME RADAR (4 coin, live) ===== */
+const VC=[['BTCUSDT','BTC','BTC'],['ETHUSDT','ETH','ETH'],['XAUUSDT','Gold','XAU'],['PAXGUSDT','PAXG','PAXG']],
+VK={},VR={},VL={},V24={},VW={},VM=6e4;let vOff=0,vhx=0;
+VC.forEach(([s])=>{VK[s]=[]});
+const vn=n=>{n=+n;if(!isFinite(n))return'—';const a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(2)+'B':a>=1e6?(n/1e6).toFixed(2)+'M':a>=1e3?(n/1e3).toFixed(1)+'K':a>=100?n.toFixed(0):a>=1?n.toFixed(2):n.toFixed(3)};
+const vlb=r=>r<.5?'Bahut kam':r<.8?'Kam':r<1.25?'Normal':r<1.8?'Zyada':'Bahut zyada';
+function vcol(r){ /* kam = red, normal = yellow, zyada = green */
+ const t=r<=1?.5*clip((r-.3)/.7,0,1):.5+.5*clip(r-1,0,1),
+ L=matchMedia('(prefers-color-scheme:light)').matches?38:56;
+ return `hsl(${Math.round(t*125)} 78% ${L}%)`}
+function vol24(d){V24[d.s]={v:+d.v,q:+d.q}}
+function vput(s,k){const a=VK[s],L=a[a.length-1];
+ if(L&&k.t===L.t)a[a.length-1]=k;else if(!L||k.t>L.t){a.push(k);if(a.length>220)a.shift()}}
+function vcalc(s){
+ const a=VK[s],T=Date.now()+vOff,cm=Math.floor(T/VM)*VM;let rq=0,bq=0;
+ for(const k of a){
+  if(k.t>=cm-4*VM&&k.t<=cm)rq+=k.q;
+  else if(k.t>=cm-124*VM&&k.t<cm-4*VM)bq+=k.q}
+ const mins=4+clip((T-cm)/VM,.02,1),rate=rq/mins,base=bq/120;
+ return{rate,base,r:base>0?rate/base:null}}
+function vrender(){
+ const T=Date.now();let live=0,bad=0;
+ VC.forEach(([s,n,u])=>{
+  const c=$('vc-'+s);if(!c)return;
+  const a=VR[s]?vcalc(s):null,d=V24[s],stale=VL[s]&&T-VL[s]>20000,
+  l=$('vl-'+s),r=$('vr-'+s),b=$('vb-'+s),x=$('vn-'+s),y=$('v24-'+s);
+  y.innerHTML=d?`24h: <b>${vn(d.v)} ${u}</b><br>24h value: <b>$${vn(d.q)}</b>`:'24h: …';
+  if(!a||a.r==null){l.textContent='…';l.style.color='';r.textContent='—';r.style.color='';b.style.width='0';x.textContent='Data aa raha hai…';c.style.borderColor='';c.style.boxShadow='';return}
+  if(stale){bad++;l.textContent='Offline';l.style.color='var(--sell)';r.style.color='var(--mu)';b.style.background='var(--mu)';c.style.borderColor='';c.style.boxShadow=''}
+  else{live++;const col=vcol(a.r);l.textContent=vlb(a.r);l.style.color=col;r.textContent=a.r.toFixed(2)+'×';r.style.color=col;b.style.background=col;c.style.borderColor=col;c.style.boxShadow=`0 0 18px color-mix(in srgb,${col} 18%,transparent)`}
+  if(stale)r.textContent=a.r.toFixed(2)+'×';
+  b.style.width=clip(a.r/2,0,1)*100+'%';
+  x.innerHTML=`Abhi: <b>$${vn(a.rate)}/min</b><br>Normal: <b>$${vn(a.base)}/min</b>`});
+ const e=$('vst');e.className='st'+(bad?' bad':'');
+ e.textContent=bad?'Kuch coin offline, reconnect ho raha hai…':live===VC.length?'Live ✓':'Connect ho raha hai…'}
+async function vhist(g){
+ const f=g==='f',hosts=f?FUT:H;
+ await Promise.all(VC.map(x=>x[0]).filter(s=>(s==='XAUUSDT')===f).map(async s=>{
+  for(const h of hosts){
+   try{const r=await fetch(`${h.r}/klines?symbol=${s}&interval=1m&limit=130`);if(!r.ok)throw 0;
+    const j=await r.json();VK[s]=j.map(a=>({t:a[0],q:+a[7],v:+a[5]}));VR[s]=1;VL[s]=Date.now();return}catch(e){}}}))}
+function vconn(g){
+ if(VW[g])return;
+ const f=g==='f',h=f?FUT[0]:H[vhx],ss=VC.map(x=>x[0]).filter(s=>(s==='XAUUSDT')===f);
+ const w=VW[g]=new WebSocket(`${h.w}/stream?streams=${ss.map(s=>s.toLowerCase()+'@kline_1m').join('/')}`);
+ w.onmessage=e=>{try{const d=JSON.parse(e.data).data,k=d.k;vOff=d.E-Date.now();vput(k.s,{t:k.t,q:+k.q,v:+k.v});VL[k.s]=Date.now()}catch(x){}};
+ w.onclose=()=>{VW[g]=null;if(!f)vhx=(vhx+1)%H.length;setTimeout(()=>vstart(g),3000)}}
+async function vstart(g){await vhist(g);vconn(g)}
+$('vg').innerHTML=VC.map(([s,n])=>`<div class="vcd" id="vc-${s}"><div class="vch"><b>${n}</b><span class="vlb" id="vl-${s}">…</span></div><div class="vrv" id="vr-${s}">—</div><div class="vbar"><i id="vb-${s}"></i></div><small id="vn-${s}">Data aa raha hai…</small><small id="v24-${s}"></small></div>`).join('');
+vstart('s');vstart('f');vrender();setInterval(vrender,1000);
 tiles();load();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
