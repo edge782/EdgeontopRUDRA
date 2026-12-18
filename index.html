@@ -73,6 +73,8 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 .mom{font-size:12.5px;color:var(--mu);margin-top:10px}
 .rbn{font:inherit;font-size:13px;font-weight:600;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:9px 14px;cursor:pointer;transition:transform .1s}
 .rbn:active{transform:scale(.96)}
+.tfn{margin:4px 0 10px}#tfn{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tfb{padding:8px 13px}.tfb[aria-pressed=true]{border-color:var(--buy);color:var(--buy);background:color-mix(in srgb,var(--buy) 12%,var(--s2))}.tfb[aria-pressed=false]{opacity:.55}
 .rbn.pri{background:var(--wait);border-color:transparent;color:#1a1200}
 .rc{padding:10px 0;border-top:1px solid var(--bd)}.rc:first-child{border-top:0}
 .ev{padding:8px 0;border-top:1px solid var(--bd);font-size:13px}.ev small{color:var(--mu);margin-right:8px}
@@ -137,6 +139,7 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
  <h2 id="rdh">Market radar (live)</h2>
  <div id="rb"></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="rbn pri" id="ra">Alerts ON karo</button><button class="rbn" id="nv"></button><button class="rbn" id="wk">Screen ON rakho</button><button class="rbn" id="vbb">🔊 Dobara bolo</button><button class="rbn" id="vstp">⏹ Chup</button></div>
+ <div class="tfn"><span class="mu sm">Kis timeframe ka notification chahiye:</span><div id="tfn"></div></div>
  
  <div class="sm" id="vtx" style="margin-bottom:8px"></div><div class="mu sm" id="rs">Radar scan ho raha hai…</div>
  <h2 style="margin-top:14px" id="lmh">Live moves</h2>
@@ -510,6 +513,10 @@ $('tf').onchange=e=>{tf=e.target.value;vo=DVO;CH=null;load()};
 /* ===== MARKET RADAR ===== */
 const RT=['1m','5m','15m','1h','4h'],RS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold'],['PAXGUSDT','PAXG']],L={up:'▲ Trend',dn:'▼ Trend',rg:'Sideways',mx:'Mixed'};
 const RR={},RP={},RF=[];let rbz=0,wl=null;
+const NT={'1m':1,'5m':1,'15m':1,'1h':1,'4h':1};try{Object.assign(NT,JSON.parse(lsGet('nt_tf')||'{}'))}catch(e){}
+function ntr(){$('tfn').innerHTML=RT.map(t=>`<button class="rbn tfb" data-t="${t}" aria-pressed="${!!NT[t]}">${t} ${NT[t]?'🔔 ON':'🔕 OFF'}</button>`).join('')}
+$('tfn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;NT[t]=NT[t]?0:1;lsSet('nt_tf',JSON.stringify(NT));ntr();toast(`${t} ke notification ${NT[t]?'chalu':'band'} ho gaye`)};
+ntr();
 function adx(k,n=14){const T=[],P=[],M=[];
  for(let i=1;i<k.length;i++){const u=k[i].h-k[i-1].h,d=k[i-1].l-k[i].l;
   T.push(Math.max(k[i].h-k[i].l,Math.abs(k[i].h-k[i-1].c),Math.abs(k[i].l-k[i-1].c)));P.push(u>d&&u>0?u:0);M.push(d>u&&d>0?d:0)}
@@ -537,12 +544,21 @@ function chartImg(kc,i,E,o){
  const fit=(t,w,z,wt)=>{g.font=wt+' '+z+'px system-ui,sans-serif';while(z>11&&g.measureText(t).width>w){z--;g.font=wt+' '+z+'px system-ui,sans-serif'}};
  g.font='600 15px system-ui,sans-serif';
  for(let j=0;j<=4;j++){const p=mn+(mx-mn)*j/4;g.fillStyle='#26324a';g.fillRect(L,sn(y(p)),W-L-R,1/S);g.fillStyle='#8793aa';g.fillText(fp(p),W-R+8,y(p)+5)}
- g.globalAlpha=.2;g.fillStyle=hx;g.fillRect(sn(x(n-1)-cw*.75),T-6,cw*1.5,B-T+12);g.globalAlpha=1;
+ g.globalAlpha=.1;g.fillStyle=hx;g.fillRect(sn(x(n-1)-cw*.75),T-6,cw*1.5,B-T+12);g.globalAlpha=1;
  const St=o.S,ln=(p,r,xx)=>p[1]+(r[1]-p[1])*(xx-p[0])/(r[0]-p[0]);
  g.save();g.beginPath();g.rect(L,T,W-L-R,B-T);g.clip();
  if(St){
   [[St.res,SE],[St.sup,BU]].forEach(([t,c])=>{if(!t)return;const a0=Math.max(0,t[0][0]+St.off-s0);if(a0>=n)return;const v=j=>ln(t[0],t[1],j+s0-St.off);g.strokeStyle=c;g.lineWidth=1.6;g.setLineDash([7,5]);g.beginPath();g.moveTo(x(a0),y(v(a0)));g.lineTo(x(n-1),y(v(n-1)));g.stroke();g.setLineDash([])});
   [[St.up,SE,'Resistance'],[St.dn,BU,'Support']].forEach(([p,c,t])=>{if(p==null||p<mn||p>mx)return;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=1.3;g.setLineDash([2,5]);g.beginPath();g.moveTo(L,sn(y(p)));g.lineTo(W-R,sn(y(p)));g.stroke();g.setLineDash([]);g.font='700 13px system-ui,sans-serif';g.fillText(t,L+6,y(p)-5)})}
+ const hh=o.hl,hc=hh&&(hh.col||hx);
+ if(hh){
+  const tp=hh.type,gl=(w,f)=>{g.save();g.beginPath();g.rect(L-6,T-6,W-L-R+12,B-T+12);g.clip();g.globalAlpha=.85;g.shadowColor=hc;g.shadowBlur=6;g.strokeStyle=hc;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.setLineDash([]);f();g.restore()};
+  const lineOf=t=>{const a0=Math.max(0,t[0][0]+St.off-s0),v=j=>ln(t[0],t[1],j+s0-St.off);g.beginPath();g.moveTo(x(a0),y(v(a0)));g.lineTo(x(n-1),y(v(n-1)));g.stroke()};
+  const pts=t=>t.forEach(([ix,pr])=>{const j=ix+St.off-s0;if(j<0||j>=n)return;g.beginPath();g.arc(x(j),y(pr),6,0,7);g.stroke()});
+  const L2=(St&&tp==='trend')?[hh.line==='res'?St.res:St.sup]:(St&&tp==='pat')?[St.res,St.sup]:[];
+  L2.filter(Boolean).forEach(t=>{gl(2.6,()=>lineOf(t));gl(1.8,()=>pts(t))});
+  if(tp==='level'&&St&&isFinite(hh.lvl)){const j0=Math.max(0,(hh.from||0)+St.off-s0);gl(2.6,()=>{g.beginPath();g.moveTo(x(j0),y(hh.lvl));g.lineTo(W-R,y(hh.lvl));g.stroke()});gl(1.8,()=>{g.beginPath();g.arc(x(j0),y(hh.lvl),6,0,7);g.stroke()})}
+  if(tp==='candle')[0,1].forEach(z=>{if(E[z])gl(3.4,()=>{g.beginPath();E[z].slice(s0,i+1).forEach((v,j)=>j?g.lineTo(x(j),y(v)):g.moveTo(x(j),y(v)));g.stroke()})})}
  const bw=Math.max(2,sn(cw*.66));
  V.forEach((k,j)=>{const c=k.c>=k.o?BU:SE,xc=x(j),a=sn(y(Math.max(k.o,k.c))),b=sn(y(Math.min(k.o,k.c))),hy=sn(y(k.h)),ly=sn(y(k.l));g.fillStyle=c;g.fillRect(sn(xc-.75),hy,1.5,Math.max(1,ly-hy));g.fillRect(sn(xc-bw/2),a,bw,Math.max(1.5,b-a))});
  const EC=['#f6b94a','#5aa9ff','#b48cff'];
@@ -551,21 +567,10 @@ function chartImg(kc,i,E,o){
  const k=V[n-1];
  g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(sn(x(n-1)-bw/2)-3,sn(y(Math.max(k.o,k.c)))-3,bw+6,Math.max(1.5,Math.abs(y(k.o)-y(k.c)))+6);
 
- const hh=o.hl;
- if(hh){
-  const hc=hh.col||hx,tp=hh.type,gl=(w,f)=>{g.save();g.beginPath();g.rect(L-6,T-6,W-L-R+12,B-T+12);g.clip();g.shadowColor=hc;g.shadowBlur=16;g.strokeStyle=hc;g.fillStyle=hc;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.setLineDash([]);f();g.restore()};
-  const lineOf=t=>{const a0=Math.max(0,t[0][0]+St.off-s0),v=j=>ln(t[0],t[1],j+s0-St.off);g.beginPath();g.moveTo(x(a0),y(v(a0)));g.lineTo(x(n-1),y(v(n-1)));g.stroke()};
-  const pts=t=>t.forEach(([ix,pr])=>{const j=ix+St.off-s0;if(j<0||j>=n)return;g.beginPath();g.arc(x(j),y(pr),8,0,7);g.stroke()});
-  const L2=(St&&tp==='trend')?[hh.line==='res'?St.res:St.sup]:(St&&tp==='pat')?[St.res,St.sup]:[];
-  L2.filter(Boolean).forEach(t=>{gl(4.5,()=>lineOf(t));gl(2.5,()=>pts(t))});
-  if(tp==='level'&&St&&isFinite(hh.lvl)){const j0=Math.max(0,(hh.from||0)+St.off-s0);gl(4,()=>{g.beginPath();g.moveTo(x(j0),y(hh.lvl));g.lineTo(W-R,y(hh.lvl));g.stroke()});gl(2.5,()=>{g.beginPath();g.arc(x(j0),y(hh.lvl),8,0,7);g.stroke()})}
-  if(tp==='candle')[0,1].forEach(z=>{if(E[z])gl(4,()=>{g.beginPath();E[z].slice(s0,i+1).forEach((v,j)=>j?g.lineTo(x(j),y(v)):g.moveTo(x(j),y(v)));g.stroke()})});
-  gl(3,()=>g.strokeRect(sn(x(n-1)-bw/2)-8,y(k.h)-8,bw+16,y(k.l)-y(k.h)+16));
-  if(hh.tag){g.save();g.font='800 15px system-ui,sans-serif';g.textBaseline='middle';
-   const tw=g.measureText(hh.tag).width+24,th=30,top=y(k.c)<(T+B)/2,tx=W-R-tw-4;let ty=top?y(k.l)+30:y(k.h)-30-th;ty=Math.max(T+4,Math.min(B-th-4,ty));
-   g.strokeStyle=hc;g.lineWidth=2;g.beginPath();g.moveTo(x(n-1),top?y(k.l)+8:y(k.h)-8);g.lineTo(x(n-1),top?ty:ty+th);g.stroke();
-   g.shadowColor=hc;g.shadowBlur=14;g.fillStyle=hc;g.beginPath();if(g.roundRect)g.roundRect(tx,ty,tw,th,9);else g.rect(tx,ty,tw,th);g.fill();
-   g.shadowBlur=0;g.fillStyle='#000';g.fillText(hh.tag,tx+12,ty+th/2+1);g.restore()}}
+ if(hh&&hh.tag){g.save();g.font='800 14px system-ui,sans-serif';g.textBaseline='middle';
+  const tw=g.measureText(hh.tag).width+22,th=28,tx=W-L-tw,ty=24;
+  g.fillStyle=hc;g.beginPath();if(g.roundRect)g.roundRect(tx,ty,tw,th,9);else g.rect(tx,ty,tw,th);g.fill();
+  g.fillStyle='#000';g.fillText(hh.tag,tx+11,ty+th/2+1);g.restore()}
  g.fillStyle=hx;g.fillRect(W-R+2,y(k.c)-11,R-6,22);g.fillStyle='#000000';g.font='800 14px system-ui,sans-serif';g.fillText(fp(k.c),W-R+8,y(k.c)+5);
  g.fillStyle='#fff';fit(o.title,W-2*L,30,800);g.fillText(o.title,L,48);
  g.fillStyle=hx;fit(o.sub,W-2*L,20,700);g.fillText(o.sub,L,78);
@@ -578,7 +583,7 @@ function evImg(C,an,nm,t,txt,col,hl){const kc=C.filter(c=>c.x),m=kc.length,cl=kc
 function strong(s,t,nm,C){
  const kc=C.filter(c=>c.x),m=kc.length,k=s+t,b=SB[k];
  SB[k]=kc[m-1].t;
- if(!b)return;
+ if(!b||!NT[t])return;
  const E=SBE.map(n=>emaS(kc.map(c=>c.c),n));
  kc.forEach((c,i)=>{
   const r=c.h-c.l,bd=Math.abs(c.c-c.o);
@@ -586,8 +591,8 @@ function strong(s,t,nm,C){
   const hi=Math.max(E[0][i],E[1][i]),lo=Math.min(E[0][i],E[1][i]),bull=c.c>c.o;
   if(bull?!(c.o<=lo&&c.c>=hi):!(c.o>=hi&&c.c<=lo))return;
   const pct=Math.round(bd/r*100);
-  ev(`${nm} ${t}: 🔥 Strong ${bull?'BULLISH':'BEARISH'} candle (body ${pct}%), EMA ${SBE.join(' & ')} dono cross karke close`,s,`${CN[s]}, ${TFH[t]} चार्ट पर मज़बूत ${bull?'बुलिश':'बेयरिश'} कैंडल, बॉडी ${pct} प्रतिशत, दोनों ईएमए को ${bull?'ऊपर':'नीचे'} की तरफ़ काटकर बंद हुई।`,chartImg(kc,i,E,{title:nm+' · '+t,sub:(bull?'Strong bullish':'Strong bearish')+' candle · body '+pct+'% · EMA 9 & 15 cross',col:bull?'#2fd69f':'#ff5f73',hl:{type:'candle',tag:'STRONG '+(bull?'BULLISH ▲':'BEARISH ▼'),col:bull?'#2fd69f':'#ff5f73'}}))})}
-function ev(t,s,v,im){const T=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),b=/breakout|breakdown|toota|BOS/.test(t)?'⚡ ':'';
+  ev(`${nm} ${t}: 🔥 Strong ${bull?'BULLISH':'BEARISH'} candle (body ${pct}%), EMA ${SBE.join(' & ')} dono cross karke close`,s,`${CN[s]}, ${TFH[t]} चार्ट पर मज़बूत ${bull?'बुलिश':'बेयरिश'} कैंडल, बॉडी ${pct} प्रतिशत, दोनों ईएमए को ${bull?'ऊपर':'नीचे'} की तरफ़ काटकर बंद हुई।`,chartImg(kc,i,E,{title:nm+' · '+t,sub:(bull?'Strong bullish':'Strong bearish')+' candle · body '+pct+'% · EMA 9 & 15 cross',col:bull?'#2fd69f':'#ff5f73',hl:{type:'candle',tag:'STRONG '+(bull?'BULLISH ▲':'BEARISH ▼'),col:bull?'#2fd69f':'#ff5f73'}}),t)})}
+function ev(t,s,v,im,tf){if(tf&&!NT[tf])return;const T=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),b=/breakout|breakdown|toota|BOS/.test(t)?'⚡ ':'';
  RF.unshift({s,h:`<div class="ev"><small>${T}</small>${b}${t}</div>`});RF.length=Math.min(RF.length,80);rfr();noteAdd({t:Date.now(),txt:b+t,s,im:im||null});if(s===sym){ntf(b+t,0,0,im);say(v)}}
 function rfr(){const a=RF.filter(x=>x.s===sym).slice(0,40);$('rf').innerHTML=a.length?a.map(x=>x.h).join(''):'<span class="mu sm">Abhi tak is coin me koi naya move nahi. Badlaav hote hi yahan aayega.</span>'}
 function rrender(){
@@ -611,10 +616,10 @@ async function radar(){
   if(sig===p.sig){p.pend=null;return}
   if(sig===p.pend)p.n++;else{p.pend=sig;p.n=1}
   if(p.n<2)return;
-  const c=p.c;p.sig=sig;p.c=now;p.pend=null;const im=(x,col,hl)=>evImg(C,an,nm,t,x,col,hl),BU='#2fd69f',SE='#ff5f73',AM='#f6b94a';
-  if(c.reg!==now.reg){const x=`${L[c.reg]} → ${L[now.reg]} (ADX ${now.adx.toFixed(0)})`;ev(`${nm} ${t}: ${x}`,s,`${CN[s]} का ${TFH[t]} चार्ट अब ${RH[now.reg]}।`,im(x,now.reg==='up'?BU:now.reg==='dn'?SE:AM,{type:'reg',tag:{up:'TREND ▲ UP',dn:'TREND ▼ DOWN',rg:'SIDEWAYS',mx:'MIXED'}[now.reg]}))}
-  now.pat.filter(x=>!c.pat.includes(x)).forEach(x=>{const sg=(an.S.cp.find(q=>q[0]===x)||[0,0])[1];ev(`${nm} ${t}: ${x}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर ${hp(x)}।`,im(x,sg>0?BU:sg<0?SE:AM,/trendline/i.test(x)?{type:'trend',line:/Resistance/.test(x)?'res':'sup',tag:sg>0?'BREAKOUT ▲':'BREAKDOWN ▼'}:{type:'pat',tag:x.replace(/\s*\(.*\)/,'').toUpperCase()}))});
-  if(bos&&bos!==c.bos)ev(`${nm} ${t}: ${bos}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर कीमत ने पिछला स्विंग ${/high/.test(bos)?'हाई':'लो'} तोड़ा।`,im(bos,/high/.test(bos)?BU:SE,(()=>{const u=/high/.test(bos),q=u?an.S.res:an.S.sup;return q?{type:'level',lvl:q[1][1],from:q[1][0],tag:u?'BOS ▲ SWING HIGH TOOTA':'BOS ▼ SWING LOW TOOTA'}:null})()))}catch(e){}})));
+  const c=p.c;p.sig=sig;p.c=now;p.pend=null;const im=(x,col,hl)=>NT[t]?evImg(C,an,nm,t,x,col,hl):null,BU='#2fd69f',SE='#ff5f73',AM='#f6b94a';
+  if(c.reg!==now.reg){const x=`${L[c.reg]} → ${L[now.reg]} (ADX ${now.adx.toFixed(0)})`;ev(`${nm} ${t}: ${x}`,s,`${CN[s]} का ${TFH[t]} चार्ट अब ${RH[now.reg]}।`,im(x,now.reg==='up'?BU:now.reg==='dn'?SE:AM,{type:'reg',tag:{up:'TREND ▲ UP',dn:'TREND ▼ DOWN',rg:'SIDEWAYS',mx:'MIXED'}[now.reg]}),t)}
+  now.pat.filter(x=>!c.pat.includes(x)).forEach(x=>{const sg=(an.S.cp.find(q=>q[0]===x)||[0,0])[1];ev(`${nm} ${t}: ${x}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर ${hp(x)}।`,im(x,sg>0?BU:sg<0?SE:AM,/trendline/i.test(x)?{type:'trend',line:/Resistance/.test(x)?'res':'sup',tag:sg>0?'BREAKOUT ▲':'BREAKDOWN ▼'}:{type:'pat',tag:x.replace(/\s*\(.*\)/,'').toUpperCase()}),t)});
+  if(bos&&bos!==c.bos)ev(`${nm} ${t}: ${bos}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर कीमत ने पिछला स्विंग ${/high/.test(bos)?'हाई':'लो'} तोड़ा।`,im(bos,/high/.test(bos)?BU:SE,(()=>{const u=/high/.test(bos),q=u?an.S.res:an.S.sup;return q?{type:'level',lvl:q[1][1],from:q[1][0],tag:u?'BOS ▲ SWING HIGH TOOTA':'BOS ▼ SWING LOW TOOTA'}:null})()),t)}catch(e){}})));
  rbz=0;rrender()}
 async function wake(){try{wl=await navigator.wakeLock.request('screen');$('wk').textContent='Screen ON hai ✓'}catch(e){$('wk').textContent='Screen lock is phone me nahi chala'}}
 $('wk').onclick=wake;
