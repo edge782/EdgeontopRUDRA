@@ -55,13 +55,14 @@ h2:before{content:"";width:4px;height:16px;border-radius:2px;background:var(--ac
 .chip.p{border-color:var(--buy);color:var(--buy);background:color-mix(in srgb,var(--buy) 12%,transparent)}
 .chip.n{border-color:var(--sell);color:var(--sell);background:color-mix(in srgb,var(--sell) 12%,transparent)}
 .chip.z{border-color:var(--wait);color:var(--wait);background:color-mix(in srgb,var(--wait) 12%,transparent)}
-.tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tk button{font:inherit;color:inherit;text-align:left;background:var(--s);border:1px solid var(--bd);border-radius:16px;padding:12px;cursor:pointer;transition:border-color .2s,background .2s}
 .tk button[aria-pressed=true]{border-color:var(--wait);background:color-mix(in srgb,var(--wait) 12%,var(--s))}
 .tk b{display:block;font-size:13px;color:var(--mu);font-weight:700}
 .tk .p{display:block;font-size:17px;font-weight:800}
 .tk .c{display:block;font-size:13px;font-weight:700}
-.tk small{display:block;color:var(--mu);font-size:11px}
+.tk small{display:block;color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tk .p,.tk .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.tk button{padding:9px 7px;border-radius:14px}.tk .p{font-size:14px}.tk .c{font-size:12px}.tk small{font-size:9.5px}}
 footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 .chh{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:4px}
 .lg{font-size:11px;color:var(--mu)}.lg i{display:inline-block;width:10px;height:3px;margin:0 4px 2px 8px;border-radius:2px}
@@ -121,7 +122,7 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 <header>
  <div class="hl"><div class="st">EDGEonTOP(Rudra)</div><div class="st" id="st">Connect ho raha hai…</div></div><div class="tb"><button id="nbt" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5a6 6 0 0 0-5-5.9V4a1 1 0 0 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1z"/></svg><span class="bd" id="nbd" hidden>0</span></button><button id="fsb" aria-label="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="fab" aria-label="Scalp signal kholo" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Scalp</button></div><div class="px" id="px">—</div>
  <div class="sel">
-  <select id="sym" aria-label="Coin"><option value="BTCUSDT">BTC</option><option value="ETHUSDT">ETH</option><option value="XAUUSDT">Gold</option></select>
+  <select id="sym" aria-label="Coin"><option value="BTCUSDT">BTC</option><option value="ETHUSDT">ETH</option><option value="XAUUSDT">Gold</option><option value="PAXGUSDT">PAXG</option></select>
   <select id="tf" aria-label="Timeframe"><option value="1m">1m</option><option value="5m">5m</option><option value="15m" selected>15m</option><option value="1h">1h</option><option value="4h">4h</option></select>
  </div>
 </header>
@@ -184,7 +185,7 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
  <div class="sph"><b>Scalp setup</b><button id="spx" aria-label="Band karo">Band</button></div>
  <div class="spi"><label>Stoploss (pts)<input id="slp" type="number" value="30" min="1"></label><label>Target 1<input id="t1p" type="number" value="60" min="1"></label><label>Target 2<input id="t2p" type="number" value="70" min="1"></label></div>
  <div id="scb" class="mu">Scalp icon dabate hi data aayega…</div>
- <p class="mu sm">1 point = 1 price unit maana hai (BTC/ETH/Gold me $1). Alag chahiye to upar ke number badal do. Ye signal guarantee nahi hai.</p>
+ <p class="mu sm">1 point = 1 price unit maana hai (BTC/ETH/Gold/PAXG me $1). Alag chahiye to upar ke number badal do. Ye signal guarantee nahi hai.</p>
 </aside>
 
 <aside id="np" hidden role="dialog" aria-label="Notifications">
@@ -199,7 +200,7 @@ const FUT=[{r:'https://fapi.binance.com/fapi/v1',w:'wss://fstream.binance.com/ma
 const hs=()=>sym==='XAUUSDT'?FUT:H;
 const LSP={'1m':'5m','5m':'5m','15m':'15m','1h':'1h','4h':'4h'};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let sym=['BTCUSDT','ETHUSDT','XAUUSDT'].includes(lsGet('sym'))?lsGet('sym'):'BTCUSDT',tf='15m',K=[],ws=null,hi=0,rt=0,et=0,book={b:0,a:0},ext={fg:null,fr:null,ls:null};
+let sym=['BTCUSDT','ETHUSDT','XAUUSDT','PAXGUSDT'].includes(lsGet('sym'))?lsGet('sym'):'BTCUSDT',tf='15m',K=[],ws=null,hi=0,rt=0,et=0,book={b:0,a:0},ext={fg:null,fr:null,ls:null};
 const $=id=>document.getElementById(id);
 const clip=(x,a=-1,b=1)=>Math.max(a,Math.min(b,x));
 const sgn=x=>x>0?'+':'';
@@ -291,10 +292,10 @@ function render(){
  draw(a);
 }
 
-const COINS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold (XAUUSD)']];
+const COINS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold (XAUUSD)'],['PAXGUSDT','PAXG (Pax Gold)']];
 const tws={};let sh=0;
 function tiles(){
- $('tk').innerHTML=COINS.map(([s,n])=>`<button data-s="${s}"><b>${n}</b><span class="p" id="p-${s}">—</span><span class="c" id="c-${s}"></span><small id="r-${s}"></small></button>`).join('');
+ $('tk').innerHTML=COINS.map(([s,n])=>`<button data-s="${s}"><b>${n.split(' ')[0]}</b><span class="p" id="p-${s}">—</span><span class="c" id="c-${s}"></span><small id="r-${s}"></small></button>`).join('');
  $('tk').onclick=e=>{const b=e.target.closest('button');if(b){setSym(b.dataset.s);load();report(sym)}}}
 function mark(){document.querySelectorAll('#tk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sym))}
 function ticker(k,ss,h){
@@ -305,7 +306,7 @@ function ticker(k,ss,h){
   $('p-'+t).textContent=f(d.c);c.textContent=sgn(ch)+ch.toFixed(2)+'%';c.style.color=ch>=0?'var(--buy)':'var(--sell)';
   $('r-'+t).textContent=`24h ${f(d.l)} - ${f(d.h)}`};
  w.onclose=()=>{tws[k]=null;setTimeout(()=>ticker(k,ss,h),3000)}}
-function tickers(){ticker('s',['BTCUSDT','ETHUSDT'],()=>H[sh]);ticker('f',['XAUUSDT'],()=>FUT[0])}
+function tickers(){ticker('s',['BTCUSDT','ETHUSDT','PAXGUSDT'],()=>H[sh]);ticker('f',['XAUUSDT'],()=>FUT[0])}
 
 function st(t,bad){const e=$('st');e.textContent=t;e.className='st'+(bad?' bad':'')}
 
@@ -507,7 +508,7 @@ $('sym').onchange=e=>{setSym(e.target.value);load()};
 $('tf').onchange=e=>{tf=e.target.value;vo=DVO;CH=null;load()};
 
 /* ===== MARKET RADAR ===== */
-const RT=['1m','5m','15m','1h','4h'],RS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold']],L={up:'▲ Trend',dn:'▼ Trend',rg:'Sideways',mx:'Mixed'};
+const RT=['1m','5m','15m','1h','4h'],RS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold'],['PAXGUSDT','PAXG']],L={up:'▲ Trend',dn:'▼ Trend',rg:'Sideways',mx:'Mixed'};
 const RR={},RP={},RF=[];let rbz=0,wl=null;
 function adx(k,n=14){const T=[],P=[],M=[];
  for(let i=1;i<k.length;i++){const u=k[i].h-k[i-1].h,d=k[i-1].l-k[i].l;
@@ -624,7 +625,7 @@ if(window.Notification&&Notification.permission==='granted')$('ra').textContent=
 
 /* ===== HINDI VOICE BOT ===== */
 const TFH={'1m':'एक मिनट','5m':'पाँच मिनट','15m':'पंद्रह मिनट','1h':'एक घंटे','4h':'चार घंटे'},
-CN={BTCUSDT:'बिटकॉइन',ETHUSDT:'ईथेरियम',XAUUSDT:'गोल्ड'},
+CN={BTCUSDT:'बिटकॉइन',ETHUSDT:'ईथेरियम',XAUUSDT:'गोल्ड',PAXGUSDT:'पैक्स गोल्ड'},
 RH={up:'ऊपर की तरफ ट्रेंड में है',dn:'नीचे की तरफ ट्रेंड में है',rg:'साइडवेज यानी रेंज में है',mx:'मिला-जुला है, ट्रेंड या तो बन रहा है या कमज़ोर है'},
 HI=[[/Inverse Head/,'इनवर्स हेड एंड शोल्डर, नेकलाइन टूटी'],[/Head & Sh/,'हेड एंड शोल्डर, नेकलाइन टूटी'],[/Double Top ban/,'डबल टॉप बन रहा है'],[/Double Top/,'डबल टॉप, नेकलाइन टूटी'],[/Double Bottom ban/,'डबल बॉटम बन रहा है'],[/Double Bottom/,'डबल बॉटम, नेकलाइन टूटी'],[/Resistance trendline/,'रेजिस्टेंस ट्रेंडलाइन ब्रेकआउट हुआ'],[/Support trendline/,'सपोर्ट ट्रेंडलाइन ब्रेकडाउन हुआ'],[/Rising parallel/,'ऊपर चढ़ता पैरेलल चैनल'],[/Rising/,'ऊपर चढ़ता चैनल या वेज'],[/Falling parallel/,'नीचे गिरता पैरेलल चैनल'],[/Falling/,'नीचे गिरता चैनल या वेज'],[/Symmetrical/,'सिमेट्रिकल ट्राइएंगल, ब्रेकआउट आने वाला है'],[/Ascending/,'एसेंडिंग ट्राइएंगल'],[/Descending/,'डिसेंडिंग ट्राइएंगल'],[/Range/,'रेंज या रेक्टैंगल']],
 hp=n=>(HI.find(x=>x[0].test(n))||[0,n.replace(/\(.*\)/,'')])[1];
