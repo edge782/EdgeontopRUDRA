@@ -101,11 +101,16 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 .tb button{position:relative}
 .bd{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--sell);color:#fff;font:700 11px/18px system-ui;text-align:center}
 .bd[hidden]{display:none}
-.nt{padding:12px 0;border-top:1px solid var(--bd)}.nt:first-child{border-top:0}
+.nt{padding:12px;margin-bottom:12px;background:var(--s2);border:1px solid var(--bd);border-radius:16px}
 .nt b{font-size:13.5px;font-weight:700}.nt small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
-.nt img{width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin-top:8px;display:block;background:var(--s2);cursor:zoom-in}
-#lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:8px}
-#lb[hidden]{display:none}#lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;touch-action:pinch-zoom}
+.nt img{width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin-top:10px;display:block;background:#000;border:1px solid var(--bd);cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:50;background:rgba(3,6,12,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:28px 18px;overflow:auto}
+#lb[hidden]{display:none}
+.lbc{width:min(100%,900px);margin:auto;background:var(--s);border:1px solid var(--bd);border-radius:20px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lbh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 12px;font-size:14px}
+.lbh b{min-width:0;overflow-wrap:anywhere}
+.lbh button{flex:none;font:inherit;font-size:13px;color:inherit;background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:6px 14px;cursor:pointer}
+#lb img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--bd);background:#000}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:88%;padding:10px 16px;border-radius:12px;background:var(--tx);color:var(--bg);font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -121,21 +126,23 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
  </div>
 </header>
 <div class="tk" id="tk"></div>
-<section id="rd">
- <h2>Market radar (live)</h2>
- <div id="rb"></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="rbn pri" id="ra">Alerts ON karo</button><button class="rbn" id="nv"></button><button class="rbn" id="wk">Screen ON rakho</button><button class="rbn" id="vbb">🔊 Dobara bolo</button><button class="rbn" id="vstp">⏹ Chup</button></div>
- 
- <div class="sm" id="vtx" style="margin-bottom:8px"></div><div class="mu sm" id="rs">Radar scan ho raha hai…</div>
- <h2 style="margin-top:14px">Live moves</h2>
- <div id="rf"><span class="mu sm">Abhi tak koi naya move nahi. Badlaav hote hi yahan aayega.</span></div>
-</section>
-
 <section class="ch">
  <div class="chh"><h2 id="cht">Chart</h2><div class="lg"><i class="l1"></i>EMA9<i class="l2"></i>EMA15<i class="l3"></i>EMA50</div><button class="rbn" id="lvb" hidden>Live ▶</button></div><div class="oh" id="oh"></div>
  <canvas id="cv" role="img" aria-label="Candlestick chart"></canvas>
  <div class="mom" id="mom"></div>
 </section>
+
+<section id="rd">
+ <h2 id="rdh">Market radar (live)</h2>
+ <div id="rb"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="rbn pri" id="ra">Alerts ON karo</button><button class="rbn" id="nv"></button><button class="rbn" id="wk">Screen ON rakho</button><button class="rbn" id="vbb">🔊 Dobara bolo</button><button class="rbn" id="vstp">⏹ Chup</button></div>
+ 
+ <div class="sm" id="vtx" style="margin-bottom:8px"></div><div class="mu sm" id="rs">Radar scan ho raha hai…</div>
+ <h2 style="margin-top:14px" id="lmh">Live moves</h2>
+ <div id="rf"><span class="mu sm">Abhi tak koi naya move nahi. Badlaav hote hi yahan aayega.</span></div>
+</section>
+
+
 
 <section id="vd" data-v="wait">
  <div class="v" id="vt">…</div>
@@ -184,7 +191,7 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
  <div class="sph"><b>Notifications (24 ghante)</b><span><button id="ncl">Clear</button> <button id="npx" aria-label="Band karo">Band</button></span></div>
  <div id="nl" class="mu sm">…</div>
 </aside>
-<div id="lb" hidden><img id="lbi" alt="Chart image"></div>
+<div id="lb" hidden><div class="lbc"><div class="lbh"><b id="lbt"></b><button id="lbx">Band</button></div><img id="lbi" alt="Chart image"></div></div>
 
 <script>
 const H=[{r:'https://data-api.binance.vision/api/v3',w:'wss://data-stream.binance.vision',d:'@depth20@1000ms'},{r:'https://api.binance.com/api/v3',w:'wss://stream.binance.com:9443',d:'@depth20@1000ms'}];
@@ -522,14 +529,14 @@ function chartImg(kc,i,E,o){
  const S=2,W=800,H=450,cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;
  const g=cv.getContext('2d');g.scale(S,S);g.textAlign='left';
  const BU='#2fd69f',SE='#ff5f73',hx=o.col||'#f6b94a',sn=v=>Math.round(v*S)/S;
- g.fillStyle='#000000';g.fillRect(0,0,W,H);
- const s0=Math.max(0,i-44),V=kc.slice(s0,i+1),n=V.length,L=16,R=104,T=96,B=H-44,cw=(W-L-R)/n;
+ g.fillStyle='#000000';g.fillRect(0,0,W,H);g.strokeStyle='#26324a';g.lineWidth=2;g.beginPath();if(g.roundRect)g.roundRect(1,1,W-2,H-2,20);else g.rect(1,1,W-2,H-2);g.stroke();
+ const s0=Math.max(0,i-44),V=kc.slice(s0,i+1),n=V.length,L=34,R=112,T=100,B=H-52,cw=(W-L-R)/n;
  let mx=Math.max(...V.map(k=>k.h)),mn=Math.min(...V.map(k=>k.l));const pd=(mx-mn)*.08||1;mx+=pd;mn-=pd;
  const y=p=>T+(mx-p)/(mx-mn)*(B-T),x=j=>L+(j+.5)*cw,fp=p=>p.toLocaleString('en-US',{maximumFractionDigits:mx-mn>20?0:2});
  const fit=(t,w,z,wt)=>{g.font=wt+' '+z+'px system-ui,sans-serif';while(z>11&&g.measureText(t).width>w){z--;g.font=wt+' '+z+'px system-ui,sans-serif'}};
  g.font='600 15px system-ui,sans-serif';
  for(let j=0;j<=4;j++){const p=mn+(mx-mn)*j/4;g.fillStyle='#26324a';g.fillRect(L,sn(y(p)),W-L-R,1/S);g.fillStyle='#8793aa';g.fillText(fp(p),W-R+8,y(p)+5)}
- g.globalAlpha=.16;g.fillStyle=hx;g.fillRect(sn(x(n-1)-cw*.75),T-6,cw*1.5,B-T+12);g.globalAlpha=1;
+ g.globalAlpha=.2;g.fillStyle=hx;g.fillRect(sn(x(n-1)-cw*.75),T-6,cw*1.5,B-T+12);g.globalAlpha=1;
  const St=o.S,ln=(p,r,xx)=>p[1]+(r[1]-p[1])*(xx-p[0])/(r[0]-p[0]);
  g.save();g.beginPath();g.rect(L,T,W-L-R,B-T);g.clip();
  if(St){
@@ -542,15 +549,31 @@ function chartImg(kc,i,E,o){
  g.restore();
  const k=V[n-1];
  g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(sn(x(n-1)-bw/2)-3,sn(y(Math.max(k.o,k.c)))-3,bw+6,Math.max(1.5,Math.abs(y(k.o)-y(k.c)))+6);
+
+ const hh=o.hl;
+ if(hh){
+  const hc=hh.col||hx,tp=hh.type,gl=(w,f)=>{g.save();g.beginPath();g.rect(L-6,T-6,W-L-R+12,B-T+12);g.clip();g.shadowColor=hc;g.shadowBlur=16;g.strokeStyle=hc;g.fillStyle=hc;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.setLineDash([]);f();g.restore()};
+  const lineOf=t=>{const a0=Math.max(0,t[0][0]+St.off-s0),v=j=>ln(t[0],t[1],j+s0-St.off);g.beginPath();g.moveTo(x(a0),y(v(a0)));g.lineTo(x(n-1),y(v(n-1)));g.stroke()};
+  const pts=t=>t.forEach(([ix,pr])=>{const j=ix+St.off-s0;if(j<0||j>=n)return;g.beginPath();g.arc(x(j),y(pr),8,0,7);g.stroke()});
+  const L2=(St&&tp==='trend')?[hh.line==='res'?St.res:St.sup]:(St&&tp==='pat')?[St.res,St.sup]:[];
+  L2.filter(Boolean).forEach(t=>{gl(4.5,()=>lineOf(t));gl(2.5,()=>pts(t))});
+  if(tp==='level'&&St&&isFinite(hh.lvl)){const j0=Math.max(0,(hh.from||0)+St.off-s0);gl(4,()=>{g.beginPath();g.moveTo(x(j0),y(hh.lvl));g.lineTo(W-R,y(hh.lvl));g.stroke()});gl(2.5,()=>{g.beginPath();g.arc(x(j0),y(hh.lvl),8,0,7);g.stroke()})}
+  if(tp==='candle')[0,1].forEach(z=>{if(E[z])gl(4,()=>{g.beginPath();E[z].slice(s0,i+1).forEach((v,j)=>j?g.lineTo(x(j),y(v)):g.moveTo(x(j),y(v)));g.stroke()})});
+  gl(3,()=>g.strokeRect(sn(x(n-1)-bw/2)-8,y(k.h)-8,bw+16,y(k.l)-y(k.h)+16));
+  if(hh.tag){g.save();g.font='800 15px system-ui,sans-serif';g.textBaseline='middle';
+   const tw=g.measureText(hh.tag).width+24,th=30,top=y(k.c)<(T+B)/2,tx=W-R-tw-4;let ty=top?y(k.l)+30:y(k.h)-30-th;ty=Math.max(T+4,Math.min(B-th-4,ty));
+   g.strokeStyle=hc;g.lineWidth=2;g.beginPath();g.moveTo(x(n-1),top?y(k.l)+8:y(k.h)-8);g.lineTo(x(n-1),top?ty:ty+th);g.stroke();
+   g.shadowColor=hc;g.shadowBlur=14;g.fillStyle=hc;g.beginPath();if(g.roundRect)g.roundRect(tx,ty,tw,th,9);else g.rect(tx,ty,tw,th);g.fill();
+   g.shadowBlur=0;g.fillStyle='#000';g.fillText(hh.tag,tx+12,ty+th/2+1);g.restore()}}
  g.fillStyle=hx;g.fillRect(W-R+2,y(k.c)-11,R-6,22);g.fillStyle='#000000';g.font='800 14px system-ui,sans-serif';g.fillText(fp(k.c),W-R+8,y(k.c)+5);
- g.fillStyle='#fff';fit(o.title,W-2*L,30,800);g.fillText(o.title,L,42);
- g.fillStyle=hx;fit(o.sub,W-2*L,20,700);g.fillText(o.sub,L,74);
+ g.fillStyle='#fff';fit(o.title,W-2*L,30,800);g.fillText(o.title,L,48);
+ g.fillStyle=hx;fit(o.sub,W-2*L,20,700);g.fillText(o.sub,L,78);
  g.font='600 15px system-ui,sans-serif';let lx=L;
- [['EMA 9',0],['EMA 15',1],['EMA 50',2]].slice(0,E.length).forEach(([t,z])=>{g.fillStyle=EC[z];g.fillText(t,lx,H-14);lx+=g.measureText(t).width+22});
- g.fillStyle='#8793aa';g.textAlign='right';g.fillText(new Date(k.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}),W-L,H-14);g.textAlign='left';
+ [['EMA 9',0],['EMA 15',1],['EMA 50',2]].slice(0,E.length).forEach(([t,z])=>{g.fillStyle=EC[z];g.fillText(t,lx,H-20);lx+=g.measureText(t).width+22});
+ g.fillStyle='#8793aa';g.textAlign='right';g.fillText(new Date(k.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}),W-L,H-20);g.textAlign='left';
  return cv.toDataURL('image/png')}catch(e){return null}}
-function evImg(C,an,nm,t,txt,col){const kc=C.filter(c=>c.x),m=kc.length,cl=kc.map(c=>c.c),E=[9,15,50].map(n=>emaS(cl,n));
- return chartImg(kc,m-1,E,{title:nm+' · '+t,sub:txt,col,S:an.S})}
+function evImg(C,an,nm,t,txt,col,hl){const kc=C.filter(c=>c.x),m=kc.length,cl=kc.map(c=>c.c),E=[9,15,50].map(n=>emaS(cl,n));
+ return chartImg(kc,m-1,E,{title:nm+' · '+t,sub:txt,col,S:an.S,hl:hl&&Object.assign({col},hl)})}
 function strong(s,t,nm,C){
  const kc=C.filter(c=>c.x),m=kc.length,k=s+t,b=SB[k];
  SB[k]=kc[m-1].t;
@@ -562,11 +585,13 @@ function strong(s,t,nm,C){
   const hi=Math.max(E[0][i],E[1][i]),lo=Math.min(E[0][i],E[1][i]),bull=c.c>c.o;
   if(bull?!(c.o<=lo&&c.c>=hi):!(c.o>=hi&&c.c<=lo))return;
   const pct=Math.round(bd/r*100);
-  ev(`${nm} ${t}: 🔥 Strong ${bull?'BULLISH':'BEARISH'} candle (body ${pct}%), EMA ${SBE.join(' & ')} dono cross karke close`,s,`${CN[s]}, ${TFH[t]} चार्ट पर मज़बूत ${bull?'बुलिश':'बेयरिश'} कैंडल, बॉडी ${pct} प्रतिशत, दोनों ईएमए को ${bull?'ऊपर':'नीचे'} की तरफ़ काटकर बंद हुई।`,chartImg(kc,i,E,{title:nm+' · '+t,sub:(bull?'Strong bullish':'Strong bearish')+' candle · body '+pct+'% · EMA 9 & 15 cross',col:bull?'#2fd69f':'#ff5f73'}))})}
+  ev(`${nm} ${t}: 🔥 Strong ${bull?'BULLISH':'BEARISH'} candle (body ${pct}%), EMA ${SBE.join(' & ')} dono cross karke close`,s,`${CN[s]}, ${TFH[t]} चार्ट पर मज़बूत ${bull?'बुलिश':'बेयरिश'} कैंडल, बॉडी ${pct} प्रतिशत, दोनों ईएमए को ${bull?'ऊपर':'नीचे'} की तरफ़ काटकर बंद हुई।`,chartImg(kc,i,E,{title:nm+' · '+t,sub:(bull?'Strong bullish':'Strong bearish')+' candle · body '+pct+'% · EMA 9 & 15 cross',col:bull?'#2fd69f':'#ff5f73',hl:{type:'candle',tag:'STRONG '+(bull?'BULLISH ▲':'BEARISH ▼'),col:bull?'#2fd69f':'#ff5f73'}}))})}
 function ev(t,s,v,im){const T=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),b=/breakout|breakdown|toota|BOS/.test(t)?'⚡ ':'';
- RF.unshift(`<div class="ev"><small>${T}</small>${b}${t}</div>`);RF.length=Math.min(RF.length,40);$('rf').innerHTML=RF.join('');noteAdd({t:Date.now(),txt:b+t,s,im:im||null});if(s===sym){ntf(b+t,0,0,im);say(v)}}
+ RF.unshift({s,h:`<div class="ev"><small>${T}</small>${b}${t}</div>`});RF.length=Math.min(RF.length,80);rfr();noteAdd({t:Date.now(),txt:b+t,s,im:im||null});if(s===sym){ntf(b+t,0,0,im);say(v)}}
+function rfr(){const a=RF.filter(x=>x.s===sym).slice(0,40);$('rf').innerHTML=a.length?a.map(x=>x.h).join(''):'<span class="mu sm">Abhi tak is coin me koi naya move nahi. Badlaav hote hi yahan aayega.</span>'}
 function rrender(){
- $('rb').innerHTML=RS.map(([s,nm])=>{
+ const cur=RS.find(r=>r[0]===sym)||RS[0];$('rdh').textContent='Market radar (live) · '+cur[1];$('lmh').textContent='Live moves · '+cur[1];
+ $('rb').innerHTML=[cur].map(([s,nm])=>{
   const g=r=>RT.filter(t=>RR[s+t]&&RR[s+t].reg===r).join(', ')||'—',
   ch=RT.map(t=>{const x=RR[s+t];return x?`<span class="chip ${x.reg==='up'?'p':x.reg==='dn'?'n':x.reg==='rg'?'z':''}">${t} · ${L[x.reg]} ${x.adx.toFixed(0)}</span>`:`<span class="chip">${t} …</span>`}).join(''),
   fm=RT.flatMap(t=>RR[s+t]?RR[s+t].pat.map(p=>`${p} (${t})`):[]);
@@ -585,10 +610,10 @@ async function radar(){
   if(sig===p.sig){p.pend=null;return}
   if(sig===p.pend)p.n++;else{p.pend=sig;p.n=1}
   if(p.n<2)return;
-  const c=p.c;p.sig=sig;p.c=now;p.pend=null;const im=(x,col)=>evImg(C,an,nm,t,x,col),BU='#2fd69f',SE='#ff5f73',AM='#f6b94a';
-  if(c.reg!==now.reg){const x=`${L[c.reg]} → ${L[now.reg]} (ADX ${now.adx.toFixed(0)})`;ev(`${nm} ${t}: ${x}`,s,`${CN[s]} का ${TFH[t]} चार्ट अब ${RH[now.reg]}।`,im(x,now.reg==='up'?BU:now.reg==='dn'?SE:AM))}
-  now.pat.filter(x=>!c.pat.includes(x)).forEach(x=>{const sg=(an.S.cp.find(q=>q[0]===x)||[0,0])[1];ev(`${nm} ${t}: ${x}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर ${hp(x)}।`,im(x,sg>0?BU:sg<0?SE:AM))});
-  if(bos&&bos!==c.bos)ev(`${nm} ${t}: ${bos}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर कीमत ने पिछला स्विंग ${/high/.test(bos)?'हाई':'लो'} तोड़ा।`,im(bos,/high/.test(bos)?BU:SE))}catch(e){}})));
+  const c=p.c;p.sig=sig;p.c=now;p.pend=null;const im=(x,col,hl)=>evImg(C,an,nm,t,x,col,hl),BU='#2fd69f',SE='#ff5f73',AM='#f6b94a';
+  if(c.reg!==now.reg){const x=`${L[c.reg]} → ${L[now.reg]} (ADX ${now.adx.toFixed(0)})`;ev(`${nm} ${t}: ${x}`,s,`${CN[s]} का ${TFH[t]} चार्ट अब ${RH[now.reg]}।`,im(x,now.reg==='up'?BU:now.reg==='dn'?SE:AM,{type:'reg',tag:{up:'TREND ▲ UP',dn:'TREND ▼ DOWN',rg:'SIDEWAYS',mx:'MIXED'}[now.reg]}))}
+  now.pat.filter(x=>!c.pat.includes(x)).forEach(x=>{const sg=(an.S.cp.find(q=>q[0]===x)||[0,0])[1];ev(`${nm} ${t}: ${x}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर ${hp(x)}।`,im(x,sg>0?BU:sg<0?SE:AM,/trendline/i.test(x)?{type:'trend',line:/Resistance/.test(x)?'res':'sup',tag:sg>0?'BREAKOUT ▲':'BREAKDOWN ▼'}:{type:'pat',tag:x.replace(/\s*\(.*\)/,'').toUpperCase()}))});
+  if(bos&&bos!==c.bos)ev(`${nm} ${t}: ${bos}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर कीमत ने पिछला स्विंग ${/high/.test(bos)?'हाई':'लो'} तोड़ा।`,im(bos,/high/.test(bos)?BU:SE,(()=>{const u=/high/.test(bos),q=u?an.S.res:an.S.sup;return q?{type:'level',lvl:q[1][1],from:q[1][0],tag:u?'BOS ▲ SWING HIGH TOOTA':'BOS ▼ SWING LOW TOOTA'}:null})()))}catch(e){}})));
  rbz=0;rrender()}
 async function wake(){try{wl=await navigator.wakeLock.request('screen');$('wk').textContent='Screen ON hai ✓'}catch(e){$('wk').textContent='Screen lock is phone me nahi chala'}}
 $('wk').onclick=wake;
@@ -656,11 +681,11 @@ $('nbt').onclick=()=>{if(!$('np').hidden){npClose();return}
  $('sp').hidden=true;$('fab').setAttribute('aria-expanded',false);$('np').hidden=false;$('nbt').setAttribute('aria-expanded',true);lsSet('np_seen',Date.now());nbadge();nlist()};
 $('npx').onclick=()=>{npClose();$('nbt').focus()};
 $('ncl').onclick=()=>{nreq('readwrite',s=>s.clear()).then(()=>{nlist();nbadge()})};
-$('nl').onclick=e=>{const i=e.target.closest('img');if(i){$('lbi').src=i.src;$('lb').hidden=false}};
-$('lb').onclick=()=>{$('lb').hidden=true;$('lbi').removeAttribute('src')};
-npurge().then(nbadge);setInterval(()=>{npurge().then(()=>{if(!$('np').hidden)nlist();nbadge()})},60000);
+$('nl').onclick=e=>{const i=e.target.closest('img');if(i){$('lbi').src=i.src;$('lbt').textContent=(i.closest('.nt').querySelector('b')||{}).textContent||'';$('lb').hidden=false}};
+$('lb').onclick=e=>{if(e.target===$('lb')||e.target.id==='lbx'){$('lb').hidden=true;$('lbi').removeAttribute('src')}};
+rfr();npurge().then(nbadge);setInterval(()=>{npurge().then(()=>{if(!$('np').hidden)nlist();nbadge()})},60000);
 setInterval(radar,20000);radar();
-function setSym(s){vo=DVO;CH=null;sym=s;$('sym').value=s;lsSet('sym',s)}
+function setSym(s){vo=DVO;CH=null;sym=s;$('sym').value=s;lsSet('sym',s);mark();rrender();rfr()}
 $('sym').value=sym;
 tiles();load();
 </script>
