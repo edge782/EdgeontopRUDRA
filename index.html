@@ -132,6 +132,21 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 .vcd small{display:block;color:var(--mu);font-size:11.5px;margin-top:5px;line-height:1.35}
 .vcd small b{color:var(--tx);font-weight:700}
 #vst{margin-left:auto;font-weight:400}
+
+/* ===== BIG MOVE ALERTS ===== */
+.bmx{margin:12px 0;padding:12px;border:1.5px solid color-mix(in srgb,var(--sell) 55%,var(--bd));border-radius:14px;background:color-mix(in srgb,var(--sell) 7%,var(--s2))}
+.bmh{font-weight:700;font-size:13.5px;margin-bottom:8px}
+.bmb{display:flex;gap:8px;flex-wrap:wrap}
+.rbn.bon{border-color:var(--sell);color:var(--sell);background:color-mix(in srgb,var(--sell) 12%,var(--s2))}
+#bmi{margin-top:8px;line-height:1.6}
+.nt.big{border-color:var(--sell);border-left-width:4px;background:color-mix(in srgb,var(--sell) 9%,var(--s2))}
+.ev.big{border-left:3px solid var(--sell);padding-left:8px;font-weight:600}
+#bmbn{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100% - 20px));padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#d4263d,#ff5f73);color:#fff;font:700 14px/1.4 system-ui,sans-serif;box-shadow:0 10px 40px rgba(212,38,61,.55);cursor:pointer;animation:bmf .5s ease-in-out 4}
+#bmbn[hidden]{display:none}
+#bmbn small{display:block;font-weight:500;opacity:.9;margin-top:3px;font-size:12px}
+#bmbn.hot{background:linear-gradient(135deg,#8f0f22,#ff2d4d);box-shadow:0 10px 50px rgba(255,45,77,.75)}
+@keyframes bmf{50%{transform:translateX(-50%) scale(1.03)}}
+@media(prefers-reduced-motion:reduce){#bmbn{animation:none}}
 </style>
 </head>
 <body>
@@ -160,6 +175,9 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
  <h2 id="rdh">Market radar (live)</h2>
  <div id="rb"></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="rbn pri" id="ra">Alerts ON karo</button><button class="rbn" id="nv"></button><button class="rbn" id="wk">Screen ON rakho</button><button class="rbn" id="vbb">🔊 Dobara bolo</button><button class="rbn" id="vstp">⏹ Chup</button></div>
+ <div class="bmx"><div class="bmh">🚨 Big move alerts <span class="mu sm" style="font-weight:400">liquidity sweep · volume spike · tez move</span></div>
+  <div class="bmb"><button class="rbn" id="bmt"></button><button class="rbn" id="bms"></button><button class="rbn" id="bmx">🔔 Test alert</button></div>
+  <div class="mu sm" id="bmi"></div></div>
  <div class="tfn"><span class="mu sm">Kis timeframe ka notification chahiye:</span><div id="tfn"></div></div>
  
  <div class="sm" id="vtx" style="margin-bottom:8px"></div><div class="mu sm" id="rs">Radar scan ho raha hai…</div>
@@ -216,6 +234,7 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
  <div class="sph"><b>Notifications (24 ghante)</b><span><button id="ncl">Clear</button> <button id="npx" aria-label="Band karo">Band</button></span></div>
  <div id="nl" class="mu sm">…</div>
 </aside>
+<div id="bmbn" hidden role="alert"></div>
 <div id="lb" hidden><div class="lbc"><div class="lbh"><b id="lbt"></b><button id="lbx">Band</button></div><img id="lbi" alt="Chart image"></div></div>
 
 <script>
@@ -533,7 +552,7 @@ $('tf').onchange=e=>{tf=e.target.value;vo=DVO;CH=null;load()};
 
 /* ===== MARKET RADAR ===== */
 const RT=['1m','5m','15m','1h','4h'],RS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold'],['PAXGUSDT','PAXG']],L={up:'▲ Trend',dn:'▼ Trend',rg:'Sideways',mx:'Mixed'};
-const RR={},RP={},RF=[];let rbz=0,wl=null;
+const RR={},RP={},RF=[],RC={};let rbz=0,wl=null;
 const NT={'1m':1,'5m':1,'15m':1,'1h':1,'4h':1};try{Object.assign(NT,JSON.parse(lsGet('nt_tf')||'{}'))}catch(e){}
 function ntr(){$('tfn').innerHTML=RT.map(t=>`<button class="rbn tfb" data-t="${t}" aria-pressed="${!!NT[t]}">${t} ${NT[t]?'🔔 ON':'🔕 OFF'}</button>`).join('')}
 $('tfn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;NT[t]=NT[t]?0:1;lsSet('nt_tf',JSON.stringify(NT));ntr();toast(`${t} ke notification ${NT[t]?'chalu':'band'} ho gaye`)};
@@ -578,7 +597,7 @@ function chartImg(kc,i,E,o){
   const pts=t=>t.forEach(([ix,pr])=>{const j=ix+St.off-s0;if(j<0||j>=n)return;g.beginPath();g.arc(x(j),y(pr),6,0,7);g.stroke()});
   const L2=(St&&tp==='trend')?[hh.line==='res'?St.res:St.sup]:(St&&tp==='pat')?[St.res,St.sup]:[];
   L2.filter(Boolean).forEach(t=>{gl(2.6,()=>lineOf(t));gl(1.8,()=>pts(t))});
-  if(tp==='level'&&St&&isFinite(hh.lvl)){const j0=Math.max(0,(hh.from||0)+St.off-s0);gl(2.6,()=>{g.beginPath();g.moveTo(x(j0),y(hh.lvl));g.lineTo(W-R,y(hh.lvl));g.stroke()});gl(1.8,()=>{g.beginPath();g.arc(x(j0),y(hh.lvl),6,0,7);g.stroke()})}
+  if(tp==='level'&&St&&isFinite(hh.lvl)){const j0=Math.max(0,(hh.from||0)+St.off-s0);gl(2.6,()=>{g.beginPath();g.moveTo(x(j0),y(hh.lvl));g.lineTo(W-R,y(hh.lvl));g.stroke()});if(!hh.nd)gl(1.8,()=>{g.beginPath();g.arc(x(j0),y(hh.lvl),6,0,7);g.stroke()})}
   if(tp==='candle')[0,1].forEach(z=>{if(E[z])gl(3.4,()=>{g.beginPath();E[z].slice(s0,i+1).forEach((v,j)=>j?g.lineTo(x(j),y(v)):g.moveTo(x(j),y(v)));g.stroke()})})}
  const bw=Math.max(2,sn(cw*.66));
  V.forEach((k,j)=>{const c=k.c>=k.o?BU:SE,xc=x(j),a=sn(y(Math.max(k.o,k.c))),b=sn(y(Math.min(k.o,k.c))),hy=sn(y(k.h)),ly=sn(y(k.l));g.fillStyle=c;g.fillRect(sn(xc-.75),hy,1.5,Math.max(1,ly-hy));g.fillRect(sn(xc-bw/2),a,bw,Math.max(1.5,b-a))});
@@ -629,7 +648,7 @@ async function radar(){
  await Promise.all(RS.flatMap(([s,nm])=>RT.map(async t=>{try{
   let C=null;
   for(const h of s==='XAUUSDT'?FUT:H){try{const r=await fetch(`${h.r}/klines?symbol=${s}&interval=${t}&limit=300`);if(r.ok){C=(await r.json()).map(mapK);break}}catch(e){}}
-  if(!C||C.length<210)return;strong(s,t,nm,C);
+  if(!C||C.length<210)return;RC[s+t]=C;strong(s,t,nm,C);
   const an=analyse(C,0),R=regime(C),k=s+t,bos=an.S.N.find(x=>x.startsWith('BOS'))||'',
   now={reg:R.r,adx:R.a,pat:an.S.cp.map(p=>p[0]),bos,sc:an.sc,px:an.px},sig=now.reg+'|'+now.pat.join()+'|'+bos,p=RP[k];
   RR[k]=now;
@@ -641,7 +660,7 @@ async function radar(){
   if(c.reg!==now.reg){const x=`${L[c.reg]} → ${L[now.reg]} (ADX ${now.adx.toFixed(0)})`;ev(`${nm} ${t}: ${x}`,s,`${CN[s]} का ${TFH[t]} चार्ट अब ${RH[now.reg]}।`,im(x,now.reg==='up'?BU:now.reg==='dn'?SE:AM,{type:'reg',tag:{up:'TREND ▲ UP',dn:'TREND ▼ DOWN',rg:'SIDEWAYS',mx:'MIXED'}[now.reg]}),t)}
   now.pat.filter(x=>!c.pat.includes(x)).forEach(x=>{const sg=(an.S.cp.find(q=>q[0]===x)||[0,0])[1];ev(`${nm} ${t}: ${x}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर ${hp(x)}।`,im(x,sg>0?BU:sg<0?SE:AM,/trendline/i.test(x)?{type:'trend',line:/Resistance/.test(x)?'res':'sup',tag:sg>0?'BREAKOUT ▲':'BREAKDOWN ▼'}:{type:'pat',tag:x.replace(/\s*\(.*\)/,'').toUpperCase()}),t)});
   if(bos&&bos!==c.bos)ev(`${nm} ${t}: ${bos}`,s,`${CN[s]}, ${TFH[t]} चार्ट पर कीमत ने पिछला स्विंग ${/high/.test(bos)?'हाई':'लो'} तोड़ा।`,im(bos,/high/.test(bos)?BU:SE,(()=>{const u=/high/.test(bos),q=u?an.S.res:an.S.sup;return q?{type:'level',lvl:q[1][1],from:q[1][0],tag:u?'BOS ▲ SWING HIGH TOOTA':'BOS ▼ SWING LOW TOOTA'}:null})()),t)}catch(e){}})));
- rbz=0;rrender()}
+ rbz=0;rrender();try{bigLv()}catch(e){}}
 async function wake(){try{wl=await navigator.wakeLock.request('screen');$('wk').textContent='Screen ON hai ✓'}catch(e){$('wk').textContent='Screen lock is phone me nahi chala'}}
 $('wk').onclick=wake;
 document.addEventListener('visibilitychange',()=>{if(wl&&document.visibilityState==='visible')wake()});
@@ -702,7 +721,7 @@ function npurge(){return nreq('readwrite',s=>{
 function noteAdd(r){nreq('readwrite',s=>s.add(r)).then(()=>{npurge();if(!$('np').hidden){lsSet('np_seen',Date.now());nlist()}nbadge()})}
 async function nlist(){
  const a=(await nreq('readonly',s=>{const o=[];s.index('t').openCursor(null,'prev').onsuccess=e=>{const c=e.target.result;if(c&&o.length<60){o.push(c.value);c.continue()}};return{get result(){return o}}}))||[],lim=Date.now()-NDAY,l=a.filter(x=>x.t>lim);
- $('nl').innerHTML=l.length?l.map(x=>`<div class="nt"><b>${esc(x.txt)}</b><small>${new Date(x.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}</small>${x.im?`<img loading="lazy" decoding="async" alt="Chart" src="${x.im}">`:''}</div>`).join(''):'<div class="mu sm">Abhi koi notification nahi. Naya move aate hi yahan jama hoga, 24 ghante baad apne aap delete ho jayega.</div>'}
+ $('nl').innerHTML=l.length?l.map(x=>`<div class="nt${x.k==='big'?' big':''}"><b>${esc(x.txt)}</b><small>${new Date(x.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}</small>${x.im?`<img loading="lazy" decoding="async" alt="Chart" src="${x.im}">`:''}</div>`).join(''):'<div class="mu sm">Abhi koi notification nahi. Naya move aate hi yahan jama hoga, 24 ghante baad apne aap delete ho jayega.</div>'}
 function npClose(){$('np').hidden=true;$('nbt').setAttribute('aria-expanded',false)}
 $('nbt').onclick=()=>{if(!$('np').hidden){npClose();return}
  $('sp').hidden=true;$('fab').setAttribute('aria-expanded',false);$('np').hidden=false;$('nbt').setAttribute('aria-expanded',true);lsSet('np_seen',Date.now());nbadge();nlist()};
@@ -712,7 +731,7 @@ $('nl').onclick=e=>{const i=e.target.closest('img');if(i){$('lbi').src=i.src;$('
 $('lb').onclick=e=>{if(e.target===$('lb')||e.target.id==='lbx'){$('lb').hidden=true;$('lbi').removeAttribute('src')}};
 rfr();npurge().then(nbadge);setInterval(()=>{npurge().then(()=>{if(!$('np').hidden)nlist();nbadge()})},60000);
 setInterval(radar,20000);radar();
-function setSym(s){vo=DVO;CH=null;sym=s;$('sym').value=s;lsSet('sym',s);mark();rrender();rfr()}
+function setSym(s){vo=DVO;CH=null;sym=s;$('sym').value=s;lsSet('sym',s);mark();rrender();rfr();try{bmInfo()}catch(e){}}
 $('sym').value=sym;
 
 /* ===== VOLUME RADAR (4 coin, live) ===== */
@@ -755,14 +774,175 @@ async function vhist(g){
  await Promise.all(VC.map(x=>x[0]).filter(s=>(s==='XAUUSDT')===f).map(async s=>{
   for(const h of hosts){
    try{const r=await fetch(`${h.r}/klines?symbol=${s}&interval=1m&limit=130`);if(!r.ok)throw 0;
-    const j=await r.json();VK[s]=j.map(a=>({t:a[0],q:+a[7],v:+a[5]}));VR[s]=1;VL[s]=Date.now();return}catch(e){}}}))}
+    const j=await r.json();VK[s]=j.map(a=>({t:a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4],q:+a[7],v:+a[5],tb:+a[9]}));VR[s]=1;VL[s]=Date.now();return}catch(e){}}}))}
 function vconn(g){
  if(VW[g])return;
  const f=g==='f',h=f?FUT[0]:H[vhx],ss=VC.map(x=>x[0]).filter(s=>(s==='XAUUSDT')===f);
  const w=VW[g]=new WebSocket(`${h.w}/stream?streams=${ss.map(s=>s.toLowerCase()+'@kline_1m').join('/')}`);
- w.onmessage=e=>{try{const d=JSON.parse(e.data).data,k=d.k;vOff=d.E-Date.now();vput(k.s,{t:k.t,q:+k.q,v:+k.v});VL[k.s]=Date.now()}catch(x){}};
+ w.onmessage=e=>{try{const d=JSON.parse(e.data).data,k=d.k;vOff=d.E-Date.now();vput(k.s,{t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,q:+k.q,v:+k.v,tb:+k.V});VL[k.s]=Date.now();try{bigScan(k.s)}catch(x){}}catch(x){}};
  w.onclose=()=>{VW[g]=null;if(!f)vhx=(vhx+1)%H.length;setTimeout(()=>vstart(g),3000)}}
 async function vstart(g){await vhist(g);vconn(g)}
+/* ===== BIG MOVE ALERTS: liquidity sweep / sudden volume / tez move (alag type ka notification) ===== */
+const BMS=[[1,'Normal'],[.7,'Zyada (sensitive)'],[1.4,'Kam (sirf bade)']],
+BM={on:lsGet('bm_on')!=='0',m:(m=>BMS.some(x=>x[0]===m)?m:1)(+lsGet('bm_m'))},
+BA={},BL={},PM={'1m':6e4,'5m':3e5,'15m':9e5,'1h':36e5,'4h':144e5};
+let AC=null;
+const bMin=()=>BM.m>=1.4?3:BM.m>=1?2:1,
+bpf=n=>(+n).toLocaleString('en-US',{maximumFractionDigits:Math.abs(n)>=1000?1:2}),
+bLn=v=>(v.kind==='pd'?'Previous day ':v.tf+' swing ')+(v.side==='hi'?'high':'low')+(v.eq?' (equal '+(v.side==='hi'?'highs':'lows')+')':''),
+bLh=v=>(v.kind==='pd'?'पिछले दिन का ':(TFH[v.tf]||'')+' के स्विंग ')+(v.side==='hi'?'हाई':'लो')+(v.eq?' (बराबर '+(v.side==='hi'?'हाई':'लो')+' वाला लेवल)':'');
+
+/* key levels: unswept swing high/low (15m, 1h, 4h) + equal highs/lows + previous day high/low. Radar har 20 sec me refresh karta hai. */
+function bigLv(){
+ const now=Date.now();
+ RS.forEach(([s])=>{
+  const c15=RC[s+'15m'],c1h=RC[s+'1h'],c4h=RC[s+'4h'];
+  if(!c15||!c1h||!c4h)return;
+  const k15=c15.filter(x=>x.x);if(k15.length<30)return;
+  const A=atr(k15.slice(-60)),px=c15[c15.length-1].c;if(!(A>0))return;
+  const tol=A*.15,cand=[];
+  const addSw=(C,t,Ls,w)=>{
+   const kc=C.filter(x=>x.x).slice(-220);if(kc.length<20)return;
+   const sw=swings(kc,Ls);
+   sw.H.forEach(([i,p])=>{if(!kc.slice(i+1).some(x=>x.h>p+tol*.6))cand.push({side:'hi',p,tf:t,str:w,kind:'swing',ct:kc[i].t})});
+   sw.Lo.forEach(([i,p])=>{if(!kc.slice(i+1).some(x=>x.l<p-tol*.6))cand.push({side:'lo',p,tf:t,str:w,kind:'swing',ct:kc[i].t})})};
+  addSw(c15,'15m',3,1);addSw(c1h,'1h',2,2);addSw(c4h,'4h',2,3);
+  const dy=x=>Math.floor(x/864e5),pd=c1h.filter(x=>dy(x.t)===dy(now)-1);
+  if(pd.length>=20){cand.push({side:'hi',p:Math.max(...pd.map(x=>x.h)),tf:'pd',str:3,kind:'pd',ct:pd[0].t});cand.push({side:'lo',p:Math.min(...pd.map(x=>x.l)),tf:'pd',str:3,kind:'pd',ct:pd[0].t})}
+  const lv=[];
+  ['hi','lo'].forEach(sd=>{
+   let g=[];
+   const fl=()=>{if(!g.length)return;const b=g.reduce((u,v)=>v.str>u.str?v:u,g[0]),n=g.length;
+    lv.push({side:sd,p:sd==='hi'?Math.max(...g.map(x=>x.p)):Math.min(...g.map(x=>x.p)),tf:b.tf,kind:b.kind,ct:b.ct,str:b.str+(n>1?1:0),eq:n>1});g=[]};
+   cand.filter(x=>x.side===sd).sort((x,y)=>x.p-y.p).forEach(x=>{if(g.length&&x.p-g[g.length-1].p>tol)fl();g.push(x)});fl()});
+  const keep=lv.filter(x=>x.side==='hi'?(x.p>=px-1.5*A&&x.p<=px+8*A):(x.p<=px+1.5*A&&x.p>=px-8*A)),
+  old=(BA[s]&&BA[s].lv)||[];
+  keep.forEach(x=>{const o=old.find(y=>y.side===x.side&&Math.abs(y.p-x.p)<=tol);if(o){x.st=o.st;x.cd=o.cd}});
+  const b=BA[s]||(BA[s]={arm:now+3e4,arm0:now,vcd:0,fcd:0});
+  b.A=A;b.lv=keep});
+ bmInfo()}
+
+/* 1m websocket ka har tick: 3 detector */
+function bVol(a,cm){
+ const dn=a.filter(x=>x.t<cm).slice(-120),cur=a[a.length-1];
+ if(dn.length<40||!cur||cur.t!==cm)return null;
+ const q=dn.slice(-30).map(x=>x.q).sort((x,y)=>x-y),med=(q[14]+q[15])/2,base=dn.reduce((t,x)=>t+x.q,0)/dn.length;
+ if(!(med>0)||!(base>0))return null;
+ return{r30:cur.q/med,r120:cur.q/base,cur}}
+function bigScan(s){
+ const b=BA[s];if(!BM.on||!b||!b.lv)return;
+ const now=Date.now();if(now<b.arm)return;
+ const a=VK[s];if(!a||a.length<45)return;
+ const k=a[a.length-1];if(!k||k.h==null)return;
+ const m=BM.m,A=b.A,mn=bMin(),cm=Math.floor((now+vOff)/6e4)*6e4,V=bVol(a,cm);
+ /* 1) liquidity sweep: level todha (pierce) aur wapas andar close (reclaim) */
+ b.lv.forEach(Lv=>{
+  if(Lv.cd&&now<Lv.cd)return;
+  const up=Lv.side==='hi',p=Lv.p,ex=up?k.h:k.l,pierced=up?ex>p:ex<p;
+  let ps=Lv.st;
+  if(!ps&&pierced&&(k.t>=b.arm0||(up?k.c>p:k.c<p)))ps=Lv.st={ext:ex,t0:now,vm:0};
+  if(!ps)return;
+  ps.ext=up?Math.max(ps.ext,ex):Math.min(ps.ext,ex);
+  if(V&&V.r30>ps.vm)ps.vm=V.r30;
+  if(now-ps.t0>12e5){Lv.st=null;Lv.cd=now+36e5;return}
+  if(Lv.str<mn)return;
+  const dep=up?ps.ext-p:p-ps.ext,rej=up?ps.ext-k.c:k.c-ps.ext,back=up?k.c<p:k.c>p;
+  /* sweep tabhi jab: level ke paar gaya, wapas andar close hua, rejection kaafi bada hai, aur (volume spike ya bahut tez rejection) saath me ho */
+  if(!(back&&dep>=A*.1*m&&rej>=A*.35*m&&(ps.vm>=2.2*m||rej>=A*.8*m))||now<(b.scd||0))return;
+  Lv.cd=now+72e5;Lv.st=null;b.scd=now+9e5;
+  const vr=ps.vm,ar=up?'▼':'▲',col=up?'#ff5f73':'#2fd69f';
+  bigFire(s,'sweep',up?-1:1,
+   `🧲 Liquidity sweep ${ar}: ${bLn(Lv)} ${bpf(p)} ke ${up?'upar':'neeche'} stoploss liquidity li (${up?'high':'low'} ${bpf(ps.ext)}), price wapas ${bpf(k.c)} par. ${up?'Sellers':'Buyers'} ka reversal bias${vr>=1.5?` · volume ${vr.toFixed(1)}× normal`:''}`,
+   `${CN[s]} में ${bLh(Lv)} पर लिक्विडिटी स्वीप हुई। कीमत ${up?'ऊपर का हाई तोड़कर वापस नीचे':'नीचे का लो तोड़कर वापस ऊपर'} आ गई। ${up?'बिकवाली':'खरीदारी'} का रिवर्सल बन सकता है।`,
+   {t:Lv.tf==='15m'?'5m':'15m',sub:`Sweep ${ar} ${bLn(Lv)} ${bpf(p)}`,col,hl:{type:'level',lvl:p,from:0,nd:1,tag:'LIQUIDITY SWEEP '+ar}})});
+ /* 2) sudden volume spike: is minute ka volume pichhle 30 min ke median ka 4x+ aur 2 ghante ke average ka 2.4x+ */
+ if(V&&now>b.vcd&&V.r30>=4*m&&V.r120>=2.4*m){
+  const c=V.cur,tbr=c.v>0?c.tb/c.v:.5,dir=tbr>.6?1:tbr<.4?-1:(c.c>=c.o?1:-1),
+  sd=tbr>.6?'buyers heavy':tbr<.4?'sellers heavy':(dir>0?'candle green':'candle red');
+  b.vcd=now+18e4;
+  bigFire(s,'volume',dir,
+   `📈 Sudden volume spike: is 1 minute me volume normal se ${V.r30.toFixed(1)}× (${sd}), price ${bpf(c.c)}`,
+   `${CN[s]} में अचानक वॉल्यूम बहुत बढ़ गया है, सामान्य से करीब ${Math.round(V.r30)} गुना। ${dir>0?'खरीदार हावी हैं':'बिकवाल हावी हैं'}।`,
+   {t:'5m',sub:`Volume ${V.r30.toFixed(1)}× normal · ${sd}`,col:dir>0?'#2fd69f':'#ff5f73',hl:{tag:'VOLUME SPIKE '+(dir>0?'▲':'▼')}})}
+ /* 3) tez move: pichhle 5 minute ke sabse neeche/upar price se 15m ATR ka 1.8x+ */
+ if(now>b.fcd){
+  const w=a.filter(x=>x.t>=k.t-4*6e4&&x.o!=null);
+  if(w.length){
+   const pp=[w[0].o,...w.map(x=>x.c)],lo=Math.min(...pp),hi=Math.max(...pp),ru=k.c-lo,rd=hi-k.c,mv=ru>=rd?ru:-rd,mg=Math.abs(mv)/A;
+   if(mg>=1.8*m){
+    const dir=mv>0?1:-1,p0=dir>0?lo:hi,pc=mv/p0*100;
+    b.fcd=now+3e5;
+    bigFire(s,'fast',dir,
+     `⚡ Tez move ${dir>0?'▲':'▼'}: 5 minute me ${pc>0?'+':''}${pc.toFixed(2)}% (${bpf(p0)} → ${bpf(k.c)}), 15m ke normal candle se ${mg.toFixed(1)}× bada`,
+     `${CN[s]} में तेज़ ${dir>0?'उछाल':'गिरावट'}, पाँच मिनट में ${Math.abs(pc).toFixed(2)} प्रतिशत ${dir>0?'ऊपर':'नीचे'}।`,
+     {t:'5m',sub:`Tez move ${pc>0?'+':''}${pc.toFixed(2)}% in 5 min`,col:dir>0?'#2fd69f':'#ff5f73',hl:{tag:'TEZ MOVE '+(dir>0?'▲':'▼')}})}}}}
+
+/* alert bhejna: alag banner + alag awaaz + lambi vibration + requireInteraction notification */
+function bigImg(s,t,nm,sub,col,hl){
+ try{
+  const C=RC[s+t],a=VK[s],P=PM[t];if(!C||C.length<60||!P)return null;
+  const D=C.map(x=>({...x}));let z=D[D.length-1];
+  (a||[]).filter(x=>x.t>=z.t&&x.h!=null).forEach(x=>{const bk=Math.floor(x.t/P)*P;
+   if(bk>z.t){z={t:bk,o:x.o,h:x.h,l:x.l,c:x.c,v:0,tb:0,x:false};D.push(z)}
+   else{z.h=Math.max(z.h,x.h);z.l=Math.min(z.l,x.l);z.c=x.c}});
+  const cl=D.map(x=>x.c),E=[9,15,50].map(n=>emaS(cl,n)),cc=col||'#f6b94a';
+  return chartImg(D,D.length-1,E,{title:nm+' · '+t,sub,col:cc,S:{off:0,res:null,sup:null,up:null,dn:null},hl:hl&&Object.assign({col:cc},hl)})
+ }catch(e){return null}}
+function acInit(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+document.addEventListener('pointerdown',acInit,{once:true});
+function bmBeep(hot){
+ try{if(!AC||AC.state!=='running')return;
+  const t0=AC.currentTime,n=hot?8:4;
+  for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain(),t=t0+i*.2;
+   o.type='square';o.frequency.value=i%2?660:990;
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.17);
+   o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.18)}
+ }catch(e){}}
+function bmBanner(line,hot){
+ const e=$('bmbn');e.className=hot?'hot':'';e.innerHTML=`${esc(line)}<small>Tap karke band karo</small>`;e.hidden=false;
+ clearTimeout(e._t);e._t=setTimeout(()=>{e.hidden=true},hot?20000:12000);
+ try{if(navigator.vibrate)navigator.vibrate(hot?[400,150,400,150,400]:[300,120,300])}catch(x){}}
+$('bmbn').onclick=()=>{$('bmbn').hidden=true};
+function bigNtf(body,nm,s,type,hot,im){
+ if(!window.Notification||Notification.permission!=='granted')return;
+ const o={body,tag:'big-'+s+'-'+type,renotify:true,requireInteraction:true,vibrate:hot?[400,150,400,150,400,150,800]:[300,120,300,120,600],icon:'icon-192.png',badge:'icon-192.png'};
+ if(im)o.image=im;
+ const ti=(hot?'🚨🚨 BADA MOVE · ':'🚨 BIG MOVE · ')+nm;
+ (navigator.serviceWorker?navigator.serviceWorker.ready:Promise.reject()).then(r=>r.showNotification(ti,o)).catch(()=>{try{new Notification(ti,o)}catch(e){}})}
+function bigFire(s,type,dir,txt,hin,io,test){
+ const now=Date.now(),nm=(RS.find(r=>r[0]===s)||[0,s])[1],
+ rec=(BL[s]=(BL[s]||[]).filter(x=>now-x.t<18e4));
+ rec.push({type,t:now});
+ const hot=!test&&new Set(rec.map(x=>x.type)).size>=2,
+ line=`${hot?'🚨🚨 BADA MOVE':'🚨 BIG MOVE'} · ${nm}: ${txt}`,
+ T=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),
+ im=io?bigImg(s,io.t,nm,io.sub||txt,io.col,io.hl):null;
+ RF.unshift({s,h:`<div class="ev big"><small>${T}</small>${esc(line)}</div>`});RF.length=Math.min(RF.length,80);rfr();
+ noteAdd({t:now,txt:line,s,im,k:'big'});
+ if(s!==sym)return;
+ bmBanner(line,hot);bmBeep(hot);bigNtf(txt,nm,s,type,hot,im);
+ if(NSP&&window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}setTimeout(()=>say((hot?'बहुत बड़ी हलचल! ':'बड़ी हलचल! ')+hin),80)}}
+
+/* controls */
+function bmInfo(){
+ const e=$('bmi');if(!e)return;
+ const b=BA[sym],a=VK[sym],px=a&&a.length?a[a.length-1].c:null;
+ if(!BM.on){e.textContent='Band hai. ON karte hi har coin ke bade levels par nazar rakhi jayegi.';return}
+ if(!b||!b.lv||px==null){e.textContent='Levels nikal rahe hain… radar ka pehla scan hote hi shuru ho jayega.';return}
+ const mn=bMin(),f=x=>`${bpf(x.p)} ${x.side==='hi'?'high':'low'} (${x.kind==='pd'?'PD':x.tf}${x.eq?' · EQ':''})`,
+ u=b.lv.filter(x=>x.str>=mn&&x.p>px).sort((x,y)=>x.p-y.p).slice(0,2).reverse(),d=b.lv.filter(x=>x.str>=mn&&x.p<=px).sort((x,y)=>y.p-x.p).slice(0,2),
+ nm=(RS.find(r=>r[0]===sym)||[0,sym])[1];
+ e.innerHTML=`<b>${nm}</b> ke paas ke bade levels: ${[...u,...d].map(f).join(' · ')||'abhi koi bada level paas me nahi'}<br>Push, awaaz aur banner sirf selected coin ke aayenge. Baaki coins ka record Notifications panel me jama hota hai. Live detection tabhi chalta hai jab page khula ho aur screen ON ho.`}
+function bmUi(){
+ $('bmt').textContent=BM.on?'🚨 Big move alerts ON ✓':'🚨 Big move alerts OFF';$('bmt').classList.toggle('bon',BM.on);
+ $('bms').textContent='Sensitivity: '+(BMS.find(x=>x[0]===BM.m)||BMS[0])[1];bmInfo()}
+$('bmt').onclick=()=>{acInit();BM.on=!BM.on;lsSet('bm_on',BM.on?'1':'0');
+ if(BM.on&&window.Notification&&Notification.permission==='default')Notification.requestPermission().then(p=>{if(p==='granted')$('ra').textContent='Alerts ON ✓'});
+ bmUi();toast(BM.on?'Big move alerts chalu':'Big move alerts band')};
+$('bms').onclick=()=>{const i=BMS.findIndex(x=>x[0]===BM.m),n=BMS[(i+1)%BMS.length];BM.m=n[0];lsSet('bm_m',String(n[0]));bmUi();toast('Sensitivity: '+n[1])};
+$('bmx').onclick=()=>{acInit();bigFire(sym,'test',1,'🧪 Ye TEST alert hai. Asli alert bhi isi tarah aayega: liquidity sweep, volume spike ya tez move par.','यह बड़ी हलचल अलर्ट का टेस्ट है।',{t:'5m',sub:'Test alert',col:'#f6b94a',hl:{tag:'TEST'}},1)};
+bmUi();setInterval(bmInfo,15000);
+
 $('vg').innerHTML=VC.map(([s,n])=>`<div class="vcd" id="vc-${s}"><div class="vch"><b>${n}</b><span class="vlb" id="vl-${s}">…</span></div><div class="vrv" id="vr-${s}">—</div><div class="vbar"><i id="vb-${s}"></i></div><small id="vn-${s}">Data aa raha hai…</small><small id="v24-${s}"></small></div>`).join('');
 vstart('s');vstart('f');vrender();setInterval(vrender,1000);
 tiles();load();
