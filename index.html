@@ -188,7 +188,11 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
  <div class="bmx"><div class="bmh">🚨 Big move alerts <span class="mu sm" style="font-weight:400">liquidity sweep · volume spike · tez move</span></div>
   <div class="bmb"><button class="rbn" id="bmt"></button><button class="rbn" id="bms"></button><button class="rbn" id="bmx">🔔 Test alert</button></div>
   <div class="mu sm" id="bmi"></div></div>
- <div class="tfn"><span class="mu sm">Kis timeframe ka notification chahiye:</span><div id="tfn"></div></div>
+ <style>#axo{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:var(--c);animation:axf .5s 12 alternate}#axo[hidden]{display:none}#axo b{font-size:32px}@keyframes axf{to{filter:brightness(.45)}}@media(prefers-reduced-motion:reduce){#axo{animation:none}}</style>
+<div style="border:2px solid var(--wait);border-radius:12px;padding:10px;margin:10px 0"><b>⚡ EMA 9/15 cross + angle 30°+ (heavy alert)</b>
+<div class="sm"><label><input type="checkbox" id="ax_on"> Alert ON</label> &nbsp; <label><input type="checkbox" id="ax_close"> Sirf candle close par</label></div>
+<button class="rbn pri" id="ax_test">Heavy alert test karo</button><div class="mu sm">Neeche wale timeframe buttons is alert par bhi lagte hain.</div></div>
+<div class="tfn"><span class="mu sm">Kis timeframe ka notification chahiye:</span><div id="tfn"></div></div>
  
  <div class="sm" id="vtx" style="margin-bottom:8px"></div><div class="mu sm" id="rs">Radar scan ho raha hai…</div>
  <h2 style="margin-top:14px" id="lmh">Live moves</h2>
@@ -1219,6 +1223,52 @@ $('sl_txt').value=both('EMA 9/21 cross');$('sl_run').onclick=()=>run(0);$('sl_al
 const live={};for(const n in PRE)live[n]=parse(both(n));
 setInterval(()=>{const k=K.filter(x=>x.x);if(k.length<210)return;const c=ctx(k),i=k.length-1;
  $('sl_live').innerHTML=`<p class="sm mu">Strategy signals (${tf} chart, last band candle):</p>`+(Object.keys(live).map(n=>{const d=[1,-1].find(d=>bind(live[n],c,d).every(f=>f(i)));return d?`<span class="chip ${d>0?'p':'n'}">${n}: ${d>0?'BUY':'SELL'}</span>`:''}).join('')||'<span class="mu sm">Abhi kisi strategy ka signal nahi</span>')},5000);
+})();
+</script>
+<div id="axo" hidden role="alert"></div>
+<script>
+(()=>{
+const F={},D={};let geo=[Math.min(innerWidth,1000)-52,360];
+const on=()=>lsGet('ax_on')!=='0',closeOnly=()=>lsGet('ax_close')==='1';
+/* angle = jaisa bot chart par dikhta hai (zoom ke hisaab se) */
+function angle(k,e){const cv=$('cv');if(cv.clientWidth)geo=[cv.clientWidth,cv.clientHeight];
+ const V=k.slice(-Math.min(NVz,k.length)),mx=Math.max(...V.map(x=>x.h)),mn=Math.min(...V.map(x=>x.l)),n=e.length-1,
+ cw=(geo[0]-70)/V.length,ph=(geo[1]-32)*.8;
+ return Math.atan((e[n]-e[n-1])/((mx-mn)*1.12||1)*ph/cw)*180/Math.PI}
+function check(s,t){if(!on()||!NT[t])return;
+ const k=closeOnly()?D[s+t].filter(x=>x.x):D[s+t];if(k.length<60)return;
+ const c=k.map(x=>x.c),a=emaS(c,9),b=emaS(c,15),n=c.length-1,d=a[n]>b[n]?1:-1;
+ const j=[n,n-1].find(i=>d*(a[i]-b[i])>0&&d*(a[i-1]-b[i-1])<=0);if(j==null)return;
+ const g=angle(k,a),key=s+t+k[j].t+d;if(g*d<30||F[key])return;F[key]=1;
+ fire(COINS.find(x=>x[0]===s)[1],t,d,Math.abs(g),c[n],k[n].x)}
+function siren(d){try{acInit();if(!AC)return;const t=AC.currentTime;
+ for(let i=0;i<8;i++){const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.5;o.type='sawtooth';
+  o.frequency.setValueAtTime(d>0?500:1400,s);o.frequency.exponentialRampToValueAtTime(d>0?1400:500,s+.45);
+  g.gain.setValueAtTime(.6,s);g.gain.exponentialRampToValueAtTime(.01,s+.48);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.49)}}catch(e){}}
+const V=[800,200,800,200,800,200,1500];
+function fire(nm,t,d,g,p,closed,test){
+ const ti=`${d>0?'🟢⬆️ BUY CROSS':'🔴⬇️ SELL CROSS'} · ${nm} ${t}`,body=`${test?'TEST · ':''}EMA 9/15 ${d>0?'UP':'DOWN'} cross, angle ${g.toFixed(0)}°, price ${p??'—'} · ${closed?'candle band':'candle abhi chal rahi hai'}`;
+ const o=$('axo');o.style.setProperty('--c',d>0?'#00a86b':'#e0112b');o.innerHTML=`<b>${ti}</b><span>${body}</span><small>Tap karke band karo</small>`;o.hidden=false;
+ siren(d);try{navigator.vibrate&&navigator.vibrate(V)}catch(e){}
+ try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(`${nm} ${t}, E M A cross ${d>0?'upar':'neeche'}`),{lang:'hi-IN'}))}catch(e){}
+ if(window.Notification&&Notification.permission==='granted'){const q={body,tag:'ax-'+nm+t,renotify:true,requireInteraction:true,vibrate:V,icon:'icon-192.png'};
+  (navigator.serviceWorker?navigator.serviceWorker.ready:Promise.reject()).then(r=>r.showNotification('‼️ '+ti,q)).catch(()=>{try{new Notification('‼️ '+ti,q)}catch(e){}})}}
+async function start(h,syms){
+ await Promise.all(syms.flatMap(s=>RT.map(async t=>{try{const r=await fetch(`${h.r}/klines?symbol=${s}&interval=${t}&limit=200`);if(r.ok)D[s+t]=(await r.json()).map(mapK)}catch(e){}})));
+ const w=new WebSocket(`${h.w}/stream?streams=${syms.flatMap(s=>RT.map(t=>s.toLowerCase()+'@kline_'+t)).join('/')}`);
+ w.onmessage=e=>{const m=JSON.parse(e.data).data;if(!m||!m.k)return;const q=m.k,A=D[m.s+q.i];if(!A)return;
+  const x={t:q.t,o:+q.o,h:+q.h,l:+q.l,c:+q.c,v:+q.v,tb:+q.V,x:q.x},z=A[A.length-1];
+  if(z.t===x.t)A[A.length-1]=x;else if(x.t>z.t){z.x=true;A.push(x);if(A.length>200)A.shift()}
+  check(m.s,q.i)};
+ w.onclose=()=>setTimeout(()=>start(h,syms),3000)}
+const ask=()=>{acInit();if(window.Notification&&Notification.permission==='default')Notification.requestPermission()};
+$('ax_on').checked=on();$('ax_close').checked=closeOnly();
+$('ax_on').onchange=e=>{lsSet('ax_on',e.target.checked?'1':'0');ask()};
+$('ax_close').onchange=e=>lsSet('ax_close',e.target.checked?'1':'0');
+let tn=1;$('ax_test').onclick=()=>{ask();tn=-tn;fire('TEST','5m',-tn,35,null,false,1)};
+$('axo').onclick=()=>{$('axo').hidden=true;try{navigator.vibrate(0);speechSynthesis.cancel()}catch(e){}};
+addEventListener('pointerdown',()=>acInit(),{once:true});
+start(H[0],['BTCUSDT','ETHUSDT','PAXGUSDT']);start(FUT[0],['XAUUSDT']);
 })();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
