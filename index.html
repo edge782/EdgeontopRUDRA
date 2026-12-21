@@ -234,8 +234,15 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 <div class="aiw"><label>Lot size (coin qty)<input id="ai_lot" type="number" min="0" step="any" value="0.01" inputmode="decimal"></label><label>Risk : Reward<select id="ai_rr"><option value="3">1 : 3</option><option value="4">1 : 4</option></select></label></div>
 <div class="aiw"><button class="aib b" id="ai_buy">BUY</button><button class="aib s" id="ai_sell">SELL</button></div>
 <p class="mu sm">Scalping: SL 1m swing ke paas (1R), target 1:3 ya 1:4. Paper/backtest trade hai, asli paisa nahi. SL/TP tabhi check hota hai jab page khula ho.</p>
-<div id="ai_open"></div></section>
+<div id="ai_open"></div><div id="sl_live"></div></section>
 <section><button class="aihb" id="ai_ht" aria-expanded="false"><b>Trade history + review</b><span class="mu sm" id="ai_hm"></span><i>▾</i></button><div id="ai_hb" hidden><div class="g3" id="ai_stats"></div><div id="ai_hist"></div><button class="rbn" id="ai_clr">History saaf karo</button></div></section>
+<section id="slab"><h2>Strategy builder + backtest</h2>
+<style>#slab select,#slab textarea,#slab input{width:100%;background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px;font:inherit;margin-bottom:8px}</style>
+<div class="g3"><select id="sl_sym" aria-label="Coin"><option value="BTCUSDT">BTC</option><option value="ETHUSDT">ETH</option><option value="XAUUSDT">Gold</option><option value="PAXGUSDT">PAXG</option></select><select id="sl_tf" aria-label="Timeframe"><option>1m</option><option selected>5m</option><option>15m</option><option>1h</option></select><input id="sl_fee" type="number" step="0.01" value="0.1" aria-label="Fee percent"></div>
+<p class="mu sm">Teesra box: fee + slippage % (ek poore trade ka). 1m ka data download hone me kai minute lagte hain.</p>
+<select id="sl_pre" aria-label="Ready strategy"></select><textarea id="sl_txt" rows="5" aria-label="Strategy Hinglish me"></textarea>
+<button class="rbn pri" id="sl_run">Ye strategy test karo</button> <button class="rbn" id="sl_all">Sabhi test karo</button>
+<p class="sm" id="sl_msg" role="status"></p><div id="sl_out"></div></section>
 <footer>Ye indicator-based signal hai, guarantee nahi. Pehle paper trade aur backtest karo, aur stop-loss zaroor lagao.</footer>
 </main>
 
@@ -1089,7 +1096,7 @@ list();draw();setInterval(()=>{try{tick()}catch(e){}},1000);setInterval(()=>{try
 })();
 /* ===== Pages: har feature alag tab/page me (neeche nav bar + swipe) ===== */
 (()=>{
-const P=[['sg','🎯','Signal',['#tk','#vd','Signal kyun bana']],['ch','📈','Chart',['section.ch','Candle + chart patterns']],['bt','🤖','Bot',['#ai_box']],['hs','📒','History',['#ai_ht']],['mk','🌐','Market',['kaun heavy hai','Market sentiment']],['rd','📡','Radar',['#rd','#vol']]],
+const P=[['sg','🎯','Signal',['#tk','#vd','Signal kyun bana']],['ch','📈','Chart',['section.ch','Candle + chart patterns']],['bt','🤖','Bot',['#ai_box']],['st','🧪','Strategy',['#slab']],['hs','📒','History',['#ai_ht']],['mk','🌐','Market',['kaun heavy hai','Market sentiment']],['rd','📡','Radar',['#rd','#vol']]],
 main=document.querySelector('main'),ft=document.querySelector('footer'),nav=document.createElement('nav'),
 secs=[...document.querySelectorAll('main>section')],
 q=k=>{const e=/^(#|section\.)/.test(k)?document.querySelector(k):secs.find(x=>((x.querySelector('h2')||{}).textContent||'').includes(k));return e&&e.tagName==='BUTTON'?e.closest('section'):e};
@@ -1111,6 +1118,107 @@ main.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.cl
 main.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
  if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const n=P[P.findIndex(x=>x[0]===cur)+(dx<0?1:-1)];if(n)go(n[0])}},{passive:true});
 go(lsGet('pg'),1);
+})();
+</script>
+<script>
+(()=>{
+const PRE={'EMA 9/21 cross':'ema 9 ema 21 ko upar cross','EMA 9/15 + EMA50':'ema 9 ema 15 ko upar cross aur price ema 50 ke upar',
+'EMA20 pullback':'price ema 20 ko upar cross aur price ema 200 ke upar','RSI reversal':'rsi 30 ko upar cross','RSI2 scalp':'rsi2 10 se neeche aur price ema 200 ke upar',
+'RSI 50 momentum':'rsi 50 ko upar cross aur price ema 50 ke upar','MACD cross':'macd upar cross','MACD + EMA200':'macd upar cross aur price ema 200 ke upar',
+'VWAP cross':'price vwap ko upar cross','Bollinger bounce':'bollinger neeche band touch aur green candle','Bollinger breakout':'price bollinger upar band ke bahar',
+'Supertrend flip':'supertrend green flip','Breakout + volume':'breakout 20 upar aur volume 1.5x','Engulfing + trend':'bullish engulfing aur price ema 50 ke upar',
+'Hammer + RSI':'hammer aur rsi 40 se neeche','Stochastic':'stochastic 20 ko upar cross','ADX + EMA':'adx 25 se upar aur ema 9 ema 21 ko upar cross',
+'Inside bar':'inside bar breakout upar','Liquidity sweep':'liquidity sweep neeche','FVG':'bullish fvg aur price ema 50 ke upar'};
+const flip=s=>s.replace(/(rsi\d*|stochastic) (\d+)/g,(m,a,n)=>a+' '+(100-n))
+ .replace(/upar|neeche|green|red|bullish|bearish|shooting star|hammer/g,w=>({upar:'neeche',neeche:'upar',green:'red',red:'green',bullish:'bearish',bearish:'bullish',hammer:'shooting star','shooting star':'hammer'})[w]);
+const both=n=>`buy ${PRE[n]}. sell ${flip(PRE[n])}. sl 1.5 atr target 2R`;
+
+function ctx(k){const M={},memo=(n,f)=>M[n]||(M[n]=f()),C=k.map(x=>x.c),N=k.length;
+ const roll=(a,n,f)=>a.map((v,i)=>{let r=a[Math.max(0,i-1)];for(let j=i-2;j>=Math.max(0,i-n);j--)r=f(r,a[j]);return r});
+ const sm=(a,n)=>{let p=a[0];return a.map(v=>p+=(v-p)/n)};
+ const tr=()=>memo('tr',()=>k.map((x,i)=>i?Math.max(x.h-x.l,Math.abs(x.h-C[i-1]),Math.abs(x.l-C[i-1])):x.h-x.l));
+ const o={k,C,
+ ema:n=>memo('e'+n,()=>emaS(C,n)),
+ rsi:n=>memo('r'+n,()=>{const g=sm(C.map((v,i)=>i?Math.max(v-C[i-1],0):0),n),l=sm(C.map((v,i)=>i?Math.max(C[i-1]-v,0):0),n);return g.map((v,i)=>v+l[i]?100*v/(v+l[i]):50)}),
+ atr:()=>memo('a',()=>sm(tr(),14)),
+ macd:()=>memo('m',()=>{const b=o.ema(26),m=o.ema(12).map((v,i)=>v-b[i]);return[m,emaS(m,9)]}),
+ vwap:()=>memo('v',()=>{let d,pv=0,v=0;return k.map(x=>{const y=Math.floor(x.t/864e5);if(y!==d){d=y;pv=v=0}pv+=(x.h+x.l+x.c)/3*x.v;v+=x.v;return v?pv/v:x.c})}),
+ hh:n=>memo('h'+n,()=>roll(k.map(x=>x.h),n,Math.max)),
+ ll:n=>memo('l'+n,()=>roll(k.map(x=>x.l),n,Math.min)),
+ av:()=>memo('av',()=>{let s=0;return k.map((x,i)=>{const a=s/Math.min(i,20)||x.v;s+=x.v-(i>=20?k[i-20].v:0);return a})}),
+ bb:()=>memo('b',()=>{const u=[],l=[];for(let i=0;i<N;i++){const a=C.slice(Math.max(0,i-19),i+1),m=a.reduce((p,q)=>p+q)/a.length,d=2*Math.sqrt(a.reduce((p,q)=>p+(q-m)**2,0)/a.length);u.push(m+d);l.push(m-d)}return[u,l]}),
+ stoch:()=>memo('s',()=>{const h=roll(k.map(x=>x.h),15,Math.max),l=roll(k.map(x=>x.l),15,Math.min);return C.map((c,i)=>{let H=k[i].h,L=k[i].l;for(let j=Math.max(0,i-13);j<i;j++){H=Math.max(H,k[j].h);L=Math.min(L,k[j].l)}return H>L?100*(c-L)/(H-L):50})}),
+ st:()=>memo('st',()=>{const a=sm(tr(),10);let u,l,d=1;return k.map((x,i)=>{const m=(x.h+x.l)/2,nu=m+3*a[i],nl=m-3*a[i],pc=i?C[i-1]:x.c;u=i&&nu>u&&pc<=u?u:nu;l=i&&nl<l&&pc>=l?l:nl;if(x.c>u)d=1;else if(x.c<l)d=-1;return d})}),
+ adx:()=>memo('x',()=>{const P=sm(k.map((x,i)=>{if(!i)return 0;const a=x.h-k[i-1].h,b=k[i-1].l-x.l;return a>b&&a>0?a:0}),14),M2=sm(k.map((x,i)=>{if(!i)return 0;const a=x.h-k[i-1].h,b=k[i-1].l-x.l;return b>a&&b>0?b:0}),14),t=o.atr();return sm(P.map((p,i)=>{const a=p/t[i]||0,b=M2[i]/t[i]||0;return a+b?100*Math.abs(a-b)/(a+b):0}),14)})};
+ return o}
+
+const WORD=/^(price|close|ema\d*|rsi\d*|stoch|stochastic|adx|macd|signal|line|vwap|supertrend|bollinger|bb|band|breakout|volume|engulfing|engulf|bullish|bearish|hammer|shooting|star|liquidity|sweep|fvg|green|red|candle|candles|inside|bar|high|low|upar|neeche|cross|flip|touch|se|ke|ko|ki|me|par|bahar|zyada|avg|average|x|[\d.]+x?)$/;
+function cond(s){
+ const bad=()=>{throw Error(`Ye hissa samajh nahi aaya: “${s}”. Do shart ho to “aur” se alag likho.`)};
+ if(s.split(/\s+/).some(w=>!WORD.test(w)))bad();
+ const keys=(s.match(/ema|rsi|stoch|adx|macd|vwap|supertrend|bollinger|\bbb\b|breakout|volume|engulf|hammer|shooting|sweep|fvg|green|red\b/g)||[]).filter(w=>!(/green|red/.test(w)&&/supertrend|engulf|fvg/.test(s)));
+ if(new Set(keys).size!==1)bad();
+ const d=/upar/.test(s)?1:/neeche/.test(s)?-1:0,X=/cross/.test(s),need=()=>d||bad();
+ const rel=(c,a,b,D=need())=>i=>D*(a(c)[i]-b(c)[i])>0&&(!X||D*(a(c)[i-1]-b(c)[i-1])<=0);
+ const num=v=>()=>new Proxy([],{get:()=>v}),C=c=>c.C;let m;
+ if(m=s.match(/ema ?(\d+)\D+?ema ?(\d+)/)){const D=need();return c=>rel(c,c=>c.ema(+m[1]),c=>c.ema(+m[2]),D)}
+ const R=(a,b)=>{const D=need();return c=>rel(c,a,b,D)};
+ if(m=s.match(/ema ?(\d+)/))return R(C,c=>c.ema(+m[1]));
+ if(m=s.match(/rsi(\d*) (\d+)/))return R(c=>c.rsi(+m[1]||14),num(+m[2]));
+ if(m=s.match(/stoch\w* (\d+)/))return R(c=>c.stoch(),num(+m[1]));
+ if(m=s.match(/adx (\d+)/))return R(c=>c.adx(),num(+m[1]));
+ if(/macd/.test(s))return R(c=>c.macd()[0],c=>c.macd()[1]);
+ if(/vwap/.test(s))return R(C,c=>c.vwap());
+ if(/supertrend/.test(s)){const D=/green/.test(s)?1:/red/.test(s)?-1:need();return c=>i=>c.st()[i]===D&&(!/flip|cross/.test(s)||c.st()[i-1]!==D)}
+ if(/bollinger|bb/.test(s)){const D=need(),b=D>0?0:1;return/touch/.test(s)?c=>i=>D>0?c.k[i].h>=c.bb()[b][i]:c.k[i].l<=c.bb()[b][i]:c=>i=>D*(c.C[i]-c.bb()[b][i])>0}
+ if(/breakout/.test(s)){const D=need(),n=+(s.match(/\d+/)||[20])[0],ib=/inside/.test(s);return c=>i=>{const k=c.k;if(ib)return k[i-1].h<k[i-2].h&&k[i-1].l>k[i-2].l&&(D>0?c.C[i]>k[i-1].h:c.C[i]<k[i-1].l);return D>0?c.C[i]>c.hh(n)[i]:c.C[i]<c.ll(n)[i]}}
+ if(m=s.match(/volume\D*?([\d.]+) ?x/))return c=>i=>c.k[i].v>=m[1]*c.av()[i];
+ if(/sweep/.test(s)){const D=need();return c=>i=>{const x=c.k[i];return D<0?x.l<c.ll(20)[i]&&x.c>c.ll(20)[i]:x.h>c.hh(20)[i]&&x.c<c.hh(20)[i]}}
+ const D=/bearish|red/.test(s)?-1:1,g=x=>D*(x.c-x.o)>0;
+ if(/engulf/.test(s))return c=>i=>{const x=c.k[i],p=c.k[i-1];return g(x)&&D*(p.o-p.c)>0&&D*(x.c-p.o)>=0&&D*(p.c-x.o)>=0};
+ if(/fvg/.test(s))return c=>i=>g(c.k[i])&&(D>0?c.k[i].l>c.k[i-2].h:c.k[i].h<c.k[i-2].l);
+ if(/hammer|shooting/.test(s)){const h=/hammer/.test(s);return c=>i=>{const x=c.k[i],b=Math.abs(x.c-x.o),u=x.h-Math.max(x.o,x.c),l=Math.min(x.o,x.c)-x.l;return b>0&&(h?l>=2*b&&u<=b:u>=2*b&&l<=b)}}
+ if(/green|red/.test(s))return c=>i=>g(c.k[i]);
+ bad()}
+function parse(t){
+ t=t.toLowerCase().replace(/\b(upr|uper|above|up)\b/g,'upar').replace(/\b(niche|nichey|neche|below|down)\b/g,'neeche').replace(/crossover/g,'cross');
+ const cfg={sl:[1.5,'atr'],tp:[2,'r']};let m;
+ t=t.replace(/\b(?:sl|stop ?loss) ?([\d.]+) ?(atr|%)/,(a,v,u)=>(cfg.sl=[+v,u],'')).replace(/\b(?:target|tp) ?(?:1 ?: ?([\d.]+)|([\d.]+) ?(r\b|%))/,(a,q,v,u)=>(cfg.tp=q?[+q,'r']:[+v,u],''));
+ if(/\b(sl|stop|target|tp)\b/.test(t))throw Error('SL aise likho: “sl 1.5 atr” ya “sl 0.5%”. Target: “target 2R” ya “target 1%”.');
+ if(/\b(ya|or|nahi|na|not)\b/.test(t))throw Error('“ya” aur “nahi” wali shart abhi support nahi hai.');
+ const p=t.split(/\b(buy|sell)\b/);if(p.length<3||p[0].replace(/\b(jab|tab)\b|\W/g,''))throw Error('Shuru me “buy” ya “sell” likho.');
+ for(let i=1;i<p.length;i+=2){const d=p[i]==='buy'?1:-1,a=p[i+1].replace(/\b(jab|tab|karo|kare|kar|kro|ho|hoo|hota|hoti|hai|de|do|ka|wala)\b/g,' ').split(/\baur\b|\band\b|[&,+;\n]|\.(?!\d)/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean);if(!a.length)throw Error(p[i]+' ke baad shart likho.');cfg[d]=a.map(cond);cfg['t'+d]=a}
+ return cfg}
+const bind=(cfg,c,d)=>cfg[d]&&cfg[d].map(f=>f(c));
+function bt(c,cfg,fee){const k=c.k,B=bind(cfg,c,1),S=bind(cfg,c,-1),A=c.atr(),T=[];
+ for(let i=200;i<k.length-1;i++){const d=B&&B.every(f=>f(i))?1:S&&S.every(f=>f(i))?-1:0;if(!d)continue;
+  const e=k[i+1].o,R=cfg.sl[1]==='atr'?cfg.sl[0]*A[i]:e*cfg.sl[0]/100,sl=e-d*R,tp=e+d*(cfg.tp[1]==='r'?cfg.tp[0]*R:e*cfg.tp[0]/100);if(!(R>0))continue;
+  for(let j=i+1;j<k.length;j++){const x=k[j],g=d*(x.o-sl)<=0,y=g?x.o:d*((d>0?x.l:x.h)-sl)<=0?sl:d*((d>0?x.h:x.l)-tp)>=0?tp:null;
+   if(y!=null){T.push({t:k[i+1].t,r:(d*(y-e)-fee*e)/R});i=j;break}if(j===k.length-1)i=j}}
+ return T}
+function stat(T,days){let n=0,w=0,g=0,l=0,e=0,pk=0,dd=0;const from=Date.now()-days*864e5;T.forEach(x=>{if(x.t<from)return;n++;x.r>0?(w++,g+=x.r):l-=x.r;e+=x.r;pk=Math.max(pk,e);dd=Math.max(dd,pk-e)});return{n,win:n?100*w/n:0,net:g-l,pf:l?g/l:g?99:0,dd}}
+const verdict=(y,h,q)=>y.n<30?['z','Trades bahut kam hain, faisla nahi ho sakta']:y.net>0&&h.net>0&&q.net>0&&y.pf>=1.2?['p','Past data me teeno period me achhi chali']:y.net>0?['z','Kamzor / mixed, abhi bharosa mat karo']:['n','Ye strategy sahi nahi, past me loss diya'];
+
+const $=id=>document.getElementById(id),cache={};
+async function hist(s,tf){const key=s+tf;if(cache[key]&&Date.now()-cache[key].at<36e5)return cache[key].k;
+ const ms={'1m':6e4,'5m':3e5,'15m':9e5,'1h':36e5}[tf],start=Date.now()-365*864e5-300*ms,n=Math.ceil((Date.now()-start)/(1000*ms)),base=s==='XAUUSDT'?FUT[0].r:H[0].r,out=[];let next=0,done=0;
+ const work=async()=>{while(next<n){const a=start+next++*1000*ms;let ok=0;for(let t=0;t<5&&!ok;t++){try{const r=await fetch(`${base}/klines?symbol=${s}&interval=${tf}&startTime=${a}&endTime=${a+1000*ms-1}&limit=1000`);if(r.ok){out.push(...(await r.json()).map(mapK));ok=1}else await new Promise(z=>setTimeout(z,r.status===429||r.status===418?3e4:2e3))}catch(e){await new Promise(z=>setTimeout(z,2e3))}}if(!ok)throw Error('Poora data download nahi hua. Thodi der baad dobara try karo.');$('sl_msg').textContent=`Data download: ${Math.round(100*++done/n)}%`}};
+ await Promise.all([1,2,3,4].map(work));const k=out.filter(x=>x.x).sort((a,b)=>a.t-b.t);if(k.length<300)throw Error('Data kam mila.');cache[key]={k,at:Date.now()};return k}
+const f1=x=>(x>0?'+':'')+x.toFixed(1),table=(h,r)=>`<div class="oh" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:right;white-space:nowrap" cellpadding="6"><tr class="mu">${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(x=>`<td style="border-top:1px solid var(--bd)">${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+async function run(all){const out=$('sl_out'),b=[$('sl_run'),$('sl_all')];out.innerHTML='';b.forEach(x=>x.disabled=true);
+ try{const cfg=all?null:parse($('sl_txt').value),k=await hist($('sl_sym').value,$('sl_tf').value),c=ctx(k),fee=Math.max(0,+$('sl_fee').value||0)/100,days=Math.floor((Date.now()-k[0].t)/864e5);
+  let h=days<360?`<p class="chip z">Sirf ${days} din ka data mila</p>`:'';
+  if(all){const R=[];for(const n in PRE){$('sl_msg').textContent='Test ho raha hai: '+n;await new Promise(z=>setTimeout(z));const T=bt(c,parse(both(n)),fee),y=stat(T,365),m=stat(T,182),q=stat(T,91);R.push({n,y,m,q})}
+   R.sort((a,b)=>b.y.net-a.y.net);h+=table(['Strategy','1 saal R','6 mahine R','3 mahine R','Win %','Trades'],R.map(x=>[x.n,f1(x.y.net),f1(x.m.net),f1(x.q.net),x.y.win.toFixed(0),x.y.n]))+'<p class="mu sm">Itni strategies me sabse upar wali kismat se bhi aa sakti hai. Real paisa lagane se pehle paper trade karo.</p>'}
+  else{const T=bt(c,cfg,fee),S=[365,182,91].map(d=>stat(T,d)),v=verdict(...S);h+=`<p class="sm mu">Maine ye samjha: ${[1,-1].filter(d=>cfg[d]).map(d=>(d>0?'BUY = ':'SELL = ')+cfg['t'+d].join(' + ')).join(' | ')} | SL ${cfg.sl.join(' ')} | Target ${cfg.tp.join(' ')}</p><p class="chip ${v[0]}">${v[1]}</p>`+table(['Period','Trades','Win %','Net R','Profit factor','Max girawat R'],S.map((s,i)=>[['1 saal','6 mahine','3 mahine'][i],s.n,s.win.toFixed(0),f1(s.net),s.pf.toFixed(2),s.dd.toFixed(1)]))+'<p class="mu sm">1R = ek trade ka risk. Past result aage ki guarantee nahi.</p>'}
+  out.innerHTML=h;$('sl_msg').textContent=''}catch(e){$('sl_msg').textContent=e.message}
+ b.forEach(x=>x.disabled=false)}
+$('sl_pre').innerHTML='<option value="">Ready strategy chuno</option>'+Object.keys(PRE).map(n=>`<option>${n}</option>`).join('');
+$('sl_pre').onchange=e=>{if(e.target.value)$('sl_txt').value=both(e.target.value)};
+$('sl_txt').value=both('EMA 9/21 cross');$('sl_run').onclick=()=>run(0);$('sl_all').onclick=()=>run(1);
+const live={};for(const n in PRE)live[n]=parse(both(n));
+setInterval(()=>{const k=K.filter(x=>x.x);if(k.length<210)return;const c=ctx(k),i=k.length-1;
+ $('sl_live').innerHTML=`<p class="sm mu">Strategy signals (${tf} chart, last band candle):</p>`+(Object.keys(live).map(n=>{const d=[1,-1].find(d=>bind(live[n],c,d).every(f=>f(i)));return d?`<span class="chip ${d>0?'p':'n'}">${n}: ${d>0?'BUY':'SELL'}</span>`:''}).join('')||'<span class="mu sm">Abhi kisi strategy ka signal nahi</span>')},5000);
 })();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
