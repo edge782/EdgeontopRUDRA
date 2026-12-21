@@ -63,6 +63,10 @@ h2:before{content:"";width:4px;height:16px;border-radius:2px;background:var(--ac
 .tk .c{display:block;font-size:13px;font-weight:700}
 .tk small{display:block;color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tk .p,.tk .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:560px){.tk button{padding:9px 7px;border-radius:14px}.tk .p{font-size:14px}.tk .c{font-size:12px}.tk small{font-size:9.5px}}
+body main{position:relative;padding-bottom:84px}body #toast{bottom:84px}
+.pg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}.pg:not(.on){position:absolute;left:10px;right:10px;top:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none}
+#pn{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:2px;max-width:1000px;margin:0 auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));overflow-x:auto;background:color-mix(in srgb,var(--s) 94%,transparent);backdrop-filter:blur(14px);border:1px solid var(--bd);border-bottom:0;border-radius:16px 16px 0 0}
+#pn button{flex:1 0 54px;display:grid;justify-items:center;gap:1px;background:none;border:0;border-radius:12px;padding:6px 2px;color:var(--mu);font:600 11px system-ui;cursor:pointer}#pn button span{font-size:18px;line-height:1.1}#pn button[aria-selected=true]{color:var(--tx);background:var(--s2)}#pn button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 .aihb{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--tx);font:inherit;cursor:pointer;padding:0;text-align:left}.aihb b{font-size:14px}.aihb span{flex:1;min-width:0}.aihb i{font-style:normal;transition:transform .2s}.aihb[aria-expanded=true] i{transform:rotate(180deg)}#ai_hb{margin-top:12px}#ai_hb[hidden]{display:none}
 #tl{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg)}#tl[hidden]{display:none}.tli{max-width:1000px;margin:0 auto;padding:12px 12px 40px}.tlh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 #tl_c{width:100%;height:340px;display:block;border-radius:12px;background:#000;margin:12px 0}.tlb{position:relative;height:12px;border-radius:6px;margin:16px 0 6px}#tl .w{color:var(--buy)}#tl .l{color:var(--sell)}#tl ul{margin:6px 0 8px;padding-left:18px}
@@ -1082,6 +1086,31 @@ document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest
  if(x&&x.st==='open'&&p!=null){fin(x,p,x.d*(p-x.e)>=0?'win':'loss');save();list();tlr()}});
 $('sym').addEventListener('change',()=>{k1(sym);setTimeout(draw,50)});
 list();draw();setInterval(()=>{try{tick()}catch(e){}},1000);setInterval(()=>{try{draw()}catch(e){}},3000);
+})();
+/* ===== Pages: har feature alag tab/page me (neeche nav bar + swipe) ===== */
+(()=>{
+const P=[['sg','🎯','Signal',['#tk','#vd','Signal kyun bana']],['ch','📈','Chart',['section.ch','Candle + chart patterns']],['bt','🤖','Bot',['#ai_box']],['hs','📒','History',['#ai_ht']],['mk','🌐','Market',['kaun heavy hai','Market sentiment']],['rd','📡','Radar',['#rd','#vol']]],
+main=document.querySelector('main'),ft=document.querySelector('footer'),nav=document.createElement('nav'),
+secs=[...document.querySelectorAll('main>section')],
+q=k=>{const e=/^(#|section\.)/.test(k)?document.querySelector(k):secs.find(x=>((x.querySelector('h2')||{}).textContent||'').includes(k));return e&&e.tagName==='BUTTON'?e.closest('section'):e};
+let cur='sg';
+nav.id='pn';nav.setAttribute('role','tablist');
+nav.innerHTML=P.map(([i,ic,n])=>`<button role="tab" data-g="${i}"><span>${ic}</span>${n}</button>`).join('');
+const pages=P.map(([i,,,ks])=>{const d=document.createElement('div');d.className='pg';d.id='pg-'+i;ks.map(q).filter(Boolean).forEach(e=>d.appendChild(e));main.insertBefore(d,ft);return d});
+document.body.appendChild(nav);
+function go(id,init){
+ if(!P.some(x=>x[0]===id))id='sg';cur=id;
+ pages.forEach(d=>d.classList.toggle('on',d.id==='pg-'+id));
+ nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===id));
+ lsSet('pg',id);if(!init)scrollTo(0,0);
+ if(id==='hs'){$('ai_hb').hidden=false;$('ai_ht').setAttribute('aria-expanded','true')}
+ if(id==='ch')requestAnimationFrame(()=>dispatchEvent(new Event('resize')))}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.g)};
+let sx=0,sy=0,ok=0;
+main.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=!e.target.closest('canvas,select,input,.oh')},{passive:true});
+main.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+ if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const n=P[P.findIndex(x=>x[0]===cur)+(dx<0?1:-1)];if(n)go(n[0])}},{passive:true});
+go(lsGet('pg'),1);
 })();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
