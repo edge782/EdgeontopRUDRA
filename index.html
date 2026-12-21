@@ -171,9 +171,9 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 <div class="tk" id="tk"></div>
 <section class="ch">
  <div class="chh"><h2 id="cht">Chart</h2><div class="lg"><i class="l1"></i>EMA9<i class="l2"></i>EMA15<i class="l3"></i>EMA50</div><button class="rbn" id="lvb" hidden>Live ▶</button></div><div class="oh" id="oh"></div>
- <style>#tvbox{height:75vh;min-height:460px}.ch:not(.tvm) #tvwrap,.ch:not(.tvm) #tv_fs,.ch.tvm #cv,.ch.tvm #oh,.ch.tvm .lg,.ch.tvm #lvb{display:none!important}#tvwrap.full{position:fixed;inset:0;z-index:98;background:#000;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#tvwrap.full #tvbox{flex:1;height:auto}#tv_x{display:none}#tvwrap.full #tv_x{display:block}body.tvm header,body.tvm #pn{backdrop-filter:none}body.tvf{overflow:hidden;overscroll-behavior:none}body.tvf header,body.tvf #pn,body.tvf footer,body.tvf main>section:not(.ch){display:none!important}</style>
- <div><button class="rbn" id="tv_b1">TradingView</button> <button class="rbn" id="tv_b2">Bot chart (signals)</button> <button class="rbn" id="tv_fs">⛶ Full screen (drawing ke liye)</button></div>
- <div id="tvwrap"><button class="rbn" id="tv_x">✕ Full screen band karo</button><div id="tvbox"></div></div>
+ <style>#tvbox{height:75vh;min-height:460px}.ch:not(.tvm) #tvwrap,.ch:not(.tvm) #tv_fs,.ch.tvm #cv,.ch.tvm #oh,.ch.tvm .lg,.ch.tvm #lvb{display:none!important}#tvwrap.full{position:fixed;inset:0;z-index:98;background:#000;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#tvwrap.full #tvbox{flex:1;height:auto}#tv_x{display:none}#lwbox{height:75vh;min-height:460px;display:flex;flex-direction:column}#lwc{flex:1;min-height:0}.ch.pm #tvbox,.ch:not(.pm) #lwbox{display:none!important}#tvwrap.full #lwbox{flex:1;height:auto}#tvwrap.full #tv_x{display:block}body.tvm header,body.tvm #pn{backdrop-filter:none}body.tvf{overflow:hidden;overscroll-behavior:none}body.tvf header,body.tvf #pn,body.tvf footer,body.tvf main>section:not(.ch){display:none!important}</style>
+ <div><button class="rbn" id="tv_b0">✨ Pattern chart</button> <button class="rbn" id="tv_b1">TradingView (drawing)</button> <button class="rbn" id="tv_b2">Bot chart (signals)</button> <button class="rbn" id="tv_fs">⛶ Full screen</button></div>
+ <div id="tvwrap"><button class="rbn" id="tv_x">✕ Full screen band karo</button><div id="tvbox"></div><div id="lwbox"><div id="lwl" class="sm" role="status"></div><div id="lwc"></div><a class="mu sm" href="https://www.tradingview.com/" rel="noopener" target="_blank">Charts by TradingView</a></div></div>
  <canvas id="cv" role="img" aria-label="Candlestick chart"></canvas>
  <div class="mom" id="mom"></div>
 </section>
@@ -1314,7 +1314,7 @@ start(H[0],['BTCUSDT','ETHUSDT','PAXGUSDT']);start(FUT[0],['XAUUSDT']);
 (()=>{
 const S={BTCUSDT:'BINANCE:BTCUSDT',ETHUSDT:'BINANCE:ETHUSDT',PAXGUSDT:'BINANCE:PAXGUSDT',XAUUSDT:'BINANCE:XAUUSDT.P'},I={'1m':'1','5m':'5','15m':'15','1h':'60','4h':'240','1d':'D'};
 const box=$('tvbox'),wrap=$('tvwrap'),sec=box.closest('section'),ema=n=>({id:'MAExp@tv-basicstudies',inputs:{length:n}});
-let mode=lsGet('ch_mode')||'tv',key='';
+let mode=lsGet('ch_mode2')||'pat',key='';
 function build(){
  if(mode!=='tv'||!box.offsetWidth||sym+tf===key)return;key=sym+tf;
  box.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
@@ -1322,10 +1322,50 @@ function build(){
  s.textContent=JSON.stringify({autosize:true,symbol:S[sym],interval:I[tf]||'5',timezone:'Asia/Kolkata',theme:'dark',style:'1',locale:'en',hide_side_toolbar:false,hide_top_toolbar:false,allow_symbol_change:true,withdateranges:true,studies:[ema(9),ema(15)],support_host:'https://www.tradingview.com'});
  s.onerror=()=>{box.textContent='TradingView load nahi hua. Internet check karke page refresh karo, ya Bot chart kholo.'};
  box.firstChild.appendChild(s)}
-function set(m){mode=m;lsSet('ch_mode',m);sec.classList.toggle('tvm',m==='tv');document.body.classList.toggle('tvm',m==='tv');$('tv_b1').classList.toggle('pri',m==='tv');$('tv_b2').classList.toggle('pri',m!=='tv');m==='tv'?build():draw()}
+function set(m){mode=m;lsSet('ch_mode2',m);const o=m!=='bot';sec.classList.toggle('tvm',o);sec.classList.toggle('pm',m==='pat');document.body.classList.toggle('tvm',o);['pat','tv','bot'].forEach((x,i)=>$('tv_b'+i).classList.toggle('pri',x===m));m==='tv'?build():m==='bot'&&draw()}
 let sy=0;const full=v=>{if(v)sy=scrollY;window.TVF=v;wrap.classList.toggle('full',v);document.body.classList.toggle('tvf',v);document.documentElement.style.overscrollBehavior=v?'none':'';if(!v)scrollTo(0,sy)};
-$('tv_b1').onclick=()=>set('tv');$('tv_b2').onclick=()=>set('bot');$('tv_fs').onclick=()=>full(true);$('tv_x').onclick=()=>full(false);
+$('tv_b0').onclick=()=>set('pat');$('tv_b1').onclick=()=>set('tv');$('tv_b2').onclick=()=>set('bot');$('tv_fs').onclick=()=>full(true);$('tv_x').onclick=()=>full(false);
 set(mode);setInterval(build,500);
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+(()=>{
+const OFF=-new Date().getTimezoneOffset()*60,T=k=>Math.floor(k.t/1000)+OFF,G='rgba(47,214,159,',Rd='rgba(255,95,115,';
+let C,S,Bg,Res,Sup,E9,E15,key='',pK,st='',n=0;
+function init(){if(C)return 1;if(!window.LightweightCharts)return 0;
+ C=LightweightCharts.createChart($('lwc'),{autoSize:true,layout:{background:{color:'#000'},textColor:'#b2b5be'},grid:{vertLines:{color:'#161a24'},horzLines:{color:'#161a24'}},timeScale:{timeVisible:true,rightOffset:6},crosshair:{mode:0}});
+ Bg=C.addHistogramSeries({priceScaleId:'bg',lastValueVisible:false,priceLineVisible:false});C.priceScale('bg').applyOptions({scaleMargins:{top:0,bottom:0}});
+ S=C.addCandlestickSeries({upColor:'#26a69a',downColor:'#ef5350',borderVisible:false,wickUpColor:'#26a69a',wickDownColor:'#ef5350'});
+ const ln=color=>C.addLineSeries({color,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});
+ Res=ln(Rd+'.5)');Sup=ln(G+'.5)');E9=ln('rgba(255,140,0,.6)');E15=ln('rgba(76,175,80,.6)');return 1}
+const at=(k,P,f,i)=>{const a=P[P.length-2],b=P[P.length-1];return k[a][f]+(k[b][f]-k[a][f])*(i-a)/(b-a)};
+function overlay(k){const H=[],L=[],M=[],bg=[],used={};let last=null;
+ k.forEach((c,i)=>{const j=i-3;if(j>=3){if([1,2,3].every(d=>k[j].h>k[j-d].h&&k[j].h>=k[j+d].h))H.push(j);if([1,2,3].every(d=>k[j].l<k[j-d].l&&k[j].l<=k[j+d].l))L.push(j)}
+  let col='rgba(0,0,0,0)';
+  [[H,'h',1],[L,'l',-1]].forEach(([P,f,d])=>{if(P.length<2||used[f]===P[P.length-1])return;
+   if(d*(c.c-at(k,P,f,i))>0&&d*(k[i-1].c-at(k,P,f,i-1))<=0){used[f]=P[P.length-1];col=(d>0?G:Rd)+'.08)';last={i,d};
+    M.push({time:T(c),position:d>0?'belowBar':'aboveBar',color:(d>0?G:Rd)+'.4)',shape:d>0?'arrowUp':'arrowDown',size:.5,text:d>0?'BO':'BD'})}});
+  bg.push({time:T(c),value:1,color:col});
+  if(i>=6&&c.x){const p=pats(k.slice(i-6,i+1)),d=p.reduce((s,x)=>s+x[1],0);if(Math.abs(d)>=.3){const top=p.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
+   M.push({time:T(c),position:d>0?'belowBar':'aboveBar',color:(d>0?G:Rd)+'.4)',shape:'circle',size:.4,text:i>k.length-30?top[0]:''})}}});
+ Bg.setData(bg);S.setMarkers(M);
+ const z=k.length-1;[[Res,H,'h'],[Sup,L,'l']].forEach(([s,P,f])=>s.setData(P.length<2?[]:[P[P.length-2],z].map(i=>({time:T(k[i]),value:at(k,P,f,i)}))));
+ const cl=k.map(x=>x.c);[[E9,9],[E15,15]].forEach(([s,m])=>s.setData(emaS(cl,m).map((value,i)=>({time:T(k[i]),value}))));
+ let name='Koi saaf chart pattern nahi';
+ if(H.length>2&&L.length>2){const A=atr(k.slice(-100)),h=H.slice(-3).map(i=>k[i].h),l=L.slice(-3).map(i=>k[i].l),dh=h[2]-h[1],dl=l[2]-l[1],f=.5*A,fh=Math.abs(dh)<f,fl=Math.abs(dl)<f;
+  if(h[1]-Math.max(h[0],h[2])>A&&Math.abs(h[0]-h[2])<A)name='Head & Shoulders';
+  else if(Math.min(l[0],l[2])-l[1]>A&&Math.abs(l[0]-l[2])<A)name='Inverse Head & Shoulders';
+  else if(fh&&dl>f)name='Ascending triangle';else if(fl&&dh<-f)name='Descending triangle';else if(dh<-f&&dl>f)name='Symmetrical triangle';
+  else if(fh&&fl)name=Math.abs(dh)<f/2?'Range (Double top zone)':'Range';
+  else if(dh>f&&dl>f)name=dl>1.3*dh?'Rising wedge':'Rising channel';
+  else if(dh<-f&&dl<-f)name=dh<1.3*dl?'Falling wedge':'Falling channel';
+  else if(dh>f&&dl<-f)name='Broadening (megaphone)'}
+ $('lwl').textContent=name+(last&&z-last.i<10?` · ${last.d>0?'▲ Trendline breakout':'▼ Trendline breakdown'}${k[last.i].x?'':' (candle chal rahi)'}`:'')}
+setInterval(()=>{if(!$('lwbox').offsetWidth||K.length<30)return;if(!init()){$('lwl').textContent='Chart library load nahi hui, internet check karke refresh karo';return}
+ const c=K[K.length-1],bar=x=>({time:T(x),open:x.o,high:x.h,low:x.l,close:x.c}),id=sym+tf+c.t;
+ if(id!==key||K!==pK){key=id;pK=K;S.setData(K.map(bar));overlay(K);if(st!==sym+tf){st=sym+tf;C.timeScale().setVisibleLogicalRange({from:K.length-80,to:K.length+6})}}
+ else{S.update(bar(c));if(++n%3===0)overlay(K)}},1000);
 })();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
