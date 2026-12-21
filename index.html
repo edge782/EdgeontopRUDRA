@@ -63,6 +63,9 @@ h2:before{content:"";width:4px;height:16px;border-radius:2px;background:var(--ac
 .tk .c{display:block;font-size:13px;font-weight:700}
 .tk small{display:block;color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tk .p,.tk .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:560px){.tk button{padding:9px 7px;border-radius:14px}.tk .p{font-size:14px}.tk .c{font-size:12px}.tk small{font-size:9.5px}}
+.aiw{display:flex;gap:8px;margin:10px 0}.aiw label{flex:1;font-size:12px;color:var(--mu)}.aiw input,.aiw select{width:100%;margin-top:4px;background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit}
+.aib{flex:1;border:0;border-radius:12px;padding:14px 0;font:800 16px system-ui;cursor:pointer;color:#06140f}.aib.b{background:var(--buy)}.aib.s{background:var(--sell);color:#1d0509}.aib:active{transform:scale(.97)}
+.aitr{padding:12px 0;border-top:1px solid var(--bd);font-size:13px}.aitr:first-child{border-top:0}.aitr ul,#ai_v ul{margin:6px 0 8px;padding-left:18px}.aitr .w{color:var(--buy)}.aitr .l{color:var(--sell)}
 footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 .chh{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:4px}
 .lg{font-size:11px;color:var(--mu)}.lg i{display:inline-block;width:10px;height:3px;margin:0 4px 2px 8px;border-radius:2px}
@@ -220,6 +223,12 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
  <div id="pt"></div>
 </section>
 
+<section id="ai_box"><h2>AI Trade Bot</h2><div id="ai_v"></div><div id="ai_tf"></div><div id="ai_s"></div>
+<div class="aiw"><label>Lot size (coin qty)<input id="ai_lot" type="number" min="0" step="any" value="0.01" inputmode="decimal"></label><label>Risk : Reward<select id="ai_rr"><option value="3">1 : 3</option><option value="4">1 : 4</option></select></label></div>
+<div class="aiw"><button class="aib b" id="ai_buy">BUY</button><button class="aib s" id="ai_sell">SELL</button></div>
+<p class="mu sm">Ye paper/backtest trade hai, asli paisa nahi. SL bot ki swing-levels se lagta hai. SL/TP tabhi check hota hai jab page khula ho.</p>
+<div id="ai_open"></div></section>
+<section><h2>Trade history + review</h2><div class="g3" id="ai_stats"></div><div id="ai_hist"></div><button class="rbn" id="ai_clr">History saaf karo</button></section>
 <footer>Ye indicator-based signal hai, guarantee nahi. Pehle paper trade aur backtest karo, aur stop-loss zaroor lagao.</footer>
 </main>
 
@@ -946,6 +955,99 @@ bmUi();setInterval(bmInfo,15000);
 $('vg').innerHTML=VC.map(([s,n])=>`<div class="vcd" id="vc-${s}"><div class="vch"><b>${n}</b><span class="vlb" id="vl-${s}">…</span></div><div class="vrv" id="vr-${s}">—</div><div class="vbar"><i id="vb-${s}"></i></div><small id="vn-${s}">Data aa raha hai…</small><small id="v24-${s}"></small></div>`).join('');
 vstart('s');vstart('f');vrender();setInterval(vrender,1000);
 tiles();load();
+/* ===== AI Trade Bot: multi-timeframe structure + breakout + volume + sentiment, paper trades, win/loss review ===== */
+(()=>{
+const TFS=['4h','1h','15m','5m'],f=bpf,sg=n=>(n>=0?'+':'')+n.toFixed(2),
+nv=x=>{x=x&&typeof x==='object'?(x.v??x.value??x.val):x;return x==null||x===''||!isFinite(+x)?null:+x},
+px=s=>{const a=VK[s];return a&&a.length?a[a.length-1].c:null},
+tm=t=>new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
+sum=(a,g)=>a.reduce((s,x)=>s+g(x),0),nm=s=>(RS.find(r=>r[0]===s)||[0,s])[1];
+let T=[],bot=null;
+try{const j=JSON.parse(lsGet('ai_tr')||'[]');if(Array.isArray(j))T=j}catch(e){}
+const save=()=>lsSet('ai_tr',JSON.stringify(T.slice(-200)));
+function sw(c){const H=[],L=[];for(let i=3;i<c.length-3;i++){let h=1,l=1;for(let j=1;j<4;j++){if(c[i].h<=c[i-j].h||c[i].h<=c[i+j].h)h=0;if(c[i].l>=c[i-j].l||c[i].l>=c[i+j].l)l=0}if(h)H.push(c[i].h);if(l)L.push(c[i].l)}return{H,L}}
+function tfa(s,t){
+ const C=RC[s+t];if(!C||C.length<60)return null;
+ const c=C.slice(0,-1),p=px(s)??c[c.length-1].c,{H,L}=sw(c);if(H.length<2||L.length<2)return null;
+ const h1=H[H.length-2],h2=H[H.length-1],l1=L[L.length-2],l2=L[L.length-1],A=atr(c),
+ tr=h2>h1&&l2>l1?1:h2<h1&&l2<l1?-1:0,bk=p>h2?1:p<l2?-1:0,
+ near=bk?0:h2-p<.3*A?1:p-l2<.3*A?-1:0,
+ v=c.map(x=>x.v||0),va=sum(v.slice(-3),x=>x)/3,vb=sum(v.slice(-23,-3),x=>x)/20,
+ s6=c.slice(-6),tb=sum(s6,x=>x.tb||0)/(sum(s6,x=>x.v||0)||1);
+ return{tr,bk,near,A,h:h2,l:l2,vr:vb?va/vb:1,tb}}
+function sent(a5){
+ const o=[],fg=nv(ext.fg),bb=book&&book.b&&book.a?book.b/book.a:null;let sc=0;
+ const add=(k,v)=>{sc+=v;o.push({k,v})};
+ if(fg!=null)add(`Fear & Greed ${Math.round(fg)}${fg>80||fg<20?' (extreme: palat ka risk)':''}`,fg>80||fg<20?0:fg>55?1:fg<45?-1:0);
+ if(bb)add(`Order book bid/ask ${bb.toFixed(2)}`,bb>1.15?1:bb<.87?-1:0);
+ add(`Taker buying ${Math.round(a5.tb*100)}% (5m)`,a5.tb>.53?1:a5.tb<.47?-1:0);
+ return{sc,o}}
+function think(s){
+ const A={};TFS.forEach(t=>A[t]=tfa(s,t));const p=px(s);
+ if(p==null||TFS.some(t=>!A[t]))return{ok:0};
+ const a4=A['4h'],a1=A['1h'],a15=A['15m'],a5=A['5m'],S=sent(a5),bk=a15.bk||a5.bk,
+ sc=2*a4.tr+2*a1.tr+1.5*a15.tr+1.5*bk+S.sc,d=sc>=4?1:sc<=-4?-1:0,no=[],
+ cl=r=>Math.min(Math.max(r,.8*a15.A),2.5*a15.A),
+ R={1:cl(p-(a15.l-.2*a15.A)),'-1':cl(a15.h+.2*a15.A-p)};
+ if(!d)no.push(`Market ki direction clear nahi (score ${sc.toFixed(1)}) — 4h/1h/15m ek taraf nahi hain`);
+ else{
+  if(a4.tr===-d)no.push('4h trend ulta hai — market direction ke against trade nahi');
+  if(a1.tr!==d)no.push('1h structure is direction me nahi bana');
+  if(bk!==d)no.push(a15.near===d||a5.near===d?'Breakout aane wala hai, candle close ka wait karo':'Swing high/low ka breakout abhi nahi aaya');
+  if(a15.vr<.9||a5.vr<.8)no.push(`Volume kam hai (15m ${a15.vr.toFixed(1)}×, 5m ${a5.vr.toFixed(1)}×) — trade skip`);
+  if(S.sc*d<0)no.push('Market sentiment direction ke against hai')}
+ return{ok:1,A,S,p,sc,d,no,R,sig:!!d&&!no.length,z:{tr:{'4h':a4.tr,'1h':a1.tr,'15m':a15.tr,'5m':a5.tr},bk,v15:a15.vr,v5:a5.vr,A:a15.A,sc:S.sc}}}
+function review(x){
+ const z=x.z,d=x.d,ok=[],bad=[],nx=[],g=(c,a,b,n)=>{if(c>0)ok.push(a);else if(c<0){bad.push(b);nx.push(n)}};
+ ['4h','1h','15m'].forEach(k=>g(z.tr[k]*d,`${k} trend trade ki direction me tha`,`${k} trend ulta tha`,`${k} ke against trade mat lo — pehle bade timeframe ki direction dekho`));
+ g(z.bk*d>0?1:-1,'Swing high/low ka breakout confirm tha','Breakout confirm nahi tha — entry range/structure ke beech me thi','Entry sirf breakout candle close hone ke baad lo');
+ g(z.v15>=.9?1:-1,`Volume normal se upar tha (${z.v15.toFixed(1)}×) — move me asli participation`,`Volume kam tha (${z.v15.toFixed(1)}×) — move kamzor/fake nikla`,'Volume 0.9× se kam ho to trade skip karo');
+ g(z.sc*d,'Sentiment (taker buying, order book, Fear & Greed) saath tha','Sentiment trade ke against tha','Sentiment ulta ho to trade skip karo ya lot kam rakho');
+ g(x.bot===d?1:-1,'Bot ka signal bhi isi direction me tha','Bot ne ye trade approve nahi kiya tha (TRADE NAHI ya ulta signal)','Bot "TRADE NAHI" bole to entry mat lo');
+ if(x.R<.8*z.A)g(-1,'','SL bahut tight tha (0.8 ATR se kam) — normal noise me hit ho gaya','SL kam se kam 1 ATR door rakho');
+ if(x.st==='loss'&&x.mfe>=1)g(-1,'','Trade 1R+ profit me gaya tha, phir palat kar SL lag gaya','1R profit par SL ko entry (breakeven) par le aao');
+ if(x.st==='win'&&x.mae>-.5)g(1,'Entry timing achhi thi — price kabhi 0.5R se zyada against nahi gaya','','');
+ return{ok,bad,nx:[...new Set(nx)]}}
+function fin(x,p,st){x.st=st;x.xp=p;x.xt=Date.now();x.pnl=x.d*(p-x.e)*x.lot;x.r=x.d*(p-x.e)/x.R;x.rv=review(x);toast(`${st==='win'?'WIN ✅':'LOSS ❌'} ${sg(x.r)}R · ${sg(x.pnl)} USDT`)}
+function entry(d){
+ const lot=+$('ai_lot').value,rr=+$('ai_rr').value,p=px(sym);
+ if(!(lot>0))return toast('Lot size daalo');
+ if(p==null||!bot||!bot.ok)return toast('Data aa raha hai, thoda wait karo');
+ const R=bot.R[d];
+ T.push({id:Date.now(),t:Date.now(),s:sym,d,lot,rr,e:p,R,sl:p-d*R,tp:p+d*rr*R,st:'open',z:bot.z,bot:bot.sig?bot.d:0,mfe:0,mae:0});
+ save();list();toast(`${d>0?'BUY':'SELL'} paper trade khula @ ${f(p)}`)}
+function tick(){let ch=0;
+ T.forEach(x=>{if(x.st!=='open')return;const p=px(x.s);if(p==null)return;
+  const r=x.d*(p-x.e)/x.R;x.mfe=Math.max(x.mfe,r);x.mae=Math.min(x.mae,r);
+  if(x.d*(p-x.sl)<=0){fin(x,x.sl,'loss');ch=1}else if(x.d*(p-x.tp)>=0){fin(x,x.tp,'win');ch=1}});
+ if(ch)save();list()}
+function list(){
+ const L=a=>a.length?`<ul>${a.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:'',
+ hd=x=>`<b>${x.d>0?'BUY':'SELL'} ${nm(x.s)}</b> · lot ${x.lot} · ${tm(x.t)}<br>Entry ${f(x.e)} · SL ${f(x.sl)} · TP ${f(x.tp)} (1:${x.rr})`,
+ op=T.filter(x=>x.st==='open'),cl=T.filter(x=>x.st!=='open').reverse(),w=cl.filter(x=>x.st==='win').length,n=cl.length;
+ $('ai_open').innerHTML=op.length?'<h2>Open trades</h2>'+op.map(x=>{const p=px(x.s)??x.e,r=x.d*(p-x.e)/x.R;return`<div class="aitr">${hd(x)}<br>Abhi ${f(p)} · <b class="${r>=0?'w':'l'}">${sg(r)}R · ${sg(x.d*(p-x.e)*x.lot)} USDT</b> <button class="rbn" data-c="${x.id}">Abhi band karo</button></div>`}).join(''):'';
+ $('ai_stats').innerHTML=`<div><small>Trades</small><b>${n}</b></div><div><small>Win rate</small><b>${n?Math.round(w/n*100):0}%</b></div><div><small>Net P&L (USDT)</small><b>${sg(sum(cl,x=>x.pnl))}</b></div>`;
+ $('ai_hist').innerHTML=n?cl.slice(0,30).map(x=>{const win=x.st==='win',v=x.rv||{ok:[],bad:[],nx:[]};
+  return`<div class="aitr">${hd(x)}<br><b class="${win?'w':'l'}">${win?'WIN':'LOSS'} ${sg(x.r)}R · ${sg(x.pnl)} USDT</b> (exit ${f(x.xp)})`+
+  (win?`<div class="w"><b>Win kyun hua:</b></div>${L(v.ok)}${v.bad.length?`<div class="mu">Risk jo tha:</div>${L(v.bad)}`:''}`
+  :`<div class="l"><b>Loss kyun hua (galtiyan):</b></div>${L(v.bad.length?v.bad:['Setup rules ke hisaab se sahi tha — ye normal loss hai.'])}<div><b>Next time:</b></div>${L(v.nx.length?v.nx:['Same rules follow karo, lot size mat badhao.'])}`)+`</div>`}).join('')
+ :'<div class="mu sm">Abhi koi trade nahi. BUY / SELL dabao — trade band hote hi yahan win/loss ka poora review aayega.</div>'}
+function draw(){
+ bot=think(sym);const b=bot,v=$('ai_v');
+ if(!b.ok){v.innerHTML='<div class="mu sm">Data aa raha hai… radar ke pehle scan (~20 sec) ke baad bot chalu hoga.</div>';return}
+ const R=b.R[b.d]||0,col=b.sig?(b.d>0?'--buy':'--sell'):'--wait',
+ lv=b.sig?`<div class="g3"><div><small>Entry</small><b>${f(b.p)}</b></div><div><small>Stop-loss</small><b>${f(b.p-b.d*R)}</b></div><div><small>TP 1:3 · 1:4</small><b>${f(b.p+3*b.d*R)}<br>${f(b.p+4*b.d*R)}</b></div></div>`:'';
+ v.innerHTML=`<div class="v" style="font-size:30px;color:var(${col})">${b.sig?(b.d>0?'BUY':'SELL'):'TRADE NAHI · WAIT'}</div><ul class="sm">${(b.sig?['Direction, structure, breakout, volume aur sentiment — sab ek taraf hain']:b.no).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${lv}`;
+ $('ai_tf').innerHTML=TFS.map(t=>{const a=b.A[t];return`<span class="chip ${a.tr>0?'p':a.tr<0?'n':'z'}">${t} · ${a.tr>0?'Up HH-HL':a.tr<0?'Down LH-LL':'Range'}${a.bk?` · breakout ${a.bk>0?'▲':'▼'}`:a.near?' · breakout aane wala':''} · vol ${a.vr.toFixed(1)}×</span>`}).join('');
+ $('ai_s').innerHTML=b.S.o.map(i=>`<span class="chip ${i.v>0?'p':i.v<0?'n':'z'}">${esc(i.k)}</span>`).join('')}
+$('ai_buy').onclick=()=>entry(1);$('ai_sell').onclick=()=>entry(-1);
+$('ai_clr').onclick=()=>{if(confirm('Saari closed trade history delete karni hai?')){T=T.filter(x=>x.st==='open');save();list()}};
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-c]');if(!c)return;
+ const x=T.find(y=>y.id==c.dataset.c),p=x&&px(x.s);
+ if(x&&x.st==='open'&&p!=null){fin(x,p,x.d*(p-x.e)>=0?'win':'loss');save();list()}});
+$('sym').addEventListener('change',()=>setTimeout(draw,50));
+list();draw();setInterval(()=>{try{tick()}catch(e){}},1000);setInterval(()=>{try{draw()}catch(e){}},3000);
+})();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 </body>
