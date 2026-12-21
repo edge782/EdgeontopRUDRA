@@ -171,6 +171,9 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 <div class="tk" id="tk"></div>
 <section class="ch">
  <div class="chh"><h2 id="cht">Chart</h2><div class="lg"><i class="l1"></i>EMA9<i class="l2"></i>EMA15<i class="l3"></i>EMA50</div><button class="rbn" id="lvb" hidden>Live ▶</button></div><div class="oh" id="oh"></div>
+ <style>#tvbox{height:75vh;min-height:460px}.ch:not(.tvm) #tvwrap,.ch:not(.tvm) #tv_fs,.ch.tvm #cv,.ch.tvm #oh,.ch.tvm .lg,.ch.tvm #lvb{display:none!important}#tvwrap.full{position:fixed;inset:0;z-index:98;background:#000;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#tvwrap.full #tvbox{flex:1;height:auto}#tv_x{display:none}#tvwrap.full #tv_x{display:block}</style>
+ <div><button class="rbn" id="tv_b1">TradingView</button> <button class="rbn" id="tv_b2">Bot chart (signals)</button> <button class="rbn" id="tv_fs">⛶ Full screen</button></div>
+ <div id="tvwrap"><button class="rbn" id="tv_x">✕ Full screen band karo</button><div id="tvbox"></div></div>
  <canvas id="cv" role="img" aria-label="Candlestick chart"></canvas>
  <div class="mom" id="mom"></div>
 </section>
@@ -1305,6 +1308,24 @@ let tn=1;$('ax_test').onclick=()=>{ask();tn=-tn;fire('TEST','5m',-tn,35,null,fal
 $('axo').onclick=()=>{$('axo').hidden=true;try{navigator.vibrate(0);speechSynthesis.cancel()}catch(e){}};
 addEventListener('pointerdown',()=>acInit(),{once:true});
 start(H[0],['BTCUSDT','ETHUSDT','PAXGUSDT']);start(FUT[0],['XAUUSDT']);
+})();
+</script>
+<script>
+(()=>{
+const S={BTCUSDT:'BINANCE:BTCUSDT',ETHUSDT:'BINANCE:ETHUSDT',PAXGUSDT:'BINANCE:PAXGUSDT',XAUUSDT:'BINANCE:XAUUSDT.P'},I={'1m':'1','5m':'5','15m':'15','1h':'60','4h':'240','1d':'D'};
+const box=$('tvbox'),wrap=$('tvwrap'),sec=box.closest('section'),ema=n=>({id:'MAExp@tv-basicstudies',inputs:{length:n}});
+let mode=lsGet('ch_mode')||'tv',key='';
+function build(){
+ if(mode!=='tv'||!box.offsetWidth||sym+tf===key)return;key=sym+tf;
+ box.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
+ const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';s.async=true;
+ s.textContent=JSON.stringify({autosize:true,symbol:S[sym],interval:I[tf]||'5',timezone:'Asia/Kolkata',theme:'dark',style:'1',locale:'en',hide_side_toolbar:false,hide_top_toolbar:false,allow_symbol_change:true,withdateranges:true,studies:[ema(9),ema(15)],support_host:'https://www.tradingview.com'});
+ s.onerror=()=>{box.textContent='TradingView load nahi hua. Internet check karke page refresh karo, ya Bot chart kholo.'};
+ box.firstChild.appendChild(s)}
+function set(m){mode=m;lsSet('ch_mode',m);sec.classList.toggle('tvm',m==='tv');$('tv_b1').classList.toggle('pri',m==='tv');$('tv_b2').classList.toggle('pri',m!=='tv');m==='tv'?build():draw()}
+const full=v=>{wrap.classList.toggle('full',v);document.body.style.overflow=v?'hidden':''};
+$('tv_b1').onclick=()=>set('tv');$('tv_b2').onclick=()=>set('bot');$('tv_fs').onclick=()=>full(true);$('tv_x').onclick=()=>full(false);
+set(mode);setInterval(build,500);
 })();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
