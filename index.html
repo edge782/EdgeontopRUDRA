@@ -237,6 +237,10 @@ footer{font-size:12px;color:var(--mu);text-align:center;padding:0 8px}
 <section id="ai_box"><h2>AI Scalping Bot · 15m · 5m · 1m</h2><div id="ai_v"></div><div id="ai_tf"></div><div id="ai_s"></div>
 <div class="aiw"><label>Lot size (coin qty)<input id="ai_lot" type="number" min="0" step="any" value="0.01" inputmode="decimal"></label><label>Risk : Reward<select id="ai_rr"><option value="3">1 : 3</option><option value="4">1 : 4</option></select></label></div>
 <div class="aiw"><button class="aib b" id="ai_buy">BUY</button><button class="aib s" id="ai_sell">SELL</button></div>
+<div style="border:2px solid var(--wait);border-radius:12px;padding:10px;margin:10px 0"><b>🤖 Auto execute (DEMO ₹, asli order nahi)</b>
+<div class="aiw"><label>Lots<input id="au_lots" type="number" min="1" step="1" inputmode="numeric"></label><label>Leverage<input id="au_lev" type="number" min="1" max="100"></label></div>
+<div class="aiw"><label>Fee % (round trip)<input id="au_fee" type="number" step="0.01" min="0"></label><label>₹ per USD<input id="au_rate" type="number" min="1"></label></div>
+<button class="rbn pri" id="au_on"></button> <button class="rbn" id="au_rs">₹1000 reset</button><div class="sm" id="au_st" role="status"></div></div>
 <p class="mu sm">Scalping: SL 1m swing ke paas (1R), target 1:3 ya 1:4. Paper/backtest trade hai, asli paisa nahi. SL/TP tabhi check hota hai jab page khula ho.</p>
 <div id="ai_open"></div><div id="sl_live"></div></section>
 <section><button class="aihb" id="ai_ht" aria-expanded="false"><b>Trade history + review</b><span class="mu sm" id="ai_hm"></span><i>▾</i></button><div id="ai_hb" hidden><div class="g3" id="ai_stats"></div><div id="ai_hist"></div><button class="rbn" id="ai_clr">History saaf karo</button></div></section>
@@ -1026,7 +1030,10 @@ function review(x){
  if(x.st==='loss'&&x.mfe>=1)g(-1,'','Trade 1R+ profit me gaya tha, phir palat kar SL lag gaya','1R profit par SL ko entry (breakeven) par le aao');
  if(x.st==='win'&&x.mae>-.5)g(1,'Entry timing achhi thi — price kabhi 0.5R se zyada against nahi gaya','','');
  return{ok,bad,nx:[...new Set(nx)]}}
-function fin(x,p,st){x.st=st;x.xp=p;x.xt=Date.now();x.pnl=x.d*(p-x.e)*x.lot;x.r=x.d*(p-x.e)/x.R;x.rv=review(x);toast(`${st==='win'?'WIN ✅':'LOSS ❌'} ${sg(x.r)}R · ${sg(x.pnl)} USDT`)}
+function fin(x,p,st){x.st=st;x.xp=p;x.xt=Date.now();x.pnl=x.d*(p-x.e)*x.lot;x.r=x.d*(p-x.e)/x.R;
+ if(x.auto){x.pnl-=AU.fee/100*x.e*x.lot;x.st=x.pnl>0?'win':'loss';AU.bal=Math.max(0,AU.bal+x.pnl*AU.rate);keep()}
+ x.rv=x.be&&x.st==='loss'?{ok:[],bad:['Cost-to-cost exit: sirf fee/slippage kati'],nx:[]}:review(x);
+ toast(`${x.st==='win'?'WIN ✅':'LOSS ❌'} ${sg(x.r)}R · ${sg(x.pnl)} USDT`)}
 function entry(d){
  const lot=+$('ai_lot').value,rr=+$('ai_rr').value,p=px(sym);
  if(!(lot>0))return toast('Lot size daalo');
@@ -1037,11 +1044,12 @@ function entry(d){
 function tick(){let ch=0;
  T.forEach(x=>{if(x.st!=='open')return;const p=px(x.s);if(p==null)return;
   const r=x.d*(p-x.e)/x.R;x.mfe=Math.max(x.mfe,r);x.mae=Math.min(x.mae,r);
-  if(x.d*(p-x.sl)<=0){fin(x,x.sl,'loss');ch=1}else if(x.d*(p-x.tp)>=0){fin(x,x.tp,'win');ch=1}});
- if(ch)save();list();tlr()}
+  if(x.auto&&!x.be&&r>=1){x.sl=x.e;x.be=1;ch=1;toast('1R profit: SL cost par aa gaya')}
+  if(x.d*(p-x.sl)<=0){fin(x,x.auto?p:x.sl,'loss');ch=1}else if(x.d*(p-x.tp)>=0){fin(x,x.tp,'win');ch=1}});
+ if(ch)save();list();tlr();auto()}
 function list(){
  const L=a=>a.length?`<ul>${a.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:'',
- hd=x=>`<b>${x.d>0?'BUY':'SELL'} ${nm(x.s)}</b> · lot ${x.lot} · ${tm(x.t)}<br>Entry ${f(x.e)} · SL ${f(x.sl)} · TP ${f(x.tp)} (1:${x.rr}) <button class="rbn" data-o="${x.id}">📈 Chart</button>`,
+ hd=x=>`<b>${x.auto?'🤖 ':''}${x.d>0?'BUY':'SELL'} ${nm(x.s)}</b> · lot ${x.lot} · ${tm(x.t)}<br>Entry ${f(x.e)} · SL ${f(x.sl)} · TP ${f(x.tp)} (1:${x.rr}) <button class="rbn" data-o="${x.id}">📈 Chart</button>`,
  op=T.filter(x=>x.st==='open'),cl=T.filter(x=>x.st!=='open').reverse(),w=cl.filter(x=>x.st==='win').length,n=cl.length;
  $('ai_open').innerHTML=op.length?'<h2>Open trades</h2>'+op.map(x=>{const p=px(x.s)??x.e,r=x.d*(p-x.e)/x.R;return`<div class="aitr">${hd(x)}<br>Abhi ${f(p)} · <b class="${r>=0?'w':'l'}">${sg(r)}R · ${sg(x.d*(p-x.e)*x.lot)} USDT</b> <button class="rbn" data-c="${x.id}">Abhi band karo</button></div>`}).join(''):'';
  $('ai_stats').innerHTML=`<div><small>Trades</small><b>${n}</b></div><div><small>Win rate</small><b>${n?Math.round(w/n*100):0}%</b></div><div><small>Net P&L (USDT)</small><b>${sg(sum(cl,x=>x.pnl))}</b></div>`;
@@ -1051,6 +1059,34 @@ function list(){
   (win?`<div class="w"><b>Win kyun hua:</b></div>${L(v.ok)}${v.bad.length?`<div class="mu">Risk jo tha:</div>${L(v.bad)}`:''}`
   :`<div class="l"><b>Loss kyun hua (galtiyan):</b></div>${L(v.bad.length?v.bad:['Setup rules ke hisaab se sahi tha — ye normal loss hai.'])}<div><b>Next time:</b></div>${L(v.nx.length?v.nx:['Same rules follow karo, lot size mat badhao.'])}`)+`</div>`}).join('')
  :'<div class="mu sm">Abhi koi trade nahi. BUY / SELL dabao — trade band hote hi yahan win/loss ka poora review aayega.</div>'}
+/* ===== AUTO EXECUTE (demo) ===== */
+const CS={BTCUSDT:.001,ETHUSDT:.01,PAXGUSDT:.001,XAUUSDT:.001};
+let AU={on:0,bal:1000,lots:1,lev:10,fee:.1,rate:85},last='';
+try{Object.assign(AU,JSON.parse(lsGet('ai_auto')||'{}'))}catch(e){}
+const keep=()=>lsSet('ai_auto',JSON.stringify(AU)),
+awake=()=>{if(AU.on&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};
+function enter(b){const d=b.d,q=AU.lots*CS[sym],R=b.R[d],rr=+$('ai_rr').value;
+ if(!(q>0))return;
+ if(q*b.p/AU.lev*AU.rate>AU.bal)return toast('Auto trade nahi laga: balance kam hai');
+ if(T.some(x=>x.auto&&x.s===sym&&x.d===d&&x.st!=='open'&&Date.now()-x.xt<3e5))return;
+ T.push({id:Date.now(),t:Date.now(),s:sym,d,lot:q,rr,e:b.p,R,sl:b.p-d*R,tp:b.p+d*rr*R,st:'open',z:b.z,bot:d,mfe:0,mae:0,auto:1});
+ save();list();toast(`AUTO ${d>0?'BUY':'SELL'} ${nm(sym)} @ ${f(b.p)}`)}
+function status(b){$('au_on').textContent=AU.on?'Auto ON · band karo':'Auto OFF · chalu karo';
+ let h=`<b>Demo balance ₹${AU.bal.toFixed(2)}</b>`;
+ if(b.ok)h+=` · ${nm(sym)}: max ${Math.floor(AU.bal/(CS[sym]*b.p/AU.lev*AU.rate))} lot (1 lot = ${CS[sym]})<br>Abhi fee ≈ ${(AU.fee/100*b.p/b.R[1]).toFixed(1)}R per trade`;
+ $('au_st').innerHTML=h}
+function auto(){const b=think(sym);
+ if(b.ok){const sig=b.sig?sym+b.d:'';
+  if(AU.on&&sig&&sig!==last){const o=T.find(x=>x.auto&&x.st==='open');
+   if(o&&o.s===sym&&o.d!==b.d){fin(o,b.p,'loss');save()}
+   if(!T.some(x=>x.auto&&x.st==='open'))enter(b)}
+  last=sig}
+ status(b)}
+['lots','lev','fee','rate'].forEach(k=>{const e=$('au_'+k);e.value=AU[k];e.onchange=()=>{const v=k==='lots'?Math.floor(+e.value):+e.value;if(v>0||k==='fee'&&e.value==='0'){AU[k]=v;keep()}else e.value=AU[k]}});
+$('au_on').onclick=()=>{AU.on=AU.on?0:1;last='';keep();awake();auto()};
+$('au_rs').onclick=()=>{if(!confirm('Demo balance ₹1000 par reset karein?'))return;T=T.filter(x=>!(x.auto&&x.st==='open'));AU.bal=1000;AU.on=0;keep();save();list();status(think(sym))};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
+awake();
 function draw(){
  bot=think(sym);const b=bot,v=$('ai_v');
  if(!b.ok){v.innerHTML='<div class="mu sm">Data aa raha hai… radar ke pehle scan (~20 sec) ke baad bot chalu hoga.</div>';return}
