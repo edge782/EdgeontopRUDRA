@@ -17,20 +17,25 @@ button.on{background:#2563eb;border-color:#2563eb;color:#fff}
 .up{color:#22c55e}.dn{color:#ef4444}.sd{color:#eab308}
 #tr button{flex:1;min-width:30%}
 h2{font-size:14px;margin-top:14px}
-#log div{padding:7px 0;border-bottom:1px solid #1d2636}
+#log div{padding:10px 0;border-bottom:1px solid #1d2636}
+#log img{width:100%;border-radius:6px;margin-top:6px;display:block}
+#shot{position:fixed;left:-9999px;top:0;width:640px;height:360px}
+@media(min-width:900px){main{display:grid;grid-template-columns:1fr 340px;gap:12px}aside{max-height:95vh;overflow:auto}}
 small{color:#8490a6}
 </style>
 </head>
 <body>
-<header><b>EDGEonTOP(Rudra)</b><select id="sym" aria-label="Coin"><option>BTCUSDT</option><option>ETHUSDT</option><option>XAUUSDT</option></select></header>
+<header><b>EDGEonTOP(Rudra)</b><button id="go">🔔 Alerts</button><select id="sym" aria-label="Coin"><option>BTCUSDT</option><option>ETHUSDT</option><option>XAUUSDT</option></select></header>
+<main><section>
 <div class="row" id="tfs"></div>
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
 <div id="lwc"></div>
-<small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red dashed: support/resistance · Purple: range/accumulation</small>
+<small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation</small>
 <h2>Trend har time frame pe</h2><div class="row" id="tr"></div>
 <h2>Bolkar notification (time frame on/off)</h2><div class="row" id="nt"></div>
 <small id="hint">App khuli rakhein. Page dobara kholne par awaaz ke liye screen pe ek baar tap karein.</small>
-<h2>Alerts</h2><div id="log"><small>Abhi koi alert nahi.</small></div>
+</section><aside><h2 id="al">Alerts</h2><small>24 ghante baad apne aap hat jaate hain.</small><div id="log"></div></aside></main>
+<div id="shot"></div>
 <script>
 const $=id=>document.getElementById(id),TF=['1m','5m','15m','1h','4h','1d'],
 NM={'1m':'एक मिनट','5m':'पाँच मिनट','15m':'पंद्रह मिनट','1h':'एक घंटा','4h':'चार घंटे','1d':'एक दिन'},
@@ -101,12 +106,16 @@ function analyze(d){
  return{A,e9,e15,cross,breaks,t:trend(d,A),line:trendline(d,A),sr:levels(d,A),range:rangeAt(d,d.length-1,A)};
 }
 
-const chart=LightweightCharts.createChart($('lwc'),{autoSize:true,layout:{background:{color:'#0c111b'},textColor:'#8490a6'},grid:{vertLines:{color:'#151d2b'},horzLines:{color:'#151d2b'}},timeScale:{timeVisible:true}});
-const cs=chart.addCandlestickSeries(),flat={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null};
-const l9=chart.addLineSeries({...flat,color:'#3b82f6',lineWidth:1}),l15=chart.addLineSeries({...flat,color:'#f97316',lineWidth:1});
-function draw(d){
- const n=d.length-1,a=analyze(d.slice(0,n));
- extra.forEach(s=>chart.removeSeries(s));lines.forEach(l=>cs.removePriceLine(l));extra=[];lines=[];
+const flat={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null};
+function make(el,size){
+ const chart=LightweightCharts.createChart(el,{...size,layout:{background:{color:'#0c111b'},textColor:'#8490a6'},grid:{vertLines:{color:'#151d2b'},horzLines:{color:'#151d2b'}},timeScale:{timeVisible:true}});
+ return{chart,cs:chart.addCandlestickSeries(),l9:chart.addLineSeries({...flat,color:'#3b82f6',lineWidth:1}),l15:chart.addLineSeries({...flat,color:'#f97316',lineWidth:1}),extra:[],lines:[]};
+}
+const live=make($('lwc'),{autoSize:true}),snap=make($('shot'),{width:640,height:360});
+function clear(v){v.extra.forEach(x=>v.chart.removeSeries(x));v.lines.forEach(x=>v.cs.removePriceLine(x));v.extra=[];v.lines=[]}
+function draw(d,v=live,a=analyze(d.slice(0,-1))){
+ clear(v);
+ const n=d.length-1,{chart,cs,l9,l15,extra,lines}=v;
  cs.setData(d);
  [[l9,9],[l15,15]].forEach(([s,p])=>s.setData(ema(d,p).map((v,i)=>({time:d[i].time,value:v}))));
  const box=z=>{const s=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:z.lo},topFillColor1:'#a855f740',topFillColor2:'#a855f740',topLineColor:'#a855f7',lineWidth:1});s.setData(d.slice(z.s,z.e+1).map(c=>({time:c.time,value:z.hi})));extra.push(s)};
@@ -114,20 +123,48 @@ function draw(d){
  if(a.range&&(!last||a.range.s>last.z.e))box(a.range);
  const L=a.line;
  if(L)[[L.at,0],[L.par,2]].forEach(([f,st])=>{const s=chart.addLineSeries({...flat,color:'#e5e7eb',lineWidth:2,lineStyle:st});s.setData([L.i,n].map(i=>({time:d[i].time,value:f(i)})));extra.push(s)});
- a.sr.forEach(v=>{const sup=v<d[n].close;lines.push(cs.createPriceLine({price:v,color:sup?'#22c55e':'#ef4444',lineStyle:2,lineWidth:1,title:sup?'S':'R'}))});
+ a.sr.forEach(v=>{
+  const sup=v<d[n].close,col=sup?'#22c55e':'#ef4444',h=a.A*.25;
+  const z=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:v-h},topFillColor1:col+'35',topFillColor2:col+'35',topLineColor:col,lineWidth:1});
+  z.setData(d.slice(-120).map(c=>({time:c.time,value:v+h})));extra.push(z);
+  const edge=chart.addLineSeries({...flat,color:col,lineWidth:1});edge.setData([d.at(-120)??d[0],d[n]].map(c=>({time:c.time,value:v-h})));extra.push(edge);
+  lines.push(cs.createPriceLine({price:v,color:col,lineVisible:false,title:sup?'Support':'Resistance'}));
+ });
  const mark=(x,txt)=>({time:d[x.i].time,position:x.d>0?'belowBar':'aboveBar',color:x.d>0?'#22c55e':'#ef4444',shape:x.d>0?'arrowUp':'arrowDown',text:txt});
  cs.setMarkers([...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK'))].sort((x,y)=>x.time-y.time));
+ if(v!==live){chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-80,to:n+3});return}
  $('info').innerHTML=`<span class="${TN[a.t][1]}">${tf}: <b>${TN[a.t][0]}</b></span> · ${a.range?'Range / accumulation chal raha hai':'Range nahi hai'}${sym()==='XAUUSDT'&&paxg?' · Gold: PAXG price (XAU data nahi mila)':''}`;
  if(fit){chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-100,to:n+5});fit=false}
 }
 
-function alertUser(t,text,voice){
- const msg=`${sym()} ${t}: ${text}`;
- if(!$('log').querySelector('div'))$('log').innerHTML='';
- const e=document.createElement('div');e.textContent=new Date().toLocaleTimeString()+' · '+msg;$('log').prepend(e);
+let alerts=get('alerts',[]);
+function save(){
+ alerts=alerts.filter(x=>Date.now()-x.ts<864e5).slice(0,60);
+ while(alerts.length){try{localStorage.setItem('alerts',JSON.stringify(alerts));break}catch(e){if(e.name!=='QuotaExceededError')break;alerts.pop()}}
+}
+function show(){
+ save();$('go').textContent=`🔔 Alerts (${alerts.length})`;
+ $('log').replaceChildren(...alerts.map(x=>{
+  const e=document.createElement('div');e.textContent=new Date(x.ts).toLocaleString()+' · '+x.msg;
+  if(x.img){const i=new Image();i.src=x.img;i.alt=x.msg;e.append(i)}
+  return e;
+ }));
+ if(!alerts.length)$('log').textContent='Abhi koi alert nahi.';
+}
+function shoot(d,a,msg){
+ try{
+  draw(d,snap,a);const c=snap.chart.takeScreenshot(),g=c.getContext('2d'),k=c.width/640;
+  g.fillStyle='#fff';g.font=`bold ${14*k}px sans-serif`;g.fillText(msg,8*k,18*k);
+  const o=document.createElement('canvas');o.width=640;o.height=360;o.getContext('2d').drawImage(c,0,0,640,360);
+  return o.toDataURL('image/jpeg',.6);
+ }catch(e){return''}
+}
+function alertUser(t,text,voice,d,a){
+ const msg=`${sym()} ${t}: ${text}`,img=shoot(d,a,msg);
+ alerts.unshift({ts:Date.now(),msg,img});show();
  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(`${sym().replace('USDT','')}, ${NM[t]}. ${voice}`);u.lang='hi-IN';speechSynthesis.speak(u)}
  if(window.Notification&&Notification.permission==='granted'){
-  const o={body:msg,tag:msg};
+  const o={body:msg,tag:msg,...(img&&{image:img})};
   navigator.serviceWorker?.getRegistration().then(r=>r?r.showNotification('EDGEonTOP',o):new Notification('EDGEonTOP',o)).catch(()=>{});
  }
 }
@@ -135,7 +172,7 @@ function check(t,d){
  const c=d.slice(0,-1),k=sym()+t,old=state[k],n=c.length-1,a=analyze(c);
  state[k]={time:c[n].time,t:a.t,range:!!a.range};
  if(!old||old.time===c[n].time||!on[t])return;
- const p=analyze(c.slice(0,n)),x=c[n],y=c[n-1],say=(a,b)=>alertUser(t,a,b);
+ const p=analyze(c.slice(0,n)),x=c[n],y=c[n-1],say=(m,v)=>alertUser(t,m,v,d,{...a,line:p.line,sr:p.sr});
  const crossed=(f)=>y.close<=f(n-1)&&x.close>f(n)?1:y.close>=f(n-1)&&x.close<f(n)?-1:0;
  if(a.t!==old.t)say('Trend ab '+TN[a.t][0],'ट्रेंड अब '+(a.t>0?'अपट्रेंड':a.t<0?'डाउनट्रेंड':'साइडवेज़')+' है');
  if(p.line){
@@ -143,7 +180,7 @@ function check(t,d){
    const s=crossed(f);if(s)say(`${en} ${s>0?'upar':'neeche'} break`,`${hi} ${s>0?'ऊपर':'नीचे'} टूटा`);
   }
  }
- for(const v of p.sr){const s=crossed(()=>v);if(s)say(`${s>0?'Resistance':'Support'} ${v.toFixed(2)} break`,s>0?'रेजिस्टेंस टूटा':'सपोर्ट टूटा')}
+ for(const v of p.sr){const h=p.A*.25,s=crossed(()=>v+h)>0?1:crossed(()=>v-h)<0?-1:0;if(s)say(`${s>0?'Resistance':'Support'} ${v.toFixed(2)} break`,s>0?'रेजिस्टेंस टूटा':'सपोर्ट टूटा')}
  const e=a.cross.at(-1);if(e&&e.i===n)say(`EMA 9/15 cross ${e.d>0?'upar (uptrend)':'neeche (downtrend)'}`,`ई एम ए क्रॉस, ${e.d>0?'अपट्रेंड':'डाउनट्रेंड'}`);
  if(a.range&&!old.range)say('Range / accumulation shuru','रेंज या अक्युमुलेशन ज़ोन बन रहा है');
  const b=a.breaks.at(-1);if(b&&b.i===n)say(`Strong ${b.d>0?'BULLISH':'BEARISH'} candle ne range todi`,`मज़बूत ${b.d>0?'बुलिश':'बेयरिश'} कैंडल ने रेंज तोड़ी`);
@@ -175,8 +212,10 @@ TF.forEach(t=>{
   round=0;tick();
  });
 });
-$('sym').onchange=()=>{put('sym',sym());state={};fit=true;round=0;cs.setData([]);l9.setData([]);l15.setData([]);cs.setMarkers([]);extra.forEach(x=>chart.removeSeries(x));lines.forEach(x=>cs.removePriceLine(x));extra=[];lines=[];$('info').textContent='Chart load ho raha hai…';tick()};
+$('sym').onchange=()=>{put('sym',sym());state={};fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';tick()};
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
+$('go').onclick=()=>$('al').scrollIntoView({behavior:'smooth'});
+show();setInterval(show,60000);
 paint();tick();setInterval(tick,5000);
 </script>
 </body>
