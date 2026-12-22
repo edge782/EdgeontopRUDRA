@@ -39,10 +39,13 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){ret
 let tf=get('tf','15m'),on=get('ntf',{}),state={},fit=true,extra=[],lines=[];
 $('sym').value=get('sym','BTCUSDT');
 const sym=()=>$('sym').value;
+let paxg=false;
 
 async function load(s,t){
- const base=s==='XAUUSDT'?'https://fapi.binance.com/fapi/v1':'https://data-api.binance.vision/api/v3';
- const r=await fetch(`${base}/klines?symbol=${s}&interval=${t}&limit=300`);if(!r.ok)throw 0;
+ const get1=(base,x)=>fetch(`${base}/klines?symbol=${x}&interval=${t}&limit=300`,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw 0;return r});
+ const spot='https://data-api.binance.vision/api/v3';let r;
+ if(s!=='XAUUSDT')r=await get1(spot,s);
+ else try{r=await get1('https://fapi.binance.com/fapi/v1',s);paxg=false}catch(e){r=await get1(spot,'PAXGUSDT');paxg=true}
  return (await r.json()).map(k=>({time:k[0]/1000+19800,open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));
 }
 const ema=(d,n)=>{const k=2/(n+1);let p=d[0].close;return d.map(c=>p=c.close*k+p*(1-k))};
@@ -114,8 +117,8 @@ function draw(d){
  a.sr.forEach(v=>{const sup=v<d[n].close;lines.push(cs.createPriceLine({price:v,color:sup?'#22c55e':'#ef4444',lineStyle:2,lineWidth:1,title:sup?'S':'R'}))});
  const mark=(x,txt)=>({time:d[x.i].time,position:x.d>0?'belowBar':'aboveBar',color:x.d>0?'#22c55e':'#ef4444',shape:x.d>0?'arrowUp':'arrowDown',text:txt});
  cs.setMarkers([...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK'))].sort((x,y)=>x.time-y.time));
- $('info').innerHTML=`<span class="${TN[a.t][1]}">${tf}: <b>${TN[a.t][0]}</b></span> · ${a.range?'Range / accumulation chal raha hai':'Range nahi hai'}`;
- if(fit){chart.timeScale().setVisibleLogicalRange({from:n-100,to:n+5});fit=false}
+ $('info').innerHTML=`<span class="${TN[a.t][1]}">${tf}: <b>${TN[a.t][0]}</b></span> · ${a.range?'Range / accumulation chal raha hai':'Range nahi hai'}${sym()==='XAUUSDT'&&paxg?' · Gold: PAXG price (XAU data nahi mila)':''}`;
+ if(fit){chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-100,to:n+5});fit=false}
 }
 
 function alertUser(t,text,voice){
@@ -172,7 +175,7 @@ TF.forEach(t=>{
   round=0;tick();
  });
 });
-$('sym').onchange=()=>{put('sym',sym());state={};fit=true;round=0;tick()};
+$('sym').onchange=()=>{put('sym',sym());state={};fit=true;round=0;cs.setData([]);l9.setData([]);l15.setData([]);cs.setMarkers([]);extra.forEach(x=>chart.removeSeries(x));lines.forEach(x=>cs.removePriceLine(x));extra=[];lines=[];$('info').textContent='Chart load ho raha hai…';tick()};
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 paint();tick();setInterval(tick,5000);
 </script>
