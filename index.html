@@ -22,6 +22,10 @@ h2{font-size:14px;margin-top:14px}
 #log p{margin:0 0 8px}
 #log a{display:inline-block;color:#60a5fa;padding:8px 0}
 #log img{width:100%;border-radius:6px;margin-top:6px;display:block}
+#wrap{position:relative}
+#ov{position:absolute;inset:0;z-index:5;touch-action:none;cursor:crosshair}
+#sel{position:absolute;border:1px solid #60a5fa;background:#2563eb33}
+#cd{position:absolute;z-index:4;transform:translateX(-50%);pointer-events:none;background:#000;color:#fff;border:1px solid #60a5fa;border-radius:4px;padding:1px 5px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #shot{position:fixed;left:-9999px;top:0}
 @media(min-width:900px){main{display:grid;grid-template-columns:1fr 340px;gap:12px}aside{max-height:95vh;overflow:auto}}
 small{color:#8490a6}
@@ -32,7 +36,8 @@ small{color:#8490a6}
 <main><section>
 <div class="row" id="tfs"></div>
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
-<div id="lwc"></div>
+<div class="row"><button id="zm">🔍 Area zoom</button><button id="rs">↺ Reset</button></div>
+<div id="wrap"><div id="lwc"></div><div id="cd" hidden></div><div id="ov" hidden><div id="sel" hidden></div></div></div>
 <small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation</small>
 <h2>Trend har time frame pe</h2><div class="row" id="tr"></div>
 <h2>Bolkar notification (time frame on/off)</h2><div class="row" id="nt"></div>
@@ -138,10 +143,49 @@ function draw(d,v=live,a=analyze(d.slice(0,-1))){
  const mark=(x,txt)=>({time:d[x.i].time,position:x.d>0?'belowBar':'aboveBar',color:x.d>0?'#22c55e':'#ef4444',shape:x.d>0?'arrowUp':'arrowDown',text:txt});
  cs.setMarkers([...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK'))].sort((x,y)=>x.time-y.time));
  if(v!==live){extra.forEach(thick);chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-80,to:n+3});return}
+ lastC={...d[n],tf};
  $('info').innerHTML=`<span class="${TN[a.t][1]}">${tf}: <b>${TN[a.t][0]}</b></span> · ${a.range?'Range / accumulation chal raha hai':'Range nahi hai'}${sym()==='XAUUSDT'&&paxg?' · Gold: PAXG price (XAU data nahi mila)':''}`;
- if(fit){chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-100,to:n+5});fit=false}
+ if(fit){cs.applyOptions({autoscaleInfoProvider:o=>o()});chart.timeScale().setVisibleLogicalRange({from:n-100,to:n+5});freePrice(.2,.1);fit=false}
 }
 
+function freePrice(top,bottom){
+ const p=live.chart.priceScale('right');p.applyOptions({autoScale:true,scaleMargins:{top,bottom}});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>p.applyOptions({autoScale:false})));
+}
+let start=null;
+const zoomMode=v=>{$('ov').hidden=!v;$('zm').className=v?'on':'';$('sel').hidden=true;start=null};
+const point=e=>{const b=$('ov').getBoundingClientRect(),c=(v,m)=>Math.max(0,Math.min(v,m));return{x:c(e.clientX-b.left,live.chart.timeScale().width()),y:c(e.clientY-b.top,b.height-live.chart.timeScale().height())}};
+const rect=(a,b)=>({l:Math.min(a.x,b.x),t:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)});
+$('zm').onclick=()=>zoomMode($('ov').hidden);
+$('rs').onclick=()=>{zoomMode(false);fit=true;tick()};
+$('ov').onpointerdown=e=>{start=point(e);$('ov').setPointerCapture(e.pointerId)};
+$('ov').onpointermove=e=>{
+ if(!start)return;const z=rect(start,point(e));
+ Object.assign($('sel').style,{left:z.l+'px',top:z.t+'px',width:z.w+'px',height:z.h+'px'});$('sel').hidden=false;
+};
+$('ov').onpointercancel=()=>zoomMode(false);
+$('ov').onpointerup=e=>{
+ if(!start)return;const z=rect(start,point(e));zoomMode(false);
+ if(z.w<15||z.h<15)return;
+ const ts=live.chart.timeScale(),from=ts.coordinateToLogical(z.l),to=ts.coordinateToLogical(z.l+z.w),
+ maxValue=live.cs.coordinateToPrice(z.t),minValue=live.cs.coordinateToPrice(z.t+z.h);
+ if([from,to,maxValue,minValue].some(v=>v===null))return;
+ live.cs.applyOptions({autoscaleInfoProvider:()=>({priceRange:{minValue,maxValue}})});
+ ts.setVisibleLogicalRange({from,to});freePrice(0,0);
+};
+let lastC=null;
+const SEC={'1m':60,'5m':300,'15m':900,'1h':3600,'4h':14400,'1d':86400};
+function countdown(){
+ const e=$('cd');e.hidden=true;
+ if(!lastC||lastC.tf!==tf)return;
+ const x=live.chart.timeScale().timeToCoordinate(lastC.time),y=live.cs.priceToCoordinate(lastC.low),
+ w=live.chart.timeScale().width(),h=$('lwc').clientHeight-live.chart.timeScale().height();
+ if(x===null||y===null||x<0||x>w||y<0||y>h)return;
+ const left=Math.max(0,Math.ceil(lastC.time-19800+SEC[tf]-Date.now()/1000)),two=v=>String(v).padStart(2,'0'),hr=Math.floor(left/3600);
+ e.textContent=(hr?hr+':':'')+two(Math.floor(left%3600/60))+':'+two(left%60);
+ e.style.left=Math.max(28,Math.min(x,w-28))+'px';e.style.top=Math.min(y+22,h-20)+'px';e.hidden=false;
+}
+setInterval(countdown,250);
 let alerts=get('alerts',[]);
 const opened=new Set();
 const db=new Promise((ok,no)=>{const q=indexedDB.open('edge-shots',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
@@ -238,7 +282,7 @@ TF.forEach(t=>{
   round=0;tick();
  });
 });
-$('sym').onchange=()=>{put('sym',sym());state={};fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';tick()};
+$('sym').onchange=()=>{put('sym',sym());state={};lastC=null;fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';tick()};
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 $('go').onclick=()=>$('al').scrollIntoView({behavior:'smooth'});
 show();setInterval(show,60000);
