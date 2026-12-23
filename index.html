@@ -25,7 +25,7 @@ h2{font-size:14px;margin-top:14px}
 #wrap{position:relative;touch-action:none;overscroll-behavior:contain}
 #lwc *{touch-action:none}
 #ov{position:absolute;inset:0;z-index:5;touch-action:none;cursor:crosshair}
-#rbar{display:flex;align-items:center;justify-content:center;gap:2px;background:#131a27;border:1px solid #2a3447;border-radius:8px;padding:4px;margin:6px 0;overflow-x:auto}
+#rbar{display:flex;align-items:center;justify-content:center;gap:2px;background:#131a27;border:1px solid #2a3447;border-radius:8px;padding:4px;margin:6px 0;flex-wrap:wrap}
 #rbar button,#rbar select{background:none;border:0;padding:8px 10px;white-space:nowrap}
 #rbar button:hover,#rbar button.on{background:#22304a}
 #rbar i{width:1px;height:20px;background:#2a3447;flex:none}
@@ -34,7 +34,7 @@ h2{font-size:14px;margin-top:14px}
 #shot{position:fixed;left:-9999px;top:0}
 @media(min-width:900px){main{display:grid;grid-template-columns:1fr 340px;gap:12px}aside{max-height:95vh;overflow:auto}}
 small{color:#8490a6}
-#top{display:flex;gap:4px;overflow-x:auto;margin:6px 0;flex:none}
+#top{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0;flex:none}
 #top>*{flex:none;white-space:nowrap}
 #cw{display:flex;height:62vh;min-height:340px}
 #dbar{width:42px;flex:none;display:flex;flex-direction:column;align-items:center;overflow-y:auto;border-right:2px solid #2a3447;background:#0c111b}
@@ -63,7 +63,7 @@ small{color:#8490a6}
 <div id="st" hidden style="border:1px solid #2a3447;border-radius:8px;padding:8px;margin:8px 0;line-height:1.7">Strategy check ho rahi hai…</div>
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
 <div class="row"><button id="zm">🔍 Area zoom</button><button id="rs">↺ Reset</button><button id="vb">📊 Volume</button></div>
-<div id="fs"><div id="top"><select id="fstf" aria-label="Time frame"></select><button id="rb">⏪ Replay</button><button id="tog">🧰 Tools</button><button id="rot">⟳ Ghumao</button><button id="fsb">⛶ Full screen</button></div>
+<div id="fs"><div id="top"><select id="fstf" aria-label="Time frame"></select><button id="rb">⏪ Replay</button><button id="tvb">📈 TradingView</button><button id="tog">🧰 Tools</button><button id="rot">⟳ Ghumao</button><button id="fsb">⛶ Full screen</button></div>
 <div id="dmsg" role="status"><small></small></div>
 <div id="cw"><div id="dbar"><button data-t="" title="Cursor" aria-label="Cursor" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7m0 4v7M3 12h7m4 0h7"/></svg></button><button data-t="sel" title="Select" aria-label="Select"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l12 10h-7l-4 6z"/></svg></button><hr><button data-t="tl" title="Trendline" aria-label="Trendline"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5l11-11"/></svg></button><button data-t="hl" title="Horizontal line" aria-label="Horizontal line"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M2 12h8m4 0h8"/></svg></button><button data-t="ch" title="Parallel channel" aria-label="Parallel channel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15L15 3M9 21L21 9"/><circle cx="3" cy="15" r="2"/><circle cx="15" cy="3" r="2"/><circle cx="9" cy="21" r="2"/></svg></button><button data-t="rc" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10M19 8v8M17 18H7M5 16V8"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></button><button data-t="pr" title="Price range" aria-label="Price range"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16M4 21h16M12 18V6m-3 3l3-3 3 3"/></svg></button><hr><button id="dh" title="Chhupao" aria-label="Chhupao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM4 4l16 16"/></svg></button><button id="du" title="Sab dikhao" aria-label="Sab dikhao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="dd" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12 9l5 6m0-6l-5 6"/></svg></button><button id="dc" title="Sab hatao" aria-label="Sab hatao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></button></div><div id="wrap"><div id="lwc"></div><div id="cut" hidden><b>✂</b></div><div id="cd" hidden></div><div id="ov" hidden><div id="sel" hidden></div></div></div></div>
 <div id="rp" hidden><div id="rbar"><button id="rc" title="Start bar chunein">✂ Select bar</button><button id="rgo" class="on" hidden>✓ Yahan se shuru</button><i></i><button id="rpl" title="Play / Pause (Shift+↓)">▶</button><button id="rst" title="Agli candle (Shift+→)">⏭</button><select id="rsp" title="Speed"><option value="10">10x</option><option value="7">7x</option><option value="5">5x</option><option value="3">3x</option><option value="2">2x</option><option value="1" selected>1x</option><option value="0.5">0.5x</option><option value="0.3">0.3x</option><option value="0.1">0.1x</option></select><i></i><button id="rlv" title="Live chart">⇥ Live</button><button id="rx" title="Replay band karein">✕</button></div><div id="rpi"></div></div>
@@ -74,6 +74,7 @@ small{color:#8490a6}
 <small id="hint">App khuli rakhein. Page dobara kholne par awaaz ke liye screen pe ek baar tap karein.</small>
 </section><aside><h2 id="al">Alerts</h2><small>24 ghante baad apne aap hat jaate hain.</small><div id="log"></div></aside></main>
 <div id="shot"></div>
+<div id="tv" hidden style="position:fixed;inset:0;z-index:60;background:#0c111b;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"><div style="display:flex;flex-direction:column;height:100%"><button id="tvx">✕ Meri chart pe wapas</button><div id="tvc" style="flex:1;min-height:0"></div></div></div>
 <script>
 const $=id=>document.getElementById(id),TF=['1m','5m','15m','30m','1h','4h','1d'],
 NM={'1m':'एक मिनट','5m':'पाँच मिनट','15m':'पंद्रह मिनट','30m':'तीस मिनट','1h':'एक घंटा','4h':'चार घंटे','1d':'एक दिन'},
@@ -251,7 +252,7 @@ async function strategy(){
   if(why&&on['5m']&&get('sig')!==key){put('sig',key);alertUser('5m',`${k>0?'BUY':'SELL'} entry: ${why}`,`${k>0?'बाय':'सेल'} एंट्री`,raw[1],analyze(D['5m']))}
  }catch(e){S=null;$('st').textContent='Strategy data nahi aaya'}
 }
-function paintS(){$('st').innerHTML=S.msg}
+function paintS(){if(S)$('st').innerHTML=S.msg}
 function drawS(cs,lines){
  if(!S||!S.fib)return;
  const add=(price,color,title,style=2,w=1)=>lines.push(cs.createPriceLine({price,color,title,lineStyle:style,lineWidth:w,axisLabelVisible:!!title}));
@@ -471,11 +472,13 @@ async function startReplay(){
 }
 function choose(){
  if(!R?.D)return;pause();zoomMode(false);setTool('');R.picking=true;
- const d=R.D[R.tf],ts=live.chart.timeScale();
- S=null;draw(d,live,analyze(d.slice(-300)));
- const v=ts.getVisibleLogicalRange();R.ci=Math.round(v?Math.max(0,Math.min(d.length-1,(v.from+v.to)/2)):d.length/2);
+ const d=R.D[R.tf],ts=live.chart.timeScale(),old=ts.getVisibleLogicalRange();
+ S=null;draw(d,live,analyze(d.slice(-300)));lastC=null;
+ live.cs.applyOptions({autoscaleInfoProvider:o=>o()});live.chart.priceScale('right').applyOptions({autoScale:true});
+ if(old)ts.setVisibleLogicalRange(old);
+ const v=old;R.ci=Math.round(v?Math.max(0,Math.min(d.length-1,(v.from+v.to)/2)):d.length/2);
  $('rc').className='on';$('rgo').hidden=false;
- rsay('Chart zoom/scroll karein, ✂ line drag karein (ya candle pe tap), phir ✓ dabayein');
+ rsay('✂ line ko start candle pe le jayein, phir ▶ dabayein');
 }
 const setCut=x=>{const m=axis();if(m&&R?.picking)R.ci=Math.max(0,Math.min(R.D[R.tf].length-1,Math.round((x-m.a)/m.w)))};
 function cutPaint(){
@@ -536,8 +539,9 @@ function step(){
 }
 function play(){if(!R?.D||R.picking||R.i===undefined)return;pause();R.timer=setInterval(step,1000/R.speed);$('rpl').textContent='⏸'}
 function speed(v){R.speed=v;$('rsp').value=String(v);if(R.timer)play()}
-$('rb').onclick=startReplay;$('rx').onclick=stopReplay;$('rc').onclick=choose;$('rst').onclick=()=>{pause();step()};
-$('rpl').onclick=()=>R?.timer?pause():play();
+const ready=()=>{if(R?.picking)cut();return R&&!R.picking};
+$('rb').onclick=startReplay;$('rx').onclick=stopReplay;$('rc').onclick=choose;$('rst').onclick=()=>{if(ready()){pause();step()}};
+$('rpl').onclick=()=>{if(ready())R.timer?pause():play()};
 $('rsp').onchange=e=>R&&speed(+e.target.value);$('rlv').onclick=stopReplay;
 document.addEventListener('keydown',e=>{
  if(!R||!e.shiftKey)return;
@@ -622,6 +626,16 @@ $('rot').onclick=async()=>{
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('fs').classList.contains('full'))full(false)});
 render();cutPaint();
+/* ---- Official TradingView widget ---- */
+$('tvb').onclick=()=>{
+ const box=document.createElement('div'),inner=document.createElement('div'),sc=document.createElement('script');
+ box.className='tradingview-widget-container';box.style.height=inner.style.height='100%';inner.className='tradingview-widget-container__widget';
+ sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';sc.async=true;
+ sc.onerror=()=>{inner.textContent='TradingView load nahi hua, internet check karein'};
+ sc.textContent=JSON.stringify({autosize:true,symbol:(sym()==='XAUUSDT'?'OANDA:XAUUSD':'BINANCE:'+sym()),interval:{'1m':'1','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'D'}[tf],timezone:'Asia/Kolkata',theme:'dark',style:'1',locale:'en',hide_side_toolbar:false,allow_symbol_change:true,withdateranges:true,details:false});
+ box.append(inner,sc);$('tvc').replaceChildren(box);$('tv').hidden=false;
+};
+$('tvx').onclick=()=>{$('tv').hidden=true;$('tvc').replaceChildren()};
 show();setInterval(show,60000);
 paint();tick();setInterval(tick,5000);
 </script>
