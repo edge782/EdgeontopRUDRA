@@ -13,13 +13,16 @@ header,.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 header b{margin-right:auto;font-size:16px}
 button,select{background:#18202e;color:inherit;border:1px solid #2a3447;border-radius:6px;padding:7px 11px;font:inherit}
 button.on{background:#2563eb;border-color:#2563eb;color:#fff}
-#lwc{height:62vh;min-height:340px}
+#lwc{height:62vh;min-height:340px;background:#000}
 .up{color:#22c55e}.dn{color:#ef4444}.sd{color:#eab308}
 #tr button{flex:1;min-width:30%}
 h2{font-size:14px;margin-top:14px}
-#log div{padding:10px 0;border-bottom:1px solid #1d2636}
+#log details{border-bottom:1px solid #1d2636}
+#log summary{padding:10px 0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#log p{margin:0 0 8px}
+#log a{display:inline-block;color:#60a5fa;padding:8px 0}
 #log img{width:100%;border-radius:6px;margin-top:6px;display:block}
-#shot{position:fixed;left:-9999px;top:0;width:640px;height:360px}
+#shot{position:fixed;left:-9999px;top:0}
 @media(min-width:900px){main{display:grid;grid-template-columns:1fr 340px;gap:12px}aside{max-height:95vh;overflow:auto}}
 small{color:#8490a6}
 </style>
@@ -107,16 +110,18 @@ function analyze(d){
 }
 
 const flat={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null};
-function make(el,size){
- const chart=LightweightCharts.createChart(el,{...size,layout:{background:{color:'#0c111b'},textColor:'#8490a6'},grid:{vertLines:{color:'#151d2b'},horzLines:{color:'#151d2b'}},timeScale:{timeVisible:true}});
+function make(el,size,font=12){
+ const chart=LightweightCharts.createChart(el,{...size,layout:{background:{color:'#000000'},textColor:'#8490a6',fontSize:font},grid:{vertLines:{color:'#111111'},horzLines:{color:'#111111'}},timeScale:{timeVisible:true}});
  return{chart,cs:chart.addCandlestickSeries(),l9:chart.addLineSeries({...flat,color:'#3b82f6',lineWidth:1}),l15:chart.addLineSeries({...flat,color:'#f97316',lineWidth:1}),extra:[],lines:[]};
 }
-const live=make($('lwc'),{autoSize:true}),snap=make($('shot'),{width:640,height:360});
+const live=make($('lwc'),{autoSize:true}),DPR=window.devicePixelRatio||1,snap=make($('shot'),{width:Math.round(3840/DPR),height:Math.round(2160/DPR)},Math.round(72/DPR));
+const thick=s=>s.applyOptions({lineWidth:Math.max(1,Math.round(5/DPR))});
 function clear(v){v.extra.forEach(x=>v.chart.removeSeries(x));v.lines.forEach(x=>v.cs.removePriceLine(x));v.extra=[];v.lines=[]}
 function draw(d,v=live,a=analyze(d.slice(0,-1))){
  clear(v);
  const n=d.length-1,{chart,cs,l9,l15,extra,lines}=v;
  cs.setData(d);
+ if(v!==live)[l9,l15].forEach(thick);
  [[l9,9],[l15,15]].forEach(([s,p])=>s.setData(ema(d,p).map((v,i)=>({time:d[i].time,value:v}))));
  const box=z=>{const s=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:z.lo},topFillColor1:'#a855f740',topFillColor2:'#a855f740',topLineColor:'#a855f7',lineWidth:1});s.setData(d.slice(z.s,z.e+1).map(c=>({time:c.time,value:z.hi})));extra.push(s)};
  const last=a.breaks.at(-1);if(last)box(last.z);
@@ -132,36 +137,57 @@ function draw(d,v=live,a=analyze(d.slice(0,-1))){
  });
  const mark=(x,txt)=>({time:d[x.i].time,position:x.d>0?'belowBar':'aboveBar',color:x.d>0?'#22c55e':'#ef4444',shape:x.d>0?'arrowUp':'arrowDown',text:txt});
  cs.setMarkers([...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK'))].sort((x,y)=>x.time-y.time));
- if(v!==live){chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-80,to:n+3});return}
+ if(v!==live){extra.forEach(thick);chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-80,to:n+3});return}
  $('info').innerHTML=`<span class="${TN[a.t][1]}">${tf}: <b>${TN[a.t][0]}</b></span> · ${a.range?'Range / accumulation chal raha hai':'Range nahi hai'}${sym()==='XAUUSDT'&&paxg?' · Gold: PAXG price (XAU data nahi mila)':''}`;
  if(fit){chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-100,to:n+5});fit=false}
 }
 
 let alerts=get('alerts',[]);
+const opened=new Set();
+const db=new Promise((ok,no)=>{const q=indexedDB.open('edge-shots',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+db.catch(()=>{});
+const idb=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('s',mode),q=fn(t.objectStore('s'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
 function save(){
  alerts=alerts.filter(x=>Date.now()-x.ts<864e5).slice(0,60);
- while(alerts.length){try{localStorage.setItem('alerts',JSON.stringify(alerts));break}catch(e){if(e.name!=='QuotaExceededError')break;alerts.pop()}}
+ put('alerts',alerts);
+ const keep=new Set(alerts.map(x=>x.id));
+ idb('readonly',o=>o.getAllKeys()).then(ks=>ks.filter(k=>!keep.has(k)).forEach(k=>idb('readwrite',o=>o.delete(k)))).catch(()=>{});
+}
+const urls={};
+async function fill(e,x){
+ if(e.querySelector('img'))return;
+ let src=x.img||urls[x.id];
+ if(!src){const b=await idb('readonly',o=>o.get(x.id)).catch(()=>null);if(b)src=urls[x.id]=URL.createObjectURL(b)}
+ if(!src||e.querySelector('img'))return;
+ const i=new Image();i.src=src;i.alt=x.msg;
+ const l=document.createElement('a');l.href=src;l.download=`EDGEonTOP-${x.ts}.png`;l.textContent='Screenshot download karein';
+ e.append(i,l);
 }
 function show(){
  save();$('go').textContent=`🔔 Alerts (${alerts.length})`;
  $('log').replaceChildren(...alerts.map(x=>{
-  const e=document.createElement('div');e.textContent=new Date(x.ts).toLocaleString()+' · '+x.msg;
-  if(x.img){const i=new Image();i.src=x.img;i.alt=x.msg;e.append(i)}
+  const key=x.id||x.ts+x.msg,e=document.createElement('details'),h=document.createElement('summary'),p=document.createElement('p');
+  h.textContent='🔔 '+x.msg;p.textContent=new Date(x.ts).toLocaleString()+' · '+x.msg;e.append(h,p);
+  e.ontoggle=()=>{if(e.open){opened.add(key);fill(e,x)}else opened.delete(key)};
+  if(opened.has(key))e.open=true;
   return e;
  }));
  if(!alerts.length)$('log').textContent='Abhi koi alert nahi.';
 }
 function shoot(d,a,msg){
  try{
-  draw(d,snap,a);const c=snap.chart.takeScreenshot(),g=c.getContext('2d'),k=c.width/640;
-  g.fillStyle='#fff';g.font=`bold ${14*k}px sans-serif`;g.fillText(msg,8*k,18*k);
-  const o=document.createElement('canvas');o.width=640;o.height=360;o.getContext('2d').drawImage(c,0,0,640,360);
-  return o.toDataURL('image/jpeg',.6);
- }catch(e){return''}
+  draw(d,snap,a);const c=snap.chart.takeScreenshot(),o=document.createElement('canvas');
+  o.width=3840;o.height=2160;const g=o.getContext('2d');
+  g.drawImage(c,0,0,3840,2160);
+  g.fillStyle='#fff';g.font='bold 80px sans-serif';g.fillText(msg,48,104,3400);
+  const m=document.createElement('canvas');m.width=640;m.height=360;m.getContext('2d').drawImage(o,0,0,640,360);
+  return{o,thumb:m.toDataURL('image/jpeg',.7)};
+ }catch(e){return{thumb:''}}
 }
 function alertUser(t,text,voice,d,a){
- const msg=`${sym()} ${t}: ${text}`,img=shoot(d,a,msg);
- alerts.unshift({ts:Date.now(),msg,img});show();
+ const msg=`${sym()} ${t}: ${text}`,{o:big,thumb:img}=shoot(d,a,msg),id=Date.now()+'-'+Math.random().toString(36).slice(2);
+ alerts.unshift({id,ts:Date.now(),msg});show();
+ big?.toBlob(b=>b&&idb('readwrite',s=>s.put(b,id)).then(()=>{if(opened.has(id))show()}).catch(()=>{}),'image/png');
  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(`${sym().replace('USDT','')}, ${NM[t]}. ${voice}`);u.lang='hi-IN';speechSynthesis.speak(u)}
  if(window.Notification&&Notification.permission==='granted'){
   const o={body:msg,tag:msg,...(img&&{image:img})};
