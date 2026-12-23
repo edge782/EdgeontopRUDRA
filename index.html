@@ -38,7 +38,8 @@ small{color:#8490a6}
 <div class="row" id="tfs"></div>
 <div id="st" style="border:1px solid #2a3447;border-radius:8px;padding:8px;margin:8px 0;line-height:1.7">Strategy check ho rahi hai…</div>
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
-<div class="row"><button id="zm">🔍 Area zoom</button><button id="rs">↺ Reset</button><button id="vb">📊 Volume</button></div>
+<div class="row"><button id="zm">🔍 Area zoom</button><button id="rs">↺ Reset</button><button id="vb">📊 Volume</button><button id="rb">⏪ Replay</button></div>
+<div id="rp" hidden><div class="row"><button id="rc">✂️ Start</button><button id="rpl">▶️</button><button id="rst">⏭</button><button id="x1">1x</button><button id="x2">2x</button><button id="x3">3x</button><button id="rx">✖ Exit</button></div><div id="rpi"></div></div>
 <div id="wrap"><div id="lwc"></div><div id="cd" hidden></div><div id="ov" hidden><div id="sel" hidden></div></div></div>
 <small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation · White box: stop-loss zone (andaza) · Neeche bars: volume · Arrow: E = EMA cross, B = break, S = sweep</small>
 <h2>Trend har time frame pe</h2><div class="row" id="tr"></div>
@@ -56,8 +57,8 @@ $('sym').value=get('sym','BTCUSDT');
 const sym=()=>$('sym').value;
 let paxg=false;
 
-async function load(s,t){
- const get1=(base,x)=>fetch(`${base}/klines?symbol=${x}&interval=${t}&limit=300`,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw 0;return r});
+async function load(s,t,n=300){
+ const get1=(base,x)=>fetch(`${base}/klines?symbol=${x}&interval=${t}&limit=${n}`,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw 0;return r});
  const spot='https://data-api.binance.vision/api/v3';let r;
  if(s!=='XAUUSDT')r=await get1(spot,s);
  else try{r=await get1('https://fapi.binance.com/fapi/v1',s);paxg=false}catch(e){r=await get1(spot,'PAXGUSDT');paxg=true}
@@ -191,18 +192,14 @@ function entry(d,k){
  const v=[L.at(n),L.par(n)],line=k>0?Math.min(...v):Math.max(...v);
  return Math.abs(wick-line)<=A*.3?'Trendline/channel touch karke EMA ke paar closing':'';
 }
-async function strategy(){
- const s=sym();
- try{
-  const tfs=['1m','5m','15m','30m'],raw=await Promise.all(tfs.map(t=>load(s,t)));if(s!==sym())return;
-  const D=Object.fromEntries(tfs.map((t,i)=>[t,raw[i].slice(0,-1)]));
+function evaluate(D){
   const a=trend(D['15m'],atr(D['15m'])),b=trend(D['30m'],atr(D['30m'])),k=a*b<0?0:(a||b),mt=a?'15m':'30m',d=D[mt],A=atr(d);
-  if(chop(D['5m'])||chop(d)){S={msg:'⛔ Market choppy hai: koi trade ya signal nahi',chop:true};return paintS()}
-  if(!k){S={msg:'15m/30m pe saaf trend nahi: koi signal nahi'};return paintS()}
+  if(chop(D['5m'])||chop(d)){return{msg:'⛔ Market choppy hai: koi trade ya signal nahi',chop:true}}
+  if(!k){return{msg:'15m/30m pe saaf trend nahi: koi signal nahi'}}
   const px=d.at(-1).close,liq=liquidity(d,A),L=trendline(d,A),rows=[];
   rows.push(`<b class="${k>0?'up':'dn'}">${k>0?'BUY':'SELL'} trend (${mt})</b>`);
   if(L&&k*L.m>0)rows.push('📐 Parallel channel me chal raha hai');
-  const best=['1m','5m','15m'].map(t=>[t,emaHold(D[t],k)]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1])[0];
+  const best=['1m','5m','15m'].filter(t=>D[t].length>=60).map(t=>[t,emaHold(D[t],k)]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1])[0];
   if(best)rows.push(`〰️ EMA ${k>0?'support':'resistance'}: ${best[0]} pe`);
   const f=gaps(d,k,A),pool=liq.zones.map(z=>k>0?z.lo+A*.5:z.hi-A*.5).filter(v=>k*(px-v)>0).sort((x,y)=>k*(y-x))[0];
   if(f.length)rows.push('🟦 FVG bacha hai: '+f.map(z=>z.lo.toFixed(2)+'–'+z.hi.toFixed(2)).join(', '));
@@ -215,8 +212,15 @@ async function strategy(){
   if(z)rows.push(`⚠️ ${k>0?'Upar tez fall':'Niche tez rally'} wala zone: ${z.lo.toFixed(2)}–${z.hi.toFixed(2)}`);
   const why=(best||(L&&k*L.m>0))?entry(D['5m'],k):'';
   rows.push(why?`<b class="${k>0?'up':'dn'}">🚀 ${k>0?'BUY':'SELL'} ENTRY (5m): ${why}</b>`:'Entry ka wait karein (5m)');
-  S={msg:rows.join('<br>'),f,z,fib:fib(d,A),k};paintS();
-  const key=s+k+D['5m'].at(-1).time;
+  return{msg:rows.join('<br>'),f,z,fib:fib(d,A),k,why};
+}
+async function strategy(){
+ const s=sym();
+ try{
+  const tfs=['1m','5m','15m','30m'],raw=await Promise.all(tfs.map(t=>load(s,t)));if(s!==sym()||R)return;
+  const D=Object.fromEntries(tfs.map((t,i)=>[t,raw[i].slice(0,-1)]));
+  S=evaluate(D);paintS();
+  const{k,why}=S,key=s+k+D['5m'].at(-1).time;
   if(why&&on['5m']&&get('sig')!==key){put('sig',key);alertUser('5m',`${k>0?'BUY':'SELL'} entry: ${why}`,`${k>0?'बाय':'सेल'} एंट्री`,raw[1],analyze(D['5m']))}
  }catch(e){S=null;$('st').textContent='Strategy data nahi aaya'}
 }
@@ -268,7 +272,7 @@ function draw(d,v=live,a=analyze(d.slice(0,-1))){
  });
  drawS(cs,lines);
  const mark=(x,txt)=>({time:d[x.i].time,position:x.d>0?'belowBar':'aboveBar',color:x.d>0?'#22c55e':'#ef4444',shape:x.d>0?'arrowUp':'arrowDown',size:.5,text:txt[0]});
- cs.setMarkers(S?.chop||chop(d.slice(0,-1))?[]:[...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK')),...a.sweeps.slice(-4).map(x=>mark(x,'SWEEP'))].sort((x,y)=>x.time-y.time));
+ cs.setMarkers([...(R&&v===live?R.marks:[]),...(S?.chop||chop(d.slice(0,-1))?[]:[...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK')),...a.sweeps.slice(-4).map(x=>mark(x,'SWEEP'))])].sort((x,y)=>x.time-y.time));
  if(v!==live){extra.forEach(thick);chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-80,to:n+3});return}
  lastC={...d[n],tf};
  $('info').innerHTML=`<span class="${TN[a.t][1]}">${tf}: <b>${TN[a.t][0]}</b></span> · ${a.range?'Range / accumulation chal raha hai':'Range nahi hai'}${sym()==='XAUUSDT'&&paxg?' · Gold: PAXG price (XAU data nahi mila)':''}`;
@@ -288,13 +292,15 @@ $('vb').onclick=()=>{volOn=!volOn;put('vol',volOn);volPaint()};
 volPaint();
 $('zm').onclick=()=>zoomMode($('ov').hidden);
 $('rs').onclick=()=>{zoomMode(false);fit=true;tick()};
-$('ov').onpointerdown=e=>{start=point(e);$('ov').setPointerCapture(e.pointerId)};
+$('ov').onpointerdown=e=>{if(R?.picking){$('ov').setPointerCapture(e.pointerId);return shade(e)}start=point(e);$('ov').setPointerCapture(e.pointerId)};
 $('ov').onpointermove=e=>{
+ if(R?.picking){if(e.buttons)shade(e);return}
  if(!start)return;const z=rect(start,point(e));
  Object.assign($('sel').style,{left:z.l+'px',top:z.t+'px',width:z.w+'px',height:z.h+'px'});$('sel').hidden=false;
 };
 $('ov').onpointercancel=()=>zoomMode(false);
 $('ov').onpointerup=e=>{
+ if(R?.picking)return cut(e);
  if(!start)return;const z=rect(start,point(e));zoomMode(false);
  if(z.w<15||z.h<15)return;
  const ts=live.chart.timeScale(),from=ts.coordinateToLogical(z.l),to=ts.coordinateToLogical(z.l+z.w),
@@ -386,12 +392,12 @@ function check(t,d){
 
 let busy=false,round=0;
 async function tick(){
- if(busy)return;busy=true;
+ if(busy||R)return;busy=true;
  const s=sym(),view=tf,all=round++%6===0;
  await strategy();
  await Promise.all(TF.filter(t=>all||t===view||on[t]).map(async t=>{
   try{
-   const d=await load(s,t);if(s!==sym())return;
+   const d=await load(s,t);if(s!==sym()||R)return;
    check(t,d);
    const tr=state[s+t].t,b=$('tr'+t);b.innerHTML=`${t}<br><b class="${TN[tr][1]}">${TN[tr][0]}</b>`;
    if(t===tf)draw(d);
@@ -399,7 +405,7 @@ async function tick(){
  }));
  busy=false;
 }
-function pick(t){tf=t;put('tf',t);fit=true;round=0;paint();tick()}
+function pick(t){stopReplay();tf=t;put('tf',t);fit=true;round=0;paint();tick()}
 function paint(){TF.forEach(t=>{$('v'+t).className=t===tf?'on':'';const b=$('n'+t);b.className=on[t]?'on':'';b.textContent=(on[t]?'🔊 ':'🔇 ')+t})}
 TF.forEach(t=>{
  const mk=(box,id,fn)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.onclick=fn;$(box).append(b)};
@@ -411,12 +417,84 @@ TF.forEach(t=>{
   round=0;tick();
  });
 });
-$('sym').onchange=()=>{put('sym',sym());state={};S=null;$('st').textContent='Strategy check ho rahi hai…';lastC=null;fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.vs.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';tick()};
+$('sym').onchange=()=>{stopReplay();put('sym',sym());state={};S=null;$('st').textContent='Strategy check ho rahi hai…';lastC=null;fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.vs.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';tick()};
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 $('go').onclick=()=>$('al').scrollIntoView({behavior:'smooth'});
 ['gesturestart','gesturechange'].forEach(t=>$('wrap').addEventListener(t,e=>e.preventDefault(),{passive:false}));
 $('wrap').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 $('wrap').addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+/* ---- Replay / backtest ---- */
+let R=null;
+const rsay=t=>$('rpi').innerHTML=t;
+function pause(){if(R){clearInterval(R.timer);R.timer=0;$('rpl').textContent='▶️'}}
+function stopReplay(){
+ if(!R)return;pause();R=null;S=null;$('rp').hidden=true;$('rb').className='';$('sel').style.background='';zoomMode(false);
+ fit=true;round=0;$('st').textContent='Strategy check ho rahi hai…';tick();
+}
+async function startReplay(){
+ if(R)return stopReplay();
+ if(!['1m','5m','15m'].includes(tf))return alert('Replay ke liye 1m, 5m ya 15m chart chunein');
+ const me=R={tf,marks:[],trades:[],speed:1};$('rp').hidden=false;$('rb').className='on';speed(1);rsay('History load ho rahi hai…');
+ try{
+  const tfs=['1m','5m','15m','30m'],raw=await Promise.all(tfs.map(t=>load(sym(),t,1000)));if(R!==me)return;
+  me.D=Object.fromEntries(tfs.map((t,i)=>[t,raw[i].slice(0,-1)]));
+  const d=me.D[tf];S=null;draw(d,live,analyze(d));lastC=null;$('st').textContent='Replay mode';
+  live.chart.timeScale().setVisibleLogicalRange({from:d.length-200,to:d.length+5});choose();
+ }catch(e){if(R===me)rsay('History nahi aayi, Exit karke dobara try karein')}
+}
+function choose(){
+ if(!R?.D)return;pause();R.picking=true;zoomMode(false);$('ov').hidden=false;
+ rsay('👆 Chart pe drag karke start point chunein');
+}
+function shade(e){
+ const x=point(e).x,w=live.chart.timeScale().width();
+ Object.assign($('sel').style,{left:x+'px',top:'0px',width:Math.max(0,w-x)+'px',height:'100%',background:'#000'});$('sel').hidden=false;
+}
+const upto=(t,T)=>R.D[t].filter(c=>c.time+SEC[t]<=T);
+function cut(e){
+ const i=Math.round(live.chart.timeScale().coordinateToLogical(point(e).x)),c=R.D[R.tf][i];
+ if(!c||upto('5m',c.time+SEC[R.tf]).length<200){$('sel').hidden=true;return rsay('Yahan history kam hai, thoda aage se chunein')}
+ R.picking=false;$('sel').style.background='';zoomMode(false);
+ R.i=i;R.T=c.time+SEC[R.tf];R.marks=[];R.trades=[];at(R.T);frame();
+}
+function judge(c){
+ for(const t of R.trades){
+  if(t.res)continue;
+  if(t.k*((t.k>0?c.low:c.high)-t.sl)<=0)t.res=-1;
+  else if(t.k*((t.k>0?c.high:c.low)-t.tp)>=0)t.res=1;
+ }
+}
+function at(T){
+ const D=Object.fromEntries(Object.keys(R.D).map(t=>[t,upto(t,T).slice(-299)]));
+ const c=D['5m'].at(-1);judge(c);S=evaluate(D);
+ if(S.why&&!R.trades.some(t=>!t.res)){
+  const k=S.k,entry=c.close,sl=k>0?c.low:c.high;
+  R.trades.push({k,sl,tp:entry+2*(entry-sl),res:0});
+  const bar=upto(R.tf,T).at(-1);
+  R.marks.push({time:bar.time,position:k>0?'belowBar':'aboveBar',color:'#facc15',shape:k>0?'arrowUp':'arrowDown',text:k>0?'BUY':'SELL'});
+ }
+}
+function frame(){
+ const d=R.D[R.tf].slice(0,R.i+1),n=d.length-1;
+ draw(d,live,analyze(d.slice(-299)));lastC=null;paintS();
+ live.cs.applyOptions({autoscaleInfoProvider:o=>o()});live.chart.priceScale('right').applyOptions({autoScale:true});
+ live.chart.timeScale().setVisibleLogicalRange({from:n-80,to:n+5});
+ const w=R.trades.filter(t=>t.res>0).length,l=R.trades.filter(t=>t.res<0).length;
+ rsay(`${new Date((d[n].time-19800)*1000).toLocaleString()}<br>Signals: ${R.trades.length} · ✅ ${w} · ❌ ${l} · ⏳ ${R.trades.length-w-l}${w+l?` · Win ${Math.round(w/(w+l)*100)}%`:''}`);
+}
+function step(){
+ if(!R?.D||R.picking||R.i===undefined)return;
+ const c=R.D[R.tf][R.i+1];if(!c){pause();return}
+ R.i++;const end=c.time+SEC[R.tf];
+ for(const x of R.D['5m'])if(x.time+300>R.T&&x.time+300<=end)at(x.time+300);
+ if(R.tf==='1m')S=evaluate(Object.fromEntries(Object.keys(R.D).map(t=>[t,upto(t,end).slice(-299)])));
+ R.T=end;frame();
+}
+function play(){if(!R?.D||R.picking||R.i===undefined)return;pause();R.timer=setInterval(step,1000/R.speed);$('rpl').textContent='⏸'}
+function speed(v){R.speed=v;[1,2,3].forEach(i=>$('x'+i).className=i===v?'on':'');if(R.timer)play()}
+$('rb').onclick=startReplay;$('rx').onclick=stopReplay;$('rc').onclick=choose;$('rst').onclick=()=>{pause();step()};
+$('rpl').onclick=()=>R?.timer?pause():play();
+[1,2,3].forEach(i=>$('x'+i).onclick=()=>R&&speed(i));
 show();setInterval(show,60000);
 paint();tick();setInterval(tick,5000);
 </script>
