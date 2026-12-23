@@ -26,7 +26,7 @@ h2{font-size:14px;margin-top:14px}
 #lwc *{touch-action:none}
 #ov{position:absolute;inset:0;z-index:5;touch-action:none;cursor:crosshair}
 #sel{position:absolute;border:1px solid #60a5fa;background:#2563eb33}
-#cd{position:absolute;z-index:4;transform:translateX(-50%);pointer-events:none;background:#000;color:#fff;border:1px solid #60a5fa;border-radius:4px;padding:1px 5px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#cd{position:absolute;z-index:4;left:6px;top:6px;pointer-events:none;background:#000;color:#fff;border:1px solid #60a5fa;border-radius:4px;padding:1px 5px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #shot{position:fixed;left:-9999px;top:0}
 @media(min-width:900px){main{display:grid;grid-template-columns:1fr 340px;gap:12px}aside{max-height:95vh;overflow:auto}}
 small{color:#8490a6}
@@ -39,7 +39,7 @@ small{color:#8490a6}
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
 <div class="row"><button id="zm">🔍 Area zoom</button><button id="rs">↺ Reset</button><button id="vb">📊 Volume</button></div>
 <div id="wrap"><div id="lwc"></div><div id="cd" hidden></div><div id="ov" hidden><div id="sel" hidden></div></div></div>
-<small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation · White box: stop-loss zone (andaza) · Neeche bars: volume</small>
+<small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation · White box: stop-loss zone (andaza) · Neeche bars: volume · Arrow: E = EMA cross, B = break, S = sweep</small>
 <h2>Trend har time frame pe</h2><div class="row" id="tr"></div>
 <h2>Bolkar notification (time frame on/off)</h2><div class="row" id="nt"></div>
 <small id="hint">App khuli rakhein. Page dobara kholne par awaaz ke liye screen pe ek baar tap karein.</small>
@@ -141,7 +141,7 @@ function volume(chart){
  const v=chart.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:true,priceLineVisible:false});
  chart.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});return v;
 }
-const live=make($('lwc'),{autoSize:true}),DPR=window.devicePixelRatio||1,snap=make($('shot'),{width:Math.round(3840/DPR),height:Math.round(2160/DPR)},36/DPR);
+const live=make($('lwc'),{autoSize:true},10),DPR=window.devicePixelRatio||1,snap=make($('shot'),{width:Math.round(3840/DPR),height:Math.round(2160/DPR)},36/DPR);
 const thick=s=>s.applyOptions({lineWidth:Math.max(1,Math.round(5/DPR))});
 function clear(v){v.extra.forEach(x=>v.chart.removeSeries(x));v.lines.forEach(x=>v.cs.removePriceLine(x));v.extra=[];v.lines=[]}
 function draw(d,v=live,a=analyze(d.slice(0,-1))){
@@ -163,19 +163,18 @@ function draw(d,v=live,a=analyze(d.slice(0,-1))){
   z.setData(d.slice(-120).map(c=>({time:c.time,value:v+h})));extra.push(z);
   const edge=chart.addLineSeries({...flat,color:col,lineWidth:1});edge.setData([d.at(-120)??d[0],d[n]].map(c=>({time:c.time,value:v-h})));extra.push(edge);
   lines.push(cs.createPriceLine({price:v,color:col,lineVisible:false,title:''}));
-  if(view===live)lines.at(-1).applyOptions({title:sup?'Support':'Resistance'});
  });
  a.zones.forEach(z=>{
   const span=d.slice(z.s),b=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:z.lo},topFillColor1:'#ffffff30',topFillColor2:'#ffffff30',topLineColor:'#ffffff',lineWidth:1}),e=chart.addLineSeries({...flat,color:'#ffffff',lineWidth:1});
   b.setData(span.map(c=>({time:c.time,value:z.hi})));e.setData(span.map(c=>({time:c.time,value:z.lo})));extra.push(b,e);
-  lines.push(cs.createPriceLine({price:(z.lo+z.hi)/2,color:'#ffffff',lineVisible:false,title:view===live?'SL zone':''}));
+  lines.push(cs.createPriceLine({price:(z.lo+z.hi)/2,color:'#ffffff',lineVisible:false,title:''}));
  });
- const mark=(x,txt)=>({time:d[x.i].time,position:x.d>0?'belowBar':'aboveBar',color:x.d>0?'#22c55e':'#ef4444',shape:x.d>0?'arrowUp':'arrowDown',text:txt});
+ const mark=(x,txt)=>({time:d[x.i].time,position:x.d>0?'belowBar':'aboveBar',color:x.d>0?'#22c55e':'#ef4444',shape:x.d>0?'arrowUp':'arrowDown',size:.5,text:txt[0]});
  cs.setMarkers([...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK')),...a.sweeps.slice(-4).map(x=>mark(x,'SWEEP'))].sort((x,y)=>x.time-y.time));
  if(v!==live){extra.forEach(thick);chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-80,to:n+3});return}
  lastC={...d[n],tf};
  $('info').innerHTML=`<span class="${TN[a.t][1]}">${tf}: <b>${TN[a.t][0]}</b></span> · ${a.range?'Range / accumulation chal raha hai':'Range nahi hai'}${sym()==='XAUUSDT'&&paxg?' · Gold: PAXG price (XAU data nahi mila)':''}`;
- if(fit){cs.applyOptions({autoscaleInfoProvider:o=>o()});chart.timeScale().setVisibleLogicalRange({from:n-100,to:n+5});freePrice(.2,.1);fit=false}
+ if(fit){cs.applyOptions({autoscaleInfoProvider:o=>o()});chart.timeScale().setVisibleLogicalRange({from:n-100,to:n+5});freePrice(.08,.22);fit=false}
 }
 
 function freePrice(top,bottom){
@@ -211,12 +210,9 @@ const SEC={'1m':60,'5m':300,'15m':900,'1h':3600,'4h':14400,'1d':86400};
 function countdown(){
  const e=$('cd');e.hidden=true;
  if(!lastC||lastC.tf!==tf)return;
- const x=live.chart.timeScale().timeToCoordinate(lastC.time),y=live.cs.priceToCoordinate(lastC.low),
- w=live.chart.timeScale().width(),h=$('lwc').clientHeight-live.chart.timeScale().height();
- if(x===null||y===null||x<0||x>w||y<0||y>h)return;
  const left=Math.max(0,Math.ceil(lastC.time-19800+SEC[tf]-Date.now()/1000)),two=v=>String(v).padStart(2,'0'),hr=Math.floor(left/3600);
- e.textContent=(hr?hr+':':'')+two(Math.floor(left%3600/60))+':'+two(left%60);
- e.style.left=Math.max(28,Math.min(x,w-28))+'px';e.style.top=Math.min(y+22,h-20)+'px';e.hidden=false;
+ e.textContent='⏱ '+(hr?hr+':':'')+two(Math.floor(left%3600/60))+':'+two(left%60);
+ e.hidden=false;
 }
 setInterval(countdown,250);
 let alerts=get('alerts',[]);
