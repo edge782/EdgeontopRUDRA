@@ -91,9 +91,17 @@ function trendline(d,A){
  return best;
 }
 function levels(d,A){
- const v=[...pivots(d,'high',1).map(i=>d[i].high),...pivots(d,'low',-1).map(i=>d[i].low)].sort((a,b)=>a-b),g=[];
- for(const x of v){const l=g.at(-1);if(l&&x-l[0]<A*.6)l.push(x);else g.push([x])}
- const L=g.filter(a=>a.length>1).map(a=>a.reduce((s,x)=>s+x)/a.length),px=d.at(-1).close;
+ const v=[...pivots(d,'high',1).map(i=>({i,v:d[i].high,s:1})),...pivots(d,'low',-1).map(i=>({i,v:d[i].low,s:-1}))].sort((a,b)=>a.v-b.v),g=[];
+ for(const x of v){const l=g.at(-1);if(l&&x.v-l[0].v<A*.6)l.push(x);else g.push([x])}
+ const L=g.flatMap(a=>{
+  const y=a.reduce((t,x)=>t+x.v,0)/a.length,h=A*.25;let count=0,side=0;
+  for(let i=Math.min(...a.map(x=>x.i));i<d.length-1;i++){
+   const hit=a.find(x=>x.i===i);
+   if(hit){count++;side=hit.s}
+   else if(count&&side*(d[i].close-y)>h)count=0;
+  }
+  return count>1?[y]:[];
+ }),px=d.at(-1).close;
  return [...L.filter(x=>x<px).slice(-2),...L.filter(x=>x>=px).slice(0,2)];
 }
 function rangeAt(d,end,A){
