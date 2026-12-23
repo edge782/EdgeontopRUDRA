@@ -22,7 +22,8 @@ h2{font-size:14px;margin-top:14px}
 #log p{margin:0 0 8px}
 #log a{display:inline-block;color:#60a5fa;padding:8px 0}
 #log img{width:100%;border-radius:6px;margin-top:6px;display:block}
-#wrap{position:relative}
+#wrap{position:relative;touch-action:none;overscroll-behavior:contain}
+#lwc *{touch-action:none}
 #ov{position:absolute;inset:0;z-index:5;touch-action:none;cursor:crosshair}
 #sel{position:absolute;border:1px solid #60a5fa;background:#2563eb33}
 #cd{position:absolute;z-index:4;transform:translateX(-50%);pointer-events:none;background:#000;color:#fff;border:1px solid #60a5fa;border-radius:4px;padding:1px 5px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -36,9 +37,9 @@ small{color:#8490a6}
 <main><section>
 <div class="row" id="tfs"></div>
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
-<div class="row"><button id="zm">🔍 Area zoom</button><button id="rs">↺ Reset</button></div>
+<div class="row"><button id="zm">🔍 Area zoom</button><button id="rs">↺ Reset</button><button id="vb">📊 Volume</button></div>
 <div id="wrap"><div id="lwc"></div><div id="cd" hidden></div><div id="ov" hidden><div id="sel" hidden></div></div></div>
-<small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation</small>
+<small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation · White box: stop-loss zone (andaza) · Neeche bars: volume</small>
 <h2>Trend har time frame pe</h2><div class="row" id="tr"></div>
 <h2>Bolkar notification (time frame on/off)</h2><div class="row" id="nt"></div>
 <small id="hint">App khuli rakhein. Page dobara kholne par awaaz ke liye screen pe ek baar tap karein.</small>
@@ -49,7 +50,7 @@ const $=id=>document.getElementById(id),TF=['1m','5m','15m','1h','4h','1d'],
 NM={'1m':'एक मिनट','5m':'पाँच मिनट','15m':'पंद्रह मिनट','1h':'एक घंटा','4h':'चार घंटे','1d':'एक दिन'},
 TN={1:['Uptrend','up'],'-1':['Downtrend','dn'],0:['Sideways','sd']};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let tf=get('tf','15m'),on=get('ntf',{}),state={},fit=true,extra=[],lines=[];
+let volOn=get('vol',true),tf=get('tf','15m'),on=get('ntf',{}),state={},fit=true,extra=[],lines=[];
 $('sym').value=get('sym','BTCUSDT');
 const sym=()=>$('sym').value;
 let paxg=false;
@@ -59,7 +60,7 @@ async function load(s,t){
  const spot='https://data-api.binance.vision/api/v3';let r;
  if(s!=='XAUUSDT')r=await get1(spot,s);
  else try{r=await get1('https://fapi.binance.com/fapi/v1',s);paxg=false}catch(e){r=await get1(spot,'PAXGUSDT');paxg=true}
- return (await r.json()).map(k=>({time:k[0]/1000+19800,open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));
+ return (await r.json()).map(k=>({time:k[0]/1000+19800,open:+k[1],high:+k[2],low:+k[3],close:+k[4],vol:+k[5]}));
 }
 const ema=(d,n)=>{const k=2/(n+1);let p=d[0].close;return d.map(c=>p=c.close*k+p*(1-k))};
 const atr=d=>{const a=d.slice(-50);return a.reduce((s,c)=>s+c.high-c.low,0)/a.length};
@@ -100,6 +101,23 @@ function rangeAt(d,end,A){
  for(;s>=0;s--){const h=Math.max(hi,d[s].high),l=Math.min(lo,d[s].low);if(h-l>A*5)break;hi=h;lo=l}
  s++;return end-s>=19&&Math.abs(d[end].close-d[s].close)<(hi-lo)*.5?{s,e:end,hi,lo}:null;
 }
+function liquidity(d,A){
+ const zones=[],sweeps=[],from=d.length-150;
+ for(const [key,s] of [['high',1],['low',-1]]){
+  const open=[];
+  for(const j of pivots(d,key,s).filter(i=>i>=from)){
+   const v=d[j][key],i=d.findIndex((c,x)=>x>j&&s*c[key]>s*v);
+   if(i<0)open.push({j,v});else if(s*d[i].close<s*v)sweeps.push({i,d:-s,v});
+  }
+  let g=[];
+  for(const a of open){const n=open.filter(b=>Math.abs(a.v-b.v)<=A*.6);if(n.length>g.length)g=n}
+  if(!g.length)continue;
+  const v=s*Math.max(...g.map(x=>s*x.v));
+  zones.push({s:Math.min(...g.map(x=>x.j)),lo:s>0?v:v-A*.5,hi:s>0?v+A*.5:v,count:g.length});
+ }
+ sweeps.sort((a,b)=>a.i-b.i);
+ return{zones,sweeps};
+}
 function analyze(d){
  const A=atr(d),e9=ema(d,9),e15=ema(d,15),cross=[],breaks=[];
  for(let i=20;i<d.length;i++){
@@ -111,21 +129,27 @@ function analyze(d){
    if(z&&(body>0?c.close>z.hi:c.close<z.lo))breaks.push({i,d:Math.sign(body),z});
   }
  }
- return{A,e9,e15,cross,breaks,t:trend(d,A),line:trendline(d,A),sr:levels(d,A),range:rangeAt(d,d.length-1,A)};
+ return{...liquidity(d,A),A,e9,e15,cross,breaks,t:trend(d,A),line:trendline(d,A),sr:levels(d,A),range:rangeAt(d,d.length-1,A)};
 }
 
 const flat={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null};
 function make(el,size,font=12){
  const chart=LightweightCharts.createChart(el,{...size,layout:{background:{color:'#000000'},textColor:'#8490a6',fontSize:font},grid:{vertLines:{color:'#111111'},horzLines:{color:'#111111'}},timeScale:{timeVisible:true}});
- return{chart,cs:chart.addCandlestickSeries(),l9:chart.addLineSeries({...flat,color:'#3b82f6',lineWidth:1}),l15:chart.addLineSeries({...flat,color:'#f97316',lineWidth:1}),extra:[],lines:[]};
+ return{chart,cs:chart.addCandlestickSeries(),l9:chart.addLineSeries({...flat,color:'#3b82f6',lineWidth:1}),l15:chart.addLineSeries({...flat,color:'#f97316',lineWidth:1}),vs:volume(chart),extra:[],lines:[]};
 }
-const live=make($('lwc'),{autoSize:true}),DPR=window.devicePixelRatio||1,snap=make($('shot'),{width:Math.round(3840/DPR),height:Math.round(2160/DPR)},Math.round(72/DPR));
+function volume(chart){
+ const v=chart.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:true,priceLineVisible:false});
+ chart.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});return v;
+}
+const live=make($('lwc'),{autoSize:true}),DPR=window.devicePixelRatio||1,snap=make($('shot'),{width:Math.round(3840/DPR),height:Math.round(2160/DPR)},36/DPR);
 const thick=s=>s.applyOptions({lineWidth:Math.max(1,Math.round(5/DPR))});
 function clear(v){v.extra.forEach(x=>v.chart.removeSeries(x));v.lines.forEach(x=>v.cs.removePriceLine(x));v.extra=[];v.lines=[]}
 function draw(d,v=live,a=analyze(d.slice(0,-1))){
  clear(v);
- const n=d.length-1,{chart,cs,l9,l15,extra,lines}=v;
+ const view=v,n=d.length-1,{chart,cs,l9,l15,extra,lines}=v;
  cs.setData(d);
+ v.vs.setData(d.map(c=>({time:c.time,value:c.vol,color:c.close>=c.open?'#22c55e80':'#ef444480'})));
+ v.vs.applyOptions({visible:volOn});
  if(v!==live)[l9,l15].forEach(thick);
  [[l9,9],[l15,15]].forEach(([s,p])=>s.setData(ema(d,p).map((v,i)=>({time:d[i].time,value:v}))));
  const box=z=>{const s=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:z.lo},topFillColor1:'#a855f740',topFillColor2:'#a855f740',topLineColor:'#a855f7',lineWidth:1});s.setData(d.slice(z.s,z.e+1).map(c=>({time:c.time,value:z.hi})));extra.push(s)};
@@ -138,10 +162,16 @@ function draw(d,v=live,a=analyze(d.slice(0,-1))){
   const z=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:v-h},topFillColor1:col+'35',topFillColor2:col+'35',topLineColor:col,lineWidth:1});
   z.setData(d.slice(-120).map(c=>({time:c.time,value:v+h})));extra.push(z);
   const edge=chart.addLineSeries({...flat,color:col,lineWidth:1});edge.setData([d.at(-120)??d[0],d[n]].map(c=>({time:c.time,value:v-h})));extra.push(edge);
-  lines.push(cs.createPriceLine({price:v,color:col,lineVisible:false,title:sup?'Support':'Resistance'}));
+  lines.push(cs.createPriceLine({price:v,color:col,lineVisible:false,title:''}));
+  if(view===live)lines.at(-1).applyOptions({title:sup?'Support':'Resistance'});
+ });
+ a.zones.forEach(z=>{
+  const span=d.slice(z.s),b=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:z.lo},topFillColor1:'#ffffff30',topFillColor2:'#ffffff30',topLineColor:'#ffffff',lineWidth:1}),e=chart.addLineSeries({...flat,color:'#ffffff',lineWidth:1});
+  b.setData(span.map(c=>({time:c.time,value:z.hi})));e.setData(span.map(c=>({time:c.time,value:z.lo})));extra.push(b,e);
+  lines.push(cs.createPriceLine({price:(z.lo+z.hi)/2,color:'#ffffff',lineVisible:false,title:view===live?'SL zone':''}));
  });
  const mark=(x,txt)=>({time:d[x.i].time,position:x.d>0?'belowBar':'aboveBar',color:x.d>0?'#22c55e':'#ef4444',shape:x.d>0?'arrowUp':'arrowDown',text:txt});
- cs.setMarkers([...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK'))].sort((x,y)=>x.time-y.time));
+ cs.setMarkers([...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK')),...a.sweeps.slice(-4).map(x=>mark(x,'SWEEP'))].sort((x,y)=>x.time-y.time));
  if(v!==live){extra.forEach(thick);chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:n-80,to:n+3});return}
  lastC={...d[n],tf};
  $('info').innerHTML=`<span class="${TN[a.t][1]}">${tf}: <b>${TN[a.t][0]}</b></span> · ${a.range?'Range / accumulation chal raha hai':'Range nahi hai'}${sym()==='XAUUSDT'&&paxg?' · Gold: PAXG price (XAU data nahi mila)':''}`;
@@ -156,6 +186,9 @@ let start=null;
 const zoomMode=v=>{$('ov').hidden=!v;$('zm').className=v?'on':'';$('sel').hidden=true;start=null};
 const point=e=>{const b=$('ov').getBoundingClientRect(),c=(v,m)=>Math.max(0,Math.min(v,m));return{x:c(e.clientX-b.left,live.chart.timeScale().width()),y:c(e.clientY-b.top,b.height-live.chart.timeScale().height())}};
 const rect=(a,b)=>({l:Math.min(a.x,b.x),t:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)});
+const volPaint=()=>{$('vb').className=volOn?'on':'';live.vs.applyOptions({visible:volOn})};
+$('vb').onclick=()=>{volOn=!volOn;put('vol',volOn);volPaint()};
+volPaint();
 $('zm').onclick=()=>zoomMode($('ov').hidden);
 $('rs').onclick=()=>{zoomMode(false);fit=true;tick()};
 $('ov').onpointerdown=e=>{start=point(e);$('ov').setPointerCapture(e.pointerId)};
@@ -223,9 +256,9 @@ function shoot(d,a,msg){
   draw(d,snap,a);const c=snap.chart.takeScreenshot(),o=document.createElement('canvas');
   o.width=3840;o.height=2160;const g=o.getContext('2d');
   g.drawImage(c,0,0,3840,2160);
-  g.fillStyle='#fff';g.font='bold 80px sans-serif';g.fillText(msg,48,104,3400);
-  const m=document.createElement('canvas');m.width=640;m.height=360;m.getContext('2d').drawImage(o,0,0,640,360);
-  return{o,thumb:m.toDataURL('image/jpeg',.7)};
+  g.fillStyle='#fff';g.font='bold 52px sans-serif';g.fillText(msg,32,64,3400);
+  const m=document.createElement('canvas');m.width=1280;m.height=720;m.getContext('2d').drawImage(o,0,0,1280,720);
+  return{o,thumb:m.toDataURL('image/jpeg',.85)};
  }catch(e){return{thumb:''}}
 }
 function alertUser(t,text,voice,d,a){
@@ -242,7 +275,7 @@ function check(t,d){
  const c=d.slice(0,-1),k=sym()+t,old=state[k],n=c.length-1,a=analyze(c);
  state[k]={time:c[n].time,t:a.t,range:!!a.range};
  if(!old||old.time===c[n].time||!on[t])return;
- const p=analyze(c.slice(0,n)),x=c[n],y=c[n-1],say=(m,v)=>alertUser(t,m,v,d,{...a,line:p.line,sr:p.sr});
+ const p=analyze(c.slice(0,n)),x=c[n],y=c[n-1],say=(m,v)=>alertUser(t,m,v,d,{...a,line:p.line,sr:p.sr,zones:p.zones});
  const crossed=(f)=>y.close<=f(n-1)&&x.close>f(n)?1:y.close>=f(n-1)&&x.close<f(n)?-1:0;
  if(a.t!==old.t)say('Trend ab '+TN[a.t][0],'ट्रेंड अब '+(a.t>0?'अपट्रेंड':a.t<0?'डाउनट्रेंड':'साइडवेज़')+' है');
  if(p.line){
@@ -251,6 +284,7 @@ function check(t,d){
   }
  }
  for(const v of p.sr){const h=p.A*.25,s=crossed(()=>v+h)>0?1:crossed(()=>v-h)<0?-1:0;if(s)say(`${s>0?'Resistance':'Support'} ${v.toFixed(2)} break`,s>0?'रेजिस्टेंस टूटा':'सपोर्ट टूटा')}
+ for(const w of a.sweeps.filter(w=>w.i===n))say(`Liquidity sweep ${w.d>0?'neeche (bullish rejection)':'upar (bearish rejection)'} ${w.v.toFixed(2)}`,`लिक्विडिटी स्वीप, ${w.d>0?'नीचे':'ऊपर'} के स्टॉप लॉस हिट हुए`);
  const e=a.cross.at(-1);if(e&&e.i===n)say(`EMA 9/15 cross ${e.d>0?'upar (uptrend)':'neeche (downtrend)'}`,`ई एम ए क्रॉस, ${e.d>0?'अपट्रेंड':'डाउनट्रेंड'}`);
  if(a.range&&!old.range)say('Range / accumulation shuru','रेंज या अक्युमुलेशन ज़ोन बन रहा है');
  const b=a.breaks.at(-1);if(b&&b.i===n)say(`Strong ${b.d>0?'BULLISH':'BEARISH'} candle ne range todi`,`मज़बूत ${b.d>0?'बुलिश':'बेयरिश'} कैंडल ने रेंज तोड़ी`);
@@ -282,9 +316,12 @@ TF.forEach(t=>{
   round=0;tick();
  });
 });
-$('sym').onchange=()=>{put('sym',sym());state={};lastC=null;fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';tick()};
+$('sym').onchange=()=>{put('sym',sym());state={};lastC=null;fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.vs.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';tick()};
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 $('go').onclick=()=>$('al').scrollIntoView({behavior:'smooth'});
+['gesturestart','gesturechange'].forEach(t=>$('wrap').addEventListener(t,e=>e.preventDefault(),{passive:false}));
+$('wrap').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+$('wrap').addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 show();setInterval(show,60000);
 paint();tick();setInterval(tick,5000);
 </script>
