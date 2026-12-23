@@ -25,11 +25,25 @@ h2{font-size:14px;margin-top:14px}
 #wrap{position:relative;touch-action:none;overscroll-behavior:contain}
 #lwc *{touch-action:none}
 #ov{position:absolute;inset:0;z-index:5;touch-action:none;cursor:crosshair}
+#rbar{display:flex;align-items:center;justify-content:center;gap:2px;background:#131a27;border:1px solid #2a3447;border-radius:8px;padding:4px;margin:6px 0;overflow-x:auto}
+#rbar button,#rbar select{background:none;border:0;padding:8px 10px;white-space:nowrap}
+#rbar button:hover,#rbar button.on{background:#22304a}
+#rbar i{width:1px;height:20px;background:#2a3447;flex:none}
 #sel{position:absolute;border:1px solid #60a5fa;background:#2563eb33}
 #cd{position:absolute;z-index:4;left:6px;top:6px;pointer-events:none;background:#000;color:#fff;border:1px solid #60a5fa;border-radius:4px;padding:1px 5px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #shot{position:fixed;left:-9999px;top:0}
 @media(min-width:900px){main{display:grid;grid-template-columns:1fr 340px;gap:12px}aside{max-height:95vh;overflow:auto}}
 small{color:#8490a6}
+#dbar{display:flex;gap:4px;overflow-x:auto;margin:6px 0;flex:none}
+#dbar button,#dbar select{white-space:nowrap;flex:none;padding:8px 10px}
+#dbar.min>:not(#tog):not(#fsb){display:none}
+#dr{position:absolute;left:0;top:0;z-index:3;overflow:hidden;pointer-events:none;touch-action:none}
+#dr.act{pointer-events:auto;cursor:crosshair}
+#fstf{display:none}
+#fs.full{position:fixed;inset:0;z-index:50;background:#0c111b;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#fs.full #wrap{flex:1;min-height:0}
+#fs.full #lwc{height:100%;min-height:0}
+#fs.full #fstf{display:block}
 </style>
 </head>
 <body>
@@ -39,8 +53,12 @@ small{color:#8490a6}
 <div id="st" style="border:1px solid #2a3447;border-radius:8px;padding:8px;margin:8px 0;line-height:1.7">Strategy check ho rahi hai…</div>
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
 <div class="row"><button id="zm">🔍 Area zoom</button><button id="rs">↺ Reset</button><button id="vb">📊 Volume</button><button id="rb">⏪ Replay</button></div>
-<div id="rp" hidden><div class="row"><button id="rc">✂️ Start</button><button id="rpl">▶️</button><button id="rst">⏭</button><button id="x1">1x</button><button id="x2">2x</button><button id="x3">3x</button><button id="rx">✖ Exit</button></div><div id="rpi"></div></div>
+<div id="fs"><div id="dbar"><button id="fsb">⛶ Full screen</button><button id="tog">🧰 Tools chhupao</button><select id="fstf" aria-label="Time frame"></select><button id="rot">⟳ Ghumao</button>
+<button data-t="" class="on">✋ Move</button><button data-t="sel">👆 Select</button><button data-t="tl">／ Trendline</button><button data-t="hl">― H-line</button><button data-t="rc">▭ Rectangle</button><button data-t="ch">⫽ Parallel channel</button><button data-t="pr">↕ Price range</button>
+<button id="dh">🙈 Chhupao</button><button id="du">👁 Sab dikhao</button><button id="dd">⌫ Delete</button><button id="dc">🗑 Sab hatao</button></div><div id="dmsg" role="status"><small></small></div>
 <div id="wrap"><div id="lwc"></div><div id="cd" hidden></div><div id="ov" hidden><div id="sel" hidden></div></div></div>
+<div id="rp" hidden><div id="rbar"><button id="rc" title="Start bar chunein">✂ Select bar</button><i></i><button id="rpl" title="Play / Pause (Shift+↓)">▶</button><button id="rst" title="Agli candle (Shift+→)">⏭</button><select id="rsp" title="Speed"><option value="10">10x</option><option value="7">7x</option><option value="5">5x</option><option value="3">3x</option><option value="2">2x</option><option value="1" selected>1x</option><option value="0.5">0.5x</option><option value="0.3">0.3x</option><option value="0.1">0.1x</option></select><i></i><button id="rlv" title="Live chart">⇥ Live</button><button id="rx" title="Replay band karein">✕</button></div><div id="rpi"></div></div>
+</div>
 <small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation · White box: stop-loss zone (andaza) · Neeche bars: volume · Arrow: E = EMA cross, B = break, S = sweep</small>
 <h2>Trend har time frame pe</h2><div class="row" id="tr"></div>
 <h2>Bolkar notification (time frame on/off)</h2><div class="row" id="nt"></div>
@@ -294,7 +312,7 @@ $('zm').onclick=()=>zoomMode($('ov').hidden);
 $('rs').onclick=()=>{zoomMode(false);fit=true;tick()};
 $('ov').onpointerdown=e=>{if(R?.picking){$('ov').setPointerCapture(e.pointerId);return shade(e)}start=point(e);$('ov').setPointerCapture(e.pointerId)};
 $('ov').onpointermove=e=>{
- if(R?.picking){if(e.buttons)shade(e);return}
+ if(R?.picking){shade(e);return}
  if(!start)return;const z=rect(start,point(e));
  Object.assign($('sel').style,{left:z.l+'px',top:z.t+'px',width:z.w+'px',height:z.h+'px'});$('sel').hidden=false;
 };
@@ -426,9 +444,9 @@ $('wrap').addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 /* ---- Replay / backtest ---- */
 let R=null;
 const rsay=t=>$('rpi').innerHTML=t;
-function pause(){if(R){clearInterval(R.timer);R.timer=0;$('rpl').textContent='▶️'}}
+function pause(){if(R){clearInterval(R.timer);R.timer=0;$('rpl').textContent='▶'}}
 function stopReplay(){
- if(!R)return;pause();R=null;S=null;$('rp').hidden=true;$('rb').className='';$('sel').style.background='';zoomMode(false);
+ if(!R)return;pause();R=null;S=null;$('rp').hidden=true;$('rb').className='';$('sel').style.background='';$('sel').style.borderWidth='';$('rc').className='';zoomMode(false);
  fit=true;round=0;$('st').textContent='Strategy check ho rahi hai…';tick();
 }
 async function startReplay(){
@@ -443,19 +461,19 @@ async function startReplay(){
  }catch(e){if(R===me)rsay('History nahi aayi, Exit karke dobara try karein')}
 }
 function choose(){
- if(!R?.D)return;pause();R.picking=true;zoomMode(false);$('ov').hidden=false;
+ if(!R?.D)return;pause();R.picking=true;zoomMode(false);$('ov').hidden=false;$('rc').className='on';
  rsay('👆 Chart pe drag karke start point chunein');
 }
 function shade(e){
  const x=point(e).x,w=live.chart.timeScale().width();
- Object.assign($('sel').style,{left:x+'px',top:'0px',width:Math.max(0,w-x)+'px',height:'100%',background:'#000'});$('sel').hidden=false;
+ Object.assign($('sel').style,{left:x+'px',top:'0px',width:Math.max(0,w-x)+'px',height:'100%',background:'#000000d9',borderWidth:'0 0 0 2px'});$('sel').hidden=false;
 }
 const upto=(t,T)=>R.D[t].filter(c=>c.time+SEC[t]<=T);
 function cut(e){
  const i=Math.round(live.chart.timeScale().coordinateToLogical(point(e).x)),c=R.D[R.tf][i];
  if(!c||upto('5m',c.time+SEC[R.tf]).length<200){$('sel').hidden=true;return rsay('Yahan history kam hai, thoda aage se chunein')}
- R.picking=false;$('sel').style.background='';zoomMode(false);
- R.i=i;R.T=c.time+SEC[R.tf];R.marks=[];R.trades=[];at(R.T);frame();
+ R.picking=false;$('rc').className='';$('sel').style.background='';$('sel').style.borderWidth='';zoomMode(false);
+ R.i=i;R.T=c.time+SEC[R.tf];R.marks=[];R.trades=[];at(R.T);frame(true);
 }
 function judge(c){
  for(const t of R.trades){
@@ -474,11 +492,12 @@ function at(T){
   R.marks.push({time:bar.time,position:k>0?'belowBar':'aboveBar',color:'#facc15',shape:k>0?'arrowUp':'arrowDown',text:k>0?'BUY':'SELL'});
  }
 }
-function frame(){
+function frame(reset){
+ const ts=live.chart.timeScale(),old=ts.getVisibleLogicalRange();
  const d=R.D[R.tf].slice(0,R.i+1),n=d.length-1;
  draw(d,live,analyze(d.slice(-299)));lastC=null;paintS();
  live.cs.applyOptions({autoscaleInfoProvider:o=>o()});live.chart.priceScale('right').applyOptions({autoScale:true});
- live.chart.timeScale().setVisibleLogicalRange({from:n-80,to:n+5});
+ ts.setVisibleLogicalRange(reset||!old?{from:n-80,to:n+5}:{from:old.from+1,to:old.to+1});
  const w=R.trades.filter(t=>t.res>0).length,l=R.trades.filter(t=>t.res<0).length;
  rsay(`${new Date((d[n].time-19800)*1000).toLocaleString()}<br>Signals: ${R.trades.length} · ✅ ${w} · ❌ ${l} · ⏳ ${R.trades.length-w-l}${w+l?` · Win ${Math.round(w/(w+l)*100)}%`:''}`);
 }
@@ -491,10 +510,93 @@ function step(){
  R.T=end;frame();
 }
 function play(){if(!R?.D||R.picking||R.i===undefined)return;pause();R.timer=setInterval(step,1000/R.speed);$('rpl').textContent='⏸'}
-function speed(v){R.speed=v;[1,2,3].forEach(i=>$('x'+i).className=i===v?'on':'');if(R.timer)play()}
+function speed(v){R.speed=v;$('rsp').value=String(v);if(R.timer)play()}
 $('rb').onclick=startReplay;$('rx').onclick=stopReplay;$('rc').onclick=choose;$('rst').onclick=()=>{pause();step()};
 $('rpl').onclick=()=>R?.timer?pause():play();
-[1,2,3].forEach(i=>$('x'+i).onclick=()=>R&&speed(i));
+$('rsp').onchange=e=>R&&speed(+e.target.value);$('rlv').onclick=stopReplay;
+document.addEventListener('keydown',e=>{
+ if(!R||!e.shiftKey)return;
+ if(e.key==='ArrowRight'){e.preventDefault();$('rst').click()}
+ if(e.key==='ArrowDown'){e.preventDefault();$('rpl').click()}
+});
+/* ---- Full screen + drawing tools ---- */
+const dr=document.createElementNS('http://www.w3.org/2000/svg','svg');dr.id='dr';$('wrap').append(dr);
+let store=get('draw',{}),tool='',draft=null,pend=null,pick_=null,allOff=false,last='';
+const list=()=>store[sym()]??=[],keep=()=>put('draw',store),say=t=>$('dmsg').firstChild.textContent=t;
+const axis=()=>{const ts=live.chart.timeScale(),a=ts.logicalToCoordinate(0),b=ts.logicalToCoordinate(1);return a===null||b===null?null:{a,w:b-a}};
+function lg(t){const d=live.cs.data(),n=d.length-1;let l=0,h=n;
+ if(t<=d[0].time)return(t-d[0].time)/SEC[tf];if(t>=d[n].time)return n+(t-d[n].time)/SEC[tf];
+ while(h-l>1){const m=(l+h)>>1;d[m].time<=t?l=m:h=m}return l+(t-d[l].time)/(d[h].time-d[l].time)}
+function tm(L){const d=live.cs.data(),n=d.length-1;if(L<=0)return d[0].time+L*SEC[tf];if(L>=n)return d[n].time+(L-n)*SEC[tf];const i=Math.floor(L);return d[i].time+(L-i)*(d[i+1].time-d[i].time)}
+function at_(e){const b=dr.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,m=axis(),p=live.cs.coordinateToPrice(y);return m&&p!==null&&live.cs.data().length?{x,y,t:tm((x-m.a)/m.w),p}:null}
+function geo(o,m){
+ const P=q=>({x:m.a+lg(q.t)*m.w,y:live.cs.priceToCoordinate(q.p)}),a=P(o.a),b=P(o.b||o.a);
+ if(o.k==='hl')return{a,b,seg:[[{x:0,y:a.y},{x:dr.clientWidth,y:a.y}]]};
+ if(o.k==='ch'){const c=P({t:o.a.t,p:o.a.p+o.off}),e=P({t:o.b.t,p:o.b.p+o.off});return{a,b,c,e,seg:[[a,b],[c,e]]}}
+ return{a,b,seg:[[a,b]]};
+}
+const line=(a,b,c,x='')=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="2" ${x}/>`;
+function svg(o,m){
+ const g=geo(o,m),{a,b}=g,sel=o===pick_,col=sel?'#facc15':'#38bdf8';let h='';
+ if(o.k==='rc'||o.k==='pr'){
+  const up=o.b.p>=o.a.p,c=sel?'#facc15':o.k==='rc'?'#38bdf8':up?'#22c55e':'#ef4444';
+  h=`<rect x="${Math.min(a.x,b.x)}" y="${Math.min(a.y,b.y)}" width="${Math.abs(b.x-a.x)}" height="${Math.abs(b.y-a.y)}" fill="${c}30" stroke="${c}"/>`;
+  if(o.k==='pr'){const v=o.b.p-o.a.p;h+=`<text x="${(a.x+b.x)/2}" y="${Math.min(a.y,b.y)-6}" fill="#fff" font-size="12" text-anchor="middle">${v.toFixed(2)} (${(v/o.a.p*100).toFixed(2)}%), ${Math.round(Math.abs(lg(o.b.t)-lg(o.a.t)))} bars</text>`}
+ }else{
+  if(o.k==='ch')h=`<polygon points="${[a,b,g.e,g.c].map(p=>p.x+','+p.y).join(' ')}" fill="#38bdf820"/>`;
+  h+=g.seg.map(s=>line(...s,col)).join('');
+ }
+ if(sel)h+=[a,b].map(p=>`<circle cx="${p.x}" cy="${p.y}" r="5" fill="#facc15"/>`).join('');
+ return h;
+}
+function render(){
+ requestAnimationFrame(render);
+ const ts=live.chart.timeScale(),m=axis(),w=ts.width(),h=$('lwc').clientHeight-ts.height();
+ dr.setAttribute('width',w);dr.setAttribute('height',Math.max(0,h));
+ const out=m&&live.cs.data().length&&!allOff?[...list(),draft,pend].filter(o=>o&&!o.hide).map(o=>svg(o,m)).join(''):'';
+ if(out!==last)dr.innerHTML=last=out;
+}
+const dist=(p,a,b)=>{const x=b.x-a.x,y=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1)));return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y)};
+function hit(p){const m=axis();return[...list()].reverse().find(o=>{if(o.hide)return;const g=geo(o,m),{a,b}=g;
+ if(o.k==='rc'||o.k==='pr')return p.x>=Math.min(a.x,b.x)-8&&p.x<=Math.max(a.x,b.x)+8&&p.y>=Math.min(a.y,b.y)-8&&p.y<=Math.max(a.y,b.y)+8;
+ return g.seg.some(s=>dist(p,...s)<16)})||null}
+const HINT={sel:'Drawing pe tap karein, phir Chhupao ya Delete',tl:'Ek point se doosre tak drag karein',hl:'Price level pe tap karein',rc:'Box banane ke liye drag karein',ch:'Pehli line drag karein',pr:'Shuru se aakhir tak drag karein'};
+function setTool(t){tool=t;draft=pend=null;pick_=null;if(t){zoomMode(false);allOff=false}
+ dr.classList.toggle('act',!!t);document.querySelectorAll('[data-t]').forEach(b=>b.className=b.dataset.t===t?'on':'');say(HINT[t]||'')}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+const add=o=>{list().push(o);keep();setTool('')};
+let down=null;
+dr.onpointerdown=e=>{const p=at_(e);if(!p)return;dr.setPointerCapture(e.pointerId);
+ if(tool==='sel'){pick_=hit(p);return}
+ if(pend){pend.off=p.p-base(pend,p.t);return add(pend)}
+ if(tool==='hl')return add({k:'hl',a:{t:p.t,p:p.p}});
+ down=p;draft={k:tool,a:{t:p.t,p:p.p},b:{t:p.t,p:p.p},off:0};};
+const base=(o,t)=>{const x=lg(o.a.t),y=lg(o.b.t);return y===x?o.a.p:o.a.p+(o.b.p-o.a.p)*(lg(t)-x)/(y-x)};
+dr.onpointermove=e=>{const p=at_(e);if(!p)return;if(draft&&down)draft.b={t:p.t,p:p.p};else if(pend)pend.off=p.p-base(pend,p.t)};
+dr.onpointerup=e=>{const p=at_(e);if(!draft||!down)return;const o=draft,far=p&&Math.hypot(p.x-down.x,p.y-down.y)>10;draft=down=null;
+ if(!far)return;if(o.k==='ch'){pend=o;say('Ab doosri line ki jagah pe tap karein')}else add(o)};
+dr.onpointercancel=()=>{draft=down=null};
+$('dh').onclick=()=>{if(pick_){pick_.hide=true;pick_=null;keep()}else{allOff=true;setTool('');say('Sab drawings chhupi hain')}};
+$('du').onclick=()=>{allOff=false;list().forEach(o=>delete o.hide);keep();say('')};
+$('dd').onclick=()=>{const a=list(),i=pick_?a.indexOf(pick_):a.length-1;if(i>=0)a.splice(i,1);pick_=null;keep()};
+$('dc').onclick=()=>{if(confirm(sym()+' ki sab drawings hatani hain?')){store[sym()]=[];pick_=null;keep()}};
+$('tog').onclick=()=>{setTool('');const m=$('dbar').classList.toggle('min');$('tog').textContent=m?'🧰 Tools dikhao':'🧰 Tools chhupao'};
+$('zm').addEventListener('click',()=>{if(!$('ov').hidden)setTool('')});
+$('sym').addEventListener('change',()=>setTool(''));
+TF.forEach(t=>$('fstf').add(new Option(t,t)));$('fstf').onchange=e=>pick(e.target.value);
+function full(v){
+ $('fs').classList.toggle('full',v);document.body.style.overflow=v?'hidden':'';$('fsb').textContent=v?'✕ Band karein':'⛶ Full screen';$('fstf').value=tf;
+ if(v)document.documentElement.requestFullscreen?.().catch(()=>{});
+ else{screen.orientation?.unlock?.();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+}
+$('fsb').onclick=()=>full(!$('fs').classList.contains('full'));
+$('rot').onclick=async()=>{
+ if(!$('fs').classList.contains('full'))full(true);
+ const to=screen.orientation?.type.startsWith('landscape')?'portrait':'landscape';
+ try{await document.documentElement.requestFullscreen();await screen.orientation.lock(to)}catch(e){say('Auto-rotate on karke phone ghumaiye')}
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('fs').classList.contains('full'))full(false)});
+render();
 show();setInterval(show,60000);
 paint();tick();setInterval(tick,5000);
 </script>
