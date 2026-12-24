@@ -68,6 +68,8 @@ h2{font-size:15px;margin:4px 0 8px}
 #go{position:absolute;top:1px;right:6px;background:#ef4444;color:#fff;border-radius:9px;padding:0 5px;font-size:10px;font-style:normal}
 #go:empty{display:none}
 #shot{position:fixed;left:-9999px;top:0}
+#delx{position:absolute;z-index:8;width:32px;height:32px;padding:0;border-radius:50%;background:#ef4444;border-color:#fff;color:#fff;font-size:15px}
+#mute{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:70;background:#ef4444;border-color:#fff;color:#fff;font-size:16px;font-weight:700;padding:12px 22px;border-radius:99px;white-space:nowrap}
 @media(max-height:500px){header,#info{display:none}#tabs button span{display:none}}
 </style>
 </head>
@@ -76,18 +78,19 @@ h2{font-size:15px;margin:4px 0 8px}
 <div id="tfs"></div>
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
 <main>
-<div id="fs"><div id="top"><select id="fstf" aria-label="Time frame"></select><button id="rb" title="Replay">⏪</button><button id="tog" title="Tools">🧰</button><button id="zm" title="Area zoom">🔍 Zoom</button><button id="rs" title="Reset">↺</button><button id="vb" title="Volume">📊</button><button id="tvb" title="TradingView">📈 TV</button><button id="rot" title="Ghumao">⟳</button><button id="fsb" title="Full screen">⛶</button></div>
+<div id="fs"><div id="top"><select id="fstf" aria-label="Time frame"></select><button id="rb" title="Replay">⏪</button><button id="tog" title="Tools">🧰</button><button id="zm" title="Area zoom">🔍 Zoom</button><button id="rs" title="Reset">↺</button><button id="vb" title="Volume">📊</button><button id="lvb" title="Auto levels dikhao / chhupao">📏 Levels</button><button id="tvb" title="TradingView">📈 TV</button><button id="rot" title="Ghumao">⟳</button><button id="fsb" title="Full screen">⛶</button></div>
 <div id="st" hidden>Strategy check ho rahi hai…</div>
 <div id="dmsg" role="status"><small></small></div>
-<div id="cw"><div id="dbar" class="min"><button data-t="" title="Cursor" aria-label="Cursor" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7m0 4v7M3 12h7m4 0h7"/></svg></button><button data-t="sel" title="Select" aria-label="Select"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l12 10h-7l-4 6z"/></svg></button><hr><button data-t="tl" title="Trendline" aria-label="Trendline"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5l11-11"/></svg></button><button data-t="hl" title="Horizontal line" aria-label="Horizontal line"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M2 12h8m4 0h8"/></svg></button><button data-t="ch" title="Parallel channel" aria-label="Parallel channel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15L15 3M9 21L21 9"/><circle cx="3" cy="15" r="2"/><circle cx="15" cy="3" r="2"/><circle cx="9" cy="21" r="2"/></svg></button><button data-t="rc" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10M19 8v8M17 18H7M5 16V8"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></button><button data-t="pr" title="Price range" aria-label="Price range"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16M4 21h16M12 18V6m-3 3l3-3 3 3"/></svg></button><hr><button id="dh" title="Chhupao" aria-label="Chhupao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM4 4l16 16"/></svg></button><button id="du" title="Sab dikhao" aria-label="Sab dikhao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="dd" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12 9l5 6m0-6l-5 6"/></svg></button><button id="dc" title="Sab hatao" aria-label="Sab hatao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></button></div><div id="wrap"><div id="lwc"></div><div id="cut" hidden><b>✂</b></div><button id="mkx" hidden>✕ Mark hatayein</button><div id="cd" hidden></div><div id="ov" hidden><div id="sel" hidden></div></div></div></div>
+<div id="cw"><div id="dbar" class="min"><button data-t="" title="Cursor" aria-label="Cursor" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7m0 4v7M3 12h7m4 0h7"/></svg></button><button data-t="sel" title="Select" aria-label="Select"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l12 10h-7l-4 6z"/></svg></button><hr><button data-t="tl" title="Trendline" aria-label="Trendline"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5l11-11"/></svg></button><button data-t="hl" title="Horizontal line" aria-label="Horizontal line"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M2 12h8m4 0h8"/></svg></button><button data-t="ch" title="Parallel channel" aria-label="Parallel channel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15L15 3M9 21L21 9"/><circle cx="3" cy="15" r="2"/><circle cx="15" cy="3" r="2"/><circle cx="9" cy="21" r="2"/></svg></button><button data-t="rc" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10M19 8v8M17 18H7M5 16V8"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></button><button data-t="pr" title="Price range" aria-label="Price range"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16M4 21h16M12 18V6m-3 3l3-3 3 3"/></svg></button><hr><button id="dh" title="Chhupao" aria-label="Chhupao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM4 4l16 16"/></svg></button><button id="du" title="Sab dikhao" aria-label="Sab dikhao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="dd" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12 9l5 6m0-6l-5 6"/></svg></button><button id="dc" title="Sab hatao" aria-label="Sab hatao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></button></div><div id="wrap"><div id="lwc"></div><div id="cut" hidden><b>✂</b></div><button id="mkx" hidden>✕ Mark hatayein</button><button id="delx" title="Ye drawing delete karein" aria-label="Ye drawing delete karein" hidden>🗑</button><div id="cd" hidden></div><div id="ov" hidden><div id="sel" hidden></div></div></div></div>
 <div id="rp" hidden><div id="rbar"><button id="rc" title="Start bar chunein">✂ Select bar</button><button id="rgo" class="on" hidden>✓ Yahan se shuru</button><i></i><button id="rpl" title="Play / Pause (Shift+↓)">▶</button><button id="rst" title="Agli candle (Shift+→)">⏭</button><select id="rsp" title="Speed"><option value="10">10x</option><option value="7">7x</option><option value="5">5x</option><option value="3">3x</option><option value="2">2x</option><option value="1" selected>1x</option><option value="0.5">0.5x</option><option value="0.3">0.3x</option><option value="0.1">0.1x</option></select><i></i><button id="rlv" title="Live chart">⇥ Live</button><button id="rx" title="Replay band karein">✕</button></div><div id="rpi"></div></div>
 </div>
 <section class="panel" id="p-trend" hidden><h2>Trend har time frame pe</h2><div id="tr"></div><small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation · White box: stop-loss zone (andaza) · Neeche bars: volume · Arrow: E = EMA cross, B = break, S = sweep</small></section>
 <section class="panel" id="p-alerts" hidden><h2 id="al">Alerts</h2><small>24 ghante baad apne aap hat jaate hain.</small><div id="log"></div></section>
-<section class="panel" id="p-more" hidden><h2>Bolkar notification (time frame on/off)</h2><div class="row" id="nt"></div><small id="hint">App khuli rakhein. Page dobara kholne par awaaz ke liye screen pe ek baar tap karein.</small></section>
+<section class="panel" id="p-more" hidden><h2>EMA candle siren</h2><div class="row"><button id="stest">🚨 Siren test karein</button></div><h2>Bolkar notification (time frame on/off)</h2><div class="row" id="nt"></div><small id="hint">App khuli rakhein. Page dobara kholne par awaaz ke liye screen pe ek baar tap karein.</small></section>
 </main>
 <nav id="tabs"><button data-tab="chart" class="on"><span>📈</span>Chart</button><button data-tab="draw"><span>✏️</span>Draw</button><button data-tab="replay"><span>⏪</span>Replay</button><button data-tab="trend"><span>🧭</span>Trend</button><button data-tab="alerts"><span>🔔</span>Alerts<i id="go"></i></button><button data-tab="more"><span>⚙️</span>Setting</button></nav>
 <div id="shot"></div>
+<button id="mute" hidden>🔕 Siren band karein</button>
 <div id="tv" hidden style="position:fixed;inset:0;z-index:60;background:#0c111b;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"><div style="display:flex;flex-direction:column;height:100%"><button id="tvx">✕ Meri chart pe wapas</button><div id="tvc" style="flex:1;min-height:0"></div></div></div>
 <script>
 const $=id=>document.getElementById(id),TF=['1m','5m','15m','30m','1h','4h','1d'],
@@ -287,35 +290,67 @@ function volume(chart){
 const live=make($('lwc'),{autoSize:true},10),DPR=window.devicePixelRatio||1,snap=make($('shot'),{width:Math.round(3840/DPR),height:Math.round(2160/DPR)},36/DPR);
 const thick=s=>s.applyOptions({lineWidth:Math.max(1,Math.round(5/DPR))});
 function clear(v){v.extra.forEach(x=>v.chart.removeSeries(x));v.lines.forEach(x=>v.cs.removePriceLine(x));v.extra=[];v.lines=[]}
+/* ---- EMA touch candle: yellow = 9+15 dono, purple = sirf 9 ---- */
+function emaSignal(c,a,b){
+ const bull=c.close>c.open,bear=c.close<c.open,hit=v=>c.low<=v&&c.high>=v;
+ if(!hit(a)||(!bull&&!bear))return null;
+ const both=hit(b),top=both?Math.max(a,b):a,bot=both?Math.min(a,b):a;
+ if(bull?c.close<=top:c.close>=bot)return null;
+ return{both,d:bull?1:-1,color:both?'#facc15':'#a855f7'};
+}
+function paintCandles(full,closed){
+ const a=ema(full,9),b=ema(full,15);
+ return full.map((c,i)=>{const s=i>=20&&(closed||i<full.length-1)&&emaSignal(c,a[i],b[i]);return s?{...c,color:s.color,borderColor:s.color,wickColor:s.color}:c});
+}
+let actx=null,oscs=null,muteT=0;
+const unlock=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx??=new C();if(actx.state!=='running')actx.resume().catch(()=>{})};
+for(const t of['pointerdown','touchend','click','keydown'])document.addEventListener(t,unlock,true);
+function stopSiren(){
+ clearTimeout(muteT);navigator.vibrate?.(0);$('mute').hidden=true;
+ if(oscs){try{oscs.stop()}catch(e){}oscs=null}
+}
+function siren(){
+ stopSiren();$('mute').hidden=false;muteT=setTimeout(stopSiren,6000);
+ navigator.vibrate?.(Array(8).fill([600,120]).flat());
+ if(!actx)return;
+ const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
+ o.type='square';g.gain.value=1;
+ for(let i=0;i<8;i++){o.frequency.setValueAtTime(650,t+i*.7);o.frequency.linearRampToValueAtTime(1500,t+i*.7+.35);o.frequency.linearRampToValueAtTime(650,t+i*.7+.7)}
+ o.connect(g).connect(actx.destination);o.start();o.stop(t+5.6);oscs=o;
+}
+$('mute').onclick=stopSiren;$('stest').onclick=()=>{unlock();siren()};
+
+let lvOn=get('lv',true),lastDraw=null;
 function draw(full,v=live,a){
  const d=full.slice(-300),N=full.length-1;a??=analyze(d.slice(0,-1));
  clear(v);
  const view=v,n=d.length-1,{chart,cs,l9,l15,extra,lines}=v;
- cs.setData(full);
+ const lv=v!==live||lvOn;if(v===live)lastDraw=[full,a];
+ cs.setData(paintCandles(full,!!R&&v===live));
  v.vs.setData(full.map(c=>({time:c.time,value:c.vol,color:c.close>=c.open?'#22c55e80':'#ef444480'})));
  v.vs.applyOptions({visible:volOn});
  if(v!==live)[l9,l15].forEach(thick);
  [[l9,9],[l15,15]].forEach(([s,p])=>s.setData(ema(full,p).map((v,i)=>({time:full[i].time,value:v}))));
  const box=z=>{const s=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:z.lo},topFillColor1:'#a855f740',topFillColor2:'#a855f740',topLineColor:'#a855f7',lineWidth:1});s.setData(d.slice(z.s,z.e+1).map(c=>({time:c.time,value:z.hi})));extra.push(s)};
- const last=a.breaks.at(-1);if(last)box(last.z);
- if(a.range&&(!last||a.range.s>last.z.e))box(a.range);
+ const last=a.breaks.at(-1);if(lv&&last)box(last.z);
+ if(lv&&a.range&&(!last||a.range.s>last.z.e))box(a.range);
  const L=a.line;
- if(L)[[L.at,0],[L.par,2]].forEach(([f,st])=>{const s=chart.addLineSeries({...flat,color:'#e5e7eb',lineWidth:2,lineStyle:st});s.setData([L.i,n].map(i=>({time:d[i].time,value:f(i)})));extra.push(s)});
- a.sr.forEach(v=>{
+ if(lv&&L)[[L.at,0],[L.par,2]].forEach(([f,st])=>{const s=chart.addLineSeries({...flat,color:'#e5e7eb',lineWidth:2,lineStyle:st});s.setData([L.i,n].map(i=>({time:d[i].time,value:f(i)})));extra.push(s)});
+ (lv?a.sr:[]).forEach(v=>{
   const sup=v<d[n].close,col=sup?'#22c55e':'#ef4444',h=a.A*.25;
   const z=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:v-h},topFillColor1:col+'35',topFillColor2:col+'35',topLineColor:col,lineWidth:1});
   z.setData(d.slice(-120).map(c=>({time:c.time,value:v+h})));extra.push(z);
   const edge=chart.addLineSeries({...flat,color:col,lineWidth:1});edge.setData([d.at(-120)??d[0],d[n]].map(c=>({time:c.time,value:v-h})));extra.push(edge);
   lines.push(cs.createPriceLine({price:v,color:col,lineVisible:false,title:''}));
  });
- a.zones.forEach(z=>{
+ (lv?a.zones:[]).forEach(z=>{
   const span=d.slice(z.s),b=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:z.lo},topFillColor1:'#ffffff30',topFillColor2:'#ffffff30',topLineColor:'#ffffff',lineWidth:1}),e=chart.addLineSeries({...flat,color:'#ffffff',lineWidth:1});
   b.setData(span.map(c=>({time:c.time,value:z.hi})));e.setData(span.map(c=>({time:c.time,value:z.lo})));extra.push(b,e);
   lines.push(cs.createPriceLine({price:(z.lo+z.hi)/2,color:'#ffffff',lineVisible:false,title:''}));
  });
- drawS(cs,lines);
+ if(lv)drawS(cs,lines);
  const mark=(x,txt)=>({time:d[x.i].time,position:x.d>0?'belowBar':'aboveBar',color:x.d>0?'#22c55e':'#ef4444',shape:x.d>0?'arrowUp':'arrowDown',size:.5,text:txt[0]});
- cs.setMarkers([...(R&&v===live?R.marks:[]),...(S?.chop||chop(d.slice(0,-1))?[]:[...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK')),...a.sweeps.slice(-4).map(x=>mark(x,'SWEEP'))])].sort((x,y)=>x.time-y.time));
+ cs.setMarkers([...(R&&v===live?R.marks:[]),...(!lv||S?.chop||chop(d.slice(0,-1))?[]:[...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK')),...a.sweeps.slice(-4).map(x=>mark(x,'SWEEP'))])].sort((x,y)=>x.time-y.time));
  if(v!==live){extra.forEach(thick);chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:N-80,to:N+3});return}
  lastC={...d[n],tf};
  $('info').innerHTML=`<span class="${TN[a.t][1]}">${tf}: <b>${TN[a.t][0]}</b></span> · ${a.range?'Range / accumulation chal raha hai':'Range nahi hai'}${sym()==='XAUUSDT'&&paxg?' · Gold: PAXG price (XAU data nahi mila)':''}`;
@@ -333,6 +368,9 @@ const rect=(a,b)=>({l:Math.min(a.x,b.x),t:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),
 const volPaint=()=>{$('vb').className=volOn?'on':'';live.vs.applyOptions({visible:volOn})};
 $('vb').onclick=()=>{volOn=!volOn;put('vol',volOn);volPaint()};
 volPaint();
+const lvPaint=()=>$('lvb').className=lvOn?'on':'';
+$('lvb').onclick=()=>{lvOn=!lvOn;put('lv',lvOn);lvPaint();if(lastDraw){draw(lastDraw[0],live,lastDraw[1]);if(R)lastC=null}};
+lvPaint();
 $('zm').onclick=()=>zoomMode($('ov').hidden);
 $('rs').onclick=()=>{zoomMode(false);fit=true;tick()};
 $('ov').onpointerdown=e=>{start=point(e);$('ov').setPointerCapture(e.pointerId)};
@@ -413,10 +451,19 @@ function alertUser(t,text,voice,d,a){
   navigator.serviceWorker?.getRegistration().then(r=>r?r.showNotification('EDGEonTOP',o):new Notification('EDGEonTOP',o)).catch(()=>{});
  }
 }
+function emaAlert(t,d,c,a){
+ const n=c.length-1,g=emaSignal(c[n],a.e9[n],a.e15[n]);
+ if(!g||(!on[t]&&t!==tf)||Date.now()/1000-(c[n].time-19800+SEC[t])>120)return;
+ const side=g.d>0?'BULLISH':'BEARISH',which=g.both?'EMA 9 aur 15':'EMA 9';
+ alertUser(t,`${g.both?'🟡':'🟣'} ${which} touch karke ${side} close`,`${g.both?'दोनों ई एम ए':'नौ ई एम ए'} से ${g.d>0?'बुलिश':'बेयरिश'} क्लोज़`,d,a);
+ siren();
+}
 function check(t,d){
  const c=d.slice(0,-1),k=sym()+t,old=state[k],n=c.length-1,a=analyze(c);
  state[k]={time:c[n].time,t:a.t,range:!!a.range};
- if(!old||old.time===c[n].time||!on[t]||S?.chop||chop(c))return;
+ if(!old||old.time===c[n].time)return;
+ emaAlert(t,d,c,a);
+ if(!on[t]||S?.chop||chop(c))return;
  const p=analyze(c.slice(0,n)),x=c[n],y=c[n-1],say=(m,v)=>alertUser(t,m,v,d,{...a,line:p.line,sr:p.sr,zones:p.zones});
  const crossed=(f)=>y.close<=f(n-1)&&x.close>f(n)?1:y.close>=f(n-1)&&x.close<f(n)?-1:0;
  if(a.t!==old.t)say('Trend ab '+TN[a.t][0],'ट्रेंड अब '+(a.t>0?'अपट्रेंड':a.t<0?'डाउनट्रेंड':'साइडवेज़')+' है');
@@ -459,7 +506,7 @@ TF.forEach(t=>{
   round=0;tick();
  });
 });
-$('sym').onchange=()=>{stopReplay();put('sym',sym());state={};S=null;$('st').textContent='Strategy check ho rahi hai…';lastC=null;fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.vs.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';tick()};
+$('sym').onchange=()=>{stopReplay();put('sym',sym());state={};S=null;lastDraw=null;$('st').textContent='Strategy check ho rahi hai…';lastC=null;fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.vs.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';tick()};
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 ['gesturestart','gesturechange'].forEach(t=>$('wrap').addEventListener(t,e=>e.preventDefault(),{passive:false}));
 $('wrap').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -594,8 +641,18 @@ function render(){
  dr.setAttribute('width',w);dr.setAttribute('height',Math.max(0,h));
  const out=m&&live.cs.data().length?shotSvg(m)+(allOff?'':[...list(),draft,pend].filter(o=>o&&!o.hide).map(o=>svg(o,m)).join('')):'';
  $('mkx').hidden=!(mark&&mark.s===sym());
+ delPos(m);
  if(out!==last)dr.innerHTML=last=out;
 }
+function delPos(m){
+ const b=$('delx'),o=pick_;
+ b.hidden=!(o&&m&&!allOff&&!o.hide&&live.cs.data().length&&list().includes(o));
+ if(b.hidden)return;
+ const g=geo(o,m),p=[g.a,g.b,g.c,g.e].filter(Boolean),W=live.chart.timeScale().width(),H=$('lwc').clientHeight-live.chart.timeScale().height();
+ const x=o.k==='hl'?W/2:p.reduce((s,q)=>s+q.x,0)/p.length,top=Math.min(...p.map(q=>q.y)),y=top>48?top-46:Math.max(...p.map(q=>q.y))+16;
+ b.style.left=Math.max(4,Math.min(W-36,x-16))+'px';b.style.top=Math.max(4,Math.min(H-36,y))+'px';
+}
+$('delx').onclick=()=>{const a=list(),i=a.indexOf(pick_);if(i>=0)a.splice(i,1);pick_=null;keep()};
 const dist=(p,a,b)=>{const x=b.x-a.x,y=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1)));return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y)};
 function hit(p){const m=axis();return[...list()].reverse().find(o=>{if(o.hide)return;const g=geo(o,m),{a,b}=g;
  if(o.k==='rc'||o.k==='pr')return p.x>=Math.min(a.x,b.x)-8&&p.x<=Math.max(a.x,b.x)+8&&p.y>=Math.min(a.y,b.y)-8&&p.y<=Math.max(a.y,b.y)+8;
@@ -662,7 +719,7 @@ $('mkx').onclick=()=>{mark=null;say('')};
 const hands=o=>o.k==='rc'||o.k==='pr'?[['a','a'],['b','b'],['a','b'],['b','a']]:o.k==='hl'?[]:[['a','a'],['b','b']];
 let grab=null;const wr=$('wrap');
 wr.addEventListener('pointerdown',e=>{
- grab=null;if((tool&&tool!=='sel')||allOff||e.target.closest('#cut,#ov,#mkx'))return;
+ grab=null;if((tool&&tool!=='sel')||allOff||e.target.closest('#cut,#ov,#mkx,#delx'))return;
  const p=at_(e);if(!p)return;const o=hit(p);pick_=o||null;if(!o)return;
  const g=geo(o,axis()),near=q=>Math.hypot(q.x-p.x,q.y-p.y)<16;
  grab={o,p,was:JSON.parse(JSON.stringify(o)),h:hands(o).find(([t,v])=>near({x:g[t].x,y:g[v].y})),off:o.k==='ch'&&(near(g.c)||near(g.e))};
