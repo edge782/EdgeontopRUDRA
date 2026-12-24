@@ -290,7 +290,7 @@ function volume(chart){
 const live=make($('lwc'),{autoSize:true},10),DPR=window.devicePixelRatio||1,snap=make($('shot'),{width:Math.round(3840/DPR),height:Math.round(2160/DPR)},36/DPR);
 const thick=s=>s.applyOptions({lineWidth:Math.max(1,Math.round(5/DPR))});
 function clear(v){v.extra.forEach(x=>v.chart.removeSeries(x));v.lines.forEach(x=>v.cs.removePriceLine(x));v.extra=[];v.lines=[]}
-/* ---- EMA touch candle: yellow = 9+15 dono, purple = sirf 9 ---- */
+/* ---- EMA touch candle: 9+15 dono: greenyellow/orange, sirf 9: bluish/reddish purple ---- */
 function emaSignal(c,a,b){
  const bull=c.close>c.open,bear=c.close<c.open,hit=v=>c.low<=v&&c.high>=v;
  if(!hit(a)||(!bull&&!bear))return null;
@@ -300,24 +300,8 @@ function emaSignal(c,a,b){
 }
 function paintCandles(full,closed){
  const a=ema(full,9),b=ema(full,15);
- return full.map((c,i)=>{const s=i>=20&&(closed||i<full.length-1)&&emaSignal(c,a[i],b[i]);if(!s)return c;const half=s.d>0?'#26a69a':'#ef5350';return{...c,color:s.color,borderColor:half,wickColor:half}});
+ return full.map((c,i)=>{const s=i>=20&&(closed||i<full.length-1)&&emaSignal(c,a[i],b[i]);if(!s)return c;const col=s.both?(s.d>0?'#adff2f':'#ff8c00'):s.d>0?'#6a5cff':'#d9218f';return{...c,color:col,borderColor:col,wickColor:col}});
 }
-/* signal candle do rang ki: baaya aadha yellow/purple, daaya aadha green/red */
-function twoTone(chart,series){
- const paint=target=>target.useBitmapCoordinateSpace(({context:g,horizontalPixelRatio:h,verticalPixelRatio:v})=>{
-  const ts=chart.timeScale(),a=ts.logicalToCoordinate(0),b=ts.logicalToCoordinate(1);if(a===null||b===null)return;
-  const half=Math.max(1,Math.round((b-a)*h*.4));
-  for(const c of series.data()){
-   if(!c.borderColor)continue;
-   const x=ts.timeToCoordinate(c.time),y=series.priceToCoordinate(c.open),z=series.priceToCoordinate(c.close);
-   if(x===null||y===null||z===null)continue;
-   g.fillStyle=c.borderColor;g.fillRect(Math.round(x*h),Math.round(Math.min(y,z)*v),half,Math.max(1,Math.round(Math.abs(z-y)*v)));
-  }
- });
- const view={zOrder:()=>'top',renderer:()=>({draw:paint})};
- series.attachPrimitive({paneViews:()=>[view]});
-}
-twoTone(live.chart,live.cs);twoTone(snap.chart,snap.cs);
 let actx=null,oscs=null,muteT=0;
 const unlock=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx??=new C();if(actx.state!=='running')actx.resume().catch(()=>{})};
 for(const t of['pointerdown','touchend','click','keydown'])document.addEventListener(t,unlock,true);
@@ -471,7 +455,7 @@ function emaAlert(t,d,c,a){
  const n=c.length-1,g=emaSignal(c[n],a.e9[n],a.e15[n]);
  if(!g||(!on[t]&&t!==tf)||Date.now()/1000-(c[n].time-19800+SEC[t])>120)return;
  const side=g.d>0?'BULLISH':'BEARISH',which=g.both?'EMA 9 aur 15':'EMA 9';
- alertUser(t,`${g.both?'🟡':'🟣'} ${which} touch karke ${side} close`,`${g.both?'दोनों ई एम ए':'नौ ई एम ए'} से ${g.d>0?'बुलिश':'बेयरिश'} क्लोज़`,d,a);
+ alertUser(t,`${g.both?(g.d>0?'🟢':'🟠'):'🟣'} ${which} touch karke ${side} close`,`${g.both?'दोनों ई एम ए':'नौ ई एम ए'} से ${g.d>0?'बुलिश':'बेयरिश'} क्लोज़`,d,a);
  siren();
 }
 function check(t,d){
