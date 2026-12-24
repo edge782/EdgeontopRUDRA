@@ -438,10 +438,12 @@ const COINS=[['BTCUSDT','BTC'],['ETHUSDT','ETH'],['XAUUSDT','Gold']],of=c=>alert
 function show(){
  save();$('go').textContent=alerts.length||'';
  $('coins').replaceChildren(...COINS.map(([c,n])=>{const b=document.createElement('button');b.textContent=`${n} (${of(c).length})`;b.className=c===coin?'on':'';b.onclick=()=>{coin=c;put('acoin',c);show()};return b}));
- const mine=of(coin);
+ const mine=of(coin).sort((a,b)=>b.ts-a.ts);
  $('log').replaceChildren(...mine.map(x=>{
   const key=x.id||x.ts+x.msg,e=document.createElement('details'),h=document.createElement('summary'),p=document.createElement('p');
-  h.textContent='🔔 '+x.msg;p.textContent=new Date(x.ts).toLocaleString()+' · '+x.msg;e.append(h,p);
+  const when=document.createElement('small');
+  when.textContent=new Date(x.ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true})+(x===mine[0]?' · 🆕 Latest':'');
+  h.append(when,document.createElement('br'),'🔔 '+x.msg);p.textContent=new Date(x.ts).toLocaleString()+' · '+x.msg;e.append(h,p);
   e.ontoggle=()=>{if(e.open){opened.add(key);fill(e,x)}else opened.delete(key)};
   if(opened.has(key))e.open=true;
   return e;
