@@ -300,8 +300,24 @@ function emaSignal(c,a,b){
 }
 function paintCandles(full,closed){
  const a=ema(full,9),b=ema(full,15);
- return full.map((c,i)=>{const s=i>=20&&(closed||i<full.length-1)&&emaSignal(c,a[i],b[i]);return s?{...c,color:s.color,borderColor:s.color,wickColor:s.color}:c});
+ return full.map((c,i)=>{const s=i>=20&&(closed||i<full.length-1)&&emaSignal(c,a[i],b[i]);if(!s)return c;const half=s.d>0?'#26a69a':'#ef5350';return{...c,color:s.color,borderColor:half,wickColor:half}});
 }
+/* signal candle do rang ki: baaya aadha yellow/purple, daaya aadha green/red */
+function twoTone(chart,series){
+ const paint=target=>target.useBitmapCoordinateSpace(({context:g,horizontalPixelRatio:h,verticalPixelRatio:v})=>{
+  const ts=chart.timeScale(),a=ts.logicalToCoordinate(0),b=ts.logicalToCoordinate(1);if(a===null||b===null)return;
+  const half=Math.max(1,Math.round((b-a)*h*.4));
+  for(const c of series.data()){
+   if(!c.borderColor)continue;
+   const x=ts.timeToCoordinate(c.time),y=series.priceToCoordinate(c.open),z=series.priceToCoordinate(c.close);
+   if(x===null||y===null||z===null)continue;
+   g.fillStyle=c.borderColor;g.fillRect(Math.round(x*h),Math.round(Math.min(y,z)*v),half,Math.max(1,Math.round(Math.abs(z-y)*v)));
+  }
+ });
+ const view={zOrder:()=>'top',renderer:()=>({draw:paint})};
+ series.attachPrimitive({paneViews:()=>[view]});
+}
+twoTone(live.chart,live.cs);twoTone(snap.chart,snap.cs);
 let actx=null,oscs=null,muteT=0;
 const unlock=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx??=new C();if(actx.state!=='running')actx.resume().catch(()=>{})};
 for(const t of['pointerdown','touchend','click','keydown'])document.addEventListener(t,unlock,true);
