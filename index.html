@@ -467,7 +467,7 @@ async function startReplay(){
   if(me.tf==='15m')for(let p=0;p<3&&raw[1].length;p++){const o=await load(sym(),'5m',1000,(raw[1][0].time-19800)*1000-1);if(R!==me)return;raw[1]=[...o,...raw[1]]}
   me.D=Object.fromEntries(tfs.map((t,i)=>[t,raw[i].slice(0,-1)]));
   const d=me.D[tf];S=null;draw(d,live,analyze(d.slice(-300)));lastC=null;$('st').textContent='Replay mode';
-  live.chart.timeScale().setVisibleLogicalRange({from:d.length-200,to:d.length+5});choose();
+  live.chart.timeScale().setVisibleLogicalRange({from:d.length-100,to:d.length+5});choose();
  }catch(e){if(R===me)rsay('History nahi aayi, Exit karke dobara try karein')}
 }
 function choose(){
@@ -478,7 +478,7 @@ function choose(){
  if(old)ts.setVisibleLogicalRange(old);
  const v=old;R.ci=Math.round(v?Math.max(0,Math.min(d.length-1,(v.from+v.to)/2)):d.length/2);
  $('rc').className='on';$('rgo').hidden=false;
- rsay('✂ line ko start candle pe le jayein, phir ▶ dabayein');
+ rsay('Start candle pe tap karein, ya ✂ line drag karke chhod dein');
 }
 const setCut=x=>{const m=axis();if(m&&R?.picking)R.ci=Math.max(0,Math.min(R.D[R.tf].length-1,Math.round((x-m.a)/m.w)))};
 function cutPaint(){
@@ -488,7 +488,8 @@ function cutPaint(){
 }
 $('cut').onpointerdown=e=>$('cut').setPointerCapture(e.pointerId);
 $('cut').onpointermove=e=>{if($('cut').hasPointerCapture(e.pointerId))setCut(e.clientX-$('wrap').getBoundingClientRect().left)};
-live.chart.subscribeClick(p=>p.point&&setCut(p.point.x));
+live.chart.subscribeClick(p=>{if(R?.picking&&p.point){setCut(p.point.x);cut()}});
+$('cut').onpointerup=()=>R?.picking&&cut();
 function cut(){
  const i=R.ci,c=R.D[R.tf][i];
  if(!c||upto('5m',c.time+SEC[R.tf]).length<200)return rsay('Yahan history kam hai, line thoda aage le jayein');
@@ -497,12 +498,6 @@ function cut(){
 }
 $('rgo').onclick=()=>R?.picking&&cut();
 const upto=(t,T)=>R.D[t].filter(c=>c.time+SEC[t]<=T);
-function cut(e){
- const i=Math.round(live.chart.timeScale().coordinateToLogical(point(e).x)),c=R.D[R.tf][i];
- if(!c||upto('5m',c.time+SEC[R.tf]).length<200){$('sel').hidden=true;return rsay('Yahan history kam hai, thoda aage se chunein')}
- R.picking=false;$('rc').className='';$('sel').style.background='';$('sel').style.borderWidth='';zoomMode(false);
- R.i=i;R.T=c.time+SEC[R.tf];R.marks=[];R.trades=[];at(R.T);frame(true);
-}
 function judge(c){
  for(const t of R.trades){
   if(t.res)continue;
@@ -525,7 +520,8 @@ function frame(reset){
  const d=R.D[R.tf].slice(0,R.i+1),n=d.length-1;
  draw(d,live,analyze(d.slice(-300)));lastC=null;paintS();
  live.cs.applyOptions({autoscaleInfoProvider:o=>o()});live.chart.priceScale('right').applyOptions({autoScale:true});
- ts.setVisibleLogicalRange(reset||!old?{from:n-80,to:n+5}:{from:old.from+1,to:old.to+1});
+ const z=old?old.to-old.from:100;
+ ts.setVisibleLogicalRange(reset||!old?{from:n-z*.8,to:n+z*.2}:old.to>=n-1?{from:old.from+1,to:old.to+1}:old);
  const w=R.trades.filter(t=>t.res>0).length,l=R.trades.filter(t=>t.res<0).length;
  rsay(`${new Date((d[n].time-19800)*1000).toLocaleString()}<br>Signals: ${R.trades.length} · ✅ ${w} · ❌ ${l} · ⏳ ${R.trades.length-w-l}${w+l?` · Win ${Math.round(w/(w+l)*100)}%`:''}`);
 }
@@ -575,7 +571,7 @@ function svg(o,m){
   if(o.k==='ch')h=`<polygon points="${[a,b,g.e,g.c].map(p=>p.x+','+p.y).join(' ')}" fill="#38bdf820"/>`;
   h+=g.seg.map(s=>line(...s,col)).join('');
  }
- if(sel)h+=[a,b].map(p=>`<circle cx="${p.x}" cy="${p.y}" r="5" fill="#facc15"/>`).join('');
+ if(sel)h+=[...hands(o).map(([t,v])=>({x:g[t].x,y:g[v].y})),...(o.k==='ch'?[g.c,g.e]:[])].map(p=>`<circle cx="${p.x}" cy="${p.y}" r="6" fill="#facc15"/>`).join('');
  return h;
 }
 function render(){
@@ -593,10 +589,9 @@ const HINT={sel:'Drawing pe tap karein, phir Chhupao ya Delete',tl:'Ek point se 
 function setTool(t){tool=t;draft=pend=null;pick_=null;if(t){zoomMode(false);allOff=false}
  dr.classList.toggle('act',!!t);document.querySelectorAll('[data-t]').forEach(b=>b.className=b.dataset.t===t?'on':'');say(HINT[t]||'')}
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
-const add=o=>{list().push(o);keep();setTool('')};
+const add=o=>{list().push(o);keep();setTool('');pick_=o;say('Drawing pakad ke hilayein, gol point se chhota-bada karein')};
 let down=null;
-dr.onpointerdown=e=>{const p=at_(e);if(!p)return;dr.setPointerCapture(e.pointerId);
- if(tool==='sel'){pick_=hit(p);return}
+dr.onpointerdown=e=>{const p=at_(e);if(!p||!tool||tool==='sel')return;dr.setPointerCapture(e.pointerId);
  if(pend){pend.off=p.p-base(pend,p.t);return add(pend)}
  if(tool==='hl')return add({k:'hl',a:{t:p.t,p:p.p}});
  down=p;draft={k:tool,a:{t:p.t,p:p.p},b:{t:p.t,p:p.p},off:0};};
@@ -625,6 +620,25 @@ $('rot').onclick=async()=>{
  try{await document.documentElement.requestFullscreen();await screen.orientation.lock(to)}catch(e){say('Auto-rotate on karke phone ghumaiye')}
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('fs').classList.contains('full'))full(false)});
+/* move / resize drawings */
+const hands=o=>o.k==='rc'||o.k==='pr'?[['a','a'],['b','b'],['a','b'],['b','a']]:o.k==='hl'?[]:[['a','a'],['b','b']];
+let grab=null;const wr=$('wrap');
+wr.addEventListener('pointerdown',e=>{
+ grab=null;if((tool&&tool!=='sel')||allOff||e.target.closest('#cut,#ov'))return;
+ const p=at_(e);if(!p)return;const o=hit(p);pick_=o||null;if(!o)return;
+ const g=geo(o,axis()),near=q=>Math.hypot(q.x-p.x,q.y-p.y)<16;
+ grab={o,p,was:JSON.parse(JSON.stringify(o)),h:hands(o).find(([t,v])=>near({x:g[t].x,y:g[v].y})),off:o.k==='ch'&&(near(g.c)||near(g.e))};
+ wr.setPointerCapture(e.pointerId);
+},true);
+wr.addEventListener('pointermove',e=>{
+ if(!grab)return;const p=at_(e);if(!p)return;const{o,was,h,off,p:q}=grab,dp=p.p-q.p;
+ if(off)o.off=was.off+dp;
+ else if(h){o[h[0]].t=p.t;o[h[1]].p=p.p}
+ else for(const k of['a','b'])if(o[k]){o[k].t=tm(lg(was[k].t)+lg(p.t)-lg(q.t));o[k].p=was[k].p+dp}
+});
+const drop=()=>{if(grab){grab=null;keep()}};
+wr.addEventListener('pointerup',drop);wr.addEventListener('pointercancel',drop);
+for(const t of['touchstart','mousedown'])wr.addEventListener(t,e=>{if(grab){e.stopPropagation();e.preventDefault()}},{capture:true,passive:false});
 render();cutPaint();
 /* ---- Official TradingView widget ---- */
 $('tvb').onclick=()=>{
