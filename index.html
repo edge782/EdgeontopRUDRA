@@ -519,21 +519,37 @@ function check(t,d){
 }
 
 let busy=false,round=0;
+/* ---- cache: time frame badalte hi purana data turant dikhao, phir naya lao ---- */
+const cache={};
+function merge(k,d){
+ const old=cache[k];
+ if(old&&d.length&&old.at(-1).time>=d[0].time)d=[...old.filter(c=>c.time<d[0].time),...d].slice(-1000);
+ return cache[k]=d;
+}
+async function quick(){
+ if(R)return;
+ const s=sym(),t=tf,k=s+t;
+ if(cache[k])draw(cache[k]);else $('info').textContent=t+' chart load ho raha hai…';
+ try{const d=await load(s,t,300);if(s===sym()&&t===tf&&!R)draw(merge(k,d))}catch(e){}
+}
 async function tick(){
  if(busy||R)return;busy=true;
  const s=sym(),view=tf,all=round++%6===0;
- await strategy();
+ const st=strategy();
  await Promise.all(TF.filter(t=>all||t===view||on[t]).map(async t=>{
   try{
-   const d=await load(s,t,t===tf?1000:300);if(s!==sym()||R)return;
+   const raw=await load(s,t,t===tf&&(cache[s+t]?.length??0)<1000?1000:300);if(s!==sym()||R)return;
+   const d=merge(s+t,raw);
+   if(t===tf)draw(d);
+   await st;if(s!==sym()||R)return;
    check(t,d.slice(-300));
    const tr=state[s+t].t,b=$('tr'+t);b.innerHTML=`${t}<br><b class="${TN[tr][1]}">${TN[tr][0]}</b>`;
-   if(t===tf)draw(d);
   }catch(e){if(t===tf)$('info').textContent='Data nahi aaya, internet check karein. Dobara koshish ho rahi hai.'}
  }));
+ await st;
  busy=false;
 }
-function pick(t){stopReplay();tf=t;put('tf',t);fit=true;round=0;paint();tick()}
+function pick(t){stopReplay();tf=t;put('tf',t);fit=true;round=0;paint();quick();tick()}
 function paint(){$('fstf').value=tf;TF.forEach(t=>{$('v'+t).className=t===tf?'on':'';const b=$('n'+t);b.className=on[t]?'on':'';b.textContent=(on[t]?'🔊 ':'🔇 ')+t})}
 TF.forEach(t=>{
  const mk=(box,id,fn)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.onclick=fn;$(box).append(b)};
@@ -545,7 +561,7 @@ TF.forEach(t=>{
   round=0;tick();
  });
 });
-$('sym').onchange=()=>{stopReplay();put('sym',sym());state={};S=null;lastDraw=null;$('st').textContent='Strategy check ho rahi hai…';lastC=null;fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.vs.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';tick()};
+$('sym').onchange=()=>{stopReplay();put('sym',sym());state={};S=null;lastDraw=null;$('st').textContent='Strategy check ho rahi hai…';lastC=null;fit=true;round=0;clear(live);live.cs.setData([]);live.l9.setData([]);live.l15.setData([]);live.vs.setData([]);live.cs.setMarkers([]);$('info').textContent='Chart load ho raha hai…';quick();tick()};
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 ['gesturestart','gesturechange'].forEach(t=>$('wrap').addEventListener(t,e=>e.preventDefault(),{passive:false}));
 $('wrap').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
