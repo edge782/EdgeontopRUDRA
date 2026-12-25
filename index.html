@@ -95,8 +95,262 @@ body{touch-action:pan-x pan-y}
 <section class="panel" id="p-trend" hidden><h2>Trend har time frame pe</h2><div id="tr"></div><small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation · White box: stop-loss zone (andaza) · Neeche bars: volume · Arrow: E = EMA cross, B = break, S = sweep</small></section>
 <section class="panel" id="p-alerts" hidden><h2 id="al">Alerts</h2><small>24 ghante baad apne aap hat jaate hain.</small><div class="row" id="coins"></div><div id="log"></div></section>
 <section class="panel" id="p-more" hidden><h2>EMA candle siren</h2><div class="row"><button id="stest">🚨 Siren test karein</button><button id="btest">🔥 Trend siren test</button></div><h2>Bolkar notification (time frame on/off)</h2><div class="row" id="nt"></div><small id="hint">App khuli rakhein. Page dobara kholne par awaaz ke liye screen pe ek baar tap karein.</small></section>
+<section class="panel" id="p-delta" style="padding:0" hidden><iframe id="djf" title="Delta Journal" style="width:100%;height:100%;border:0;display:block"></iframe></section>
 </main>
-<nav id="tabs"><button data-tab="chart" class="on"><span>📈</span>Chart</button><button data-tab="draw"><span>✏️</span>Draw</button><button data-tab="replay"><span>⏪</span>Replay</button><button data-tab="trend"><span>🧭</span>Trend</button><button data-tab="alerts"><span>🔔</span>Alerts<i id="go"></i></button><button data-tab="more"><span>⚙️</span>Setting</button></nav>
+<nav id="tabs"><button data-tab="chart" class="on"><span>📈</span>Chart</button><button data-tab="draw"><span>✏️</span>Draw</button><button data-tab="replay"><span>⏪</span>Replay</button><button data-tab="trend"><span>🧭</span>Trend</button><button data-tab="delta"><span>📒</span>Delta</button><button data-tab="alerts"><span>🔔</span>Alerts<i id="go"></i></button><button data-tab="more"><span>⚙️</span>Setting</button></nav>
+<script type="text/plain" id="djsrc"><!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Delta Journal</title>
+<style>
+:root{--bg:#0a0e16;--sf:#131a28;--ln:#222d42;--tx:#dde4f0;--mu:#8592aa;--ac:#2962ff;--go:#f0b43c}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{touch-action:pan-x pan-y}
+body{background:var(--bg);color:var(--tx);font:13px/1.45 system-ui,sans-serif;padding:0 10px calc(84px + env(safe-area-inset-bottom));max-width:640px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 8px}
+h1{font-size:18px;color:var(--go)}h2{font-size:15px;margin:14px 0 8px}small{color:var(--mu)}
+#st{font-size:11px;background:var(--sf);border:1px solid var(--ln);border-radius:99px;padding:4px 10px;max-width:60%}
+input,button{width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:inherit;font:inherit}
+#login button,#out{background:var(--ac);border-color:var(--ac)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.c b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.g .c:first-child{grid-column:1/-1;background:linear-gradient(135deg,#1c2844,#131a28);border-color:#3a4a72}
+.g .c:first-child b{font-size:28px;color:var(--go)}
+.g .w{grid-column:1/-1}.g .w b{font-size:24px}.g .w~.c{grid-column:1/-1}
+.up{color:#22c55e}.dn{color:#ef4444}.t{margin-top:8px}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:8px}
+svg{display:block;width:100%;height:340px;background:#000;border-radius:10px;touch-action:none;-webkit-user-select:none;user-select:none}
+svg text{fill:var(--mu);font-size:10px}
+.z{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.z button{border-radius:99px;padding:6px;background:var(--bg)}
+summary{cursor:pointer;padding:2px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:2px;background:var(--sf);border-top:1px solid var(--ln);padding:3px 3px calc(3px + env(safe-area-inset-bottom))}
+nav button{flex:1;margin:0;display:grid;justify-items:center;background:none;border:0;padding:4px 0;font-size:11px;color:var(--mu)}
+nav button span{font-size:18px;line-height:1.2}nav button.on{background:#1c2844;color:#fff}
+body{padding:0 10px 16px}header h1{display:none}header{justify-content:center}
+nav{position:sticky;top:0;bottom:auto;border:1px solid var(--ln);border-radius:12px;padding:3px;margin-bottom:8px;z-index:5}
+nav button{display:flex;justify-content:center;gap:5px;padding:6px 0}
+</style></head><body>
+<header><h1>Delta Journal</h1><small id="st" role="status">Jude nahi hain</small></header>
+<form id="login">
+<input id="k" placeholder="API Key (Read only)" autocomplete="off" required>
+<input id="s" type="password" placeholder="API Secret" autocomplete="off" required>
+<button>Jodein</button>
+<small>Sirf "Read Data" permission wali key banayein. Key isi phone ke browser mein save hoti hai. Ise kisi ko na bhejein.</small>
+</form>
+<div id="app" hidden>
+<nav><button data-tab="chart" class="on"><span>📈</span>Chart</button><button data-tab="hist"><span>📜</span>History</button><button data-tab="set"><span>⚙️</span>Setting</button></nav>
+<section id="p-chart">
+<div class="g" id="sum"></div>
+<h2>📈 PnL growth (fee ke baad)</h2>
+<div class="box"><svg id="ch"></svg><div class="z"><button id="zi">➕</button><button id="zo">➖</button><button id="yu" aria-label="Upar niche stretch">↕ +</button><button id="yd" aria-label="Upar niche sikodein">↕ −</button><button id="zr">↺</button></div></div>
+<small id="range"></small><div id="pick"></div>
+</section>
+<section id="p-hist" hidden><h2>📜 Trade history <span id="n"></span></h2><div id="list"></div></section>
+<section id="p-set" hidden><h2>⚙️ Setting</h2><small>Key isi browser mein save hai. Hatane par dobara daalni hogi.</small><button id="out">Key hatayein</button></section>
+
+</div>
+<script>
+const $=id=>document.getElementById(id),REST='https://api.india.delta.exchange',WS='wss://socket.india.delta.exchange';
+const PNL=['cashflow','commission','funding','liquidation_fee','commission_rebate','settlement'],INR=85;
+let cred=null,ws=null,tx=[],fills=[],wallet=null,closed=[],open=[],timer,beat,busy=false,again=false,view=null,sel=null,yo=0,yr=null,ys=1;
+const read=()=>{try{return JSON.parse(localStorage.getItem('dj'))}catch(e){return null}};
+const status=t=>$('st').textContent=t;
+/* HTML tabhi badlo jab sach me naya ho, taaki screen blink na kare */
+const put=(el,h)=>{const key=h.replaceAll(' open>','>');if(el._h!==key){el._h=key;el.innerHTML=h}};
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function sign(msg){
+ const e=new TextEncoder(),key=await crypto.subtle.importKey('raw',e.encode(cred.s),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ return [...new Uint8Array(await crypto.subtle.sign('HMAC',key,e.encode(msg)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function api(path,query){
+ const ts=String(Math.floor(Date.now()/1000)),signature=await sign('GET'+ts+path+query);
+ const r=await fetch(REST+path+query,{headers:{'api-key':cred.k,timestamp:ts,signature}});
+ const j=await r.json();
+ if(!j.success)throw new Error(j.error?.code||'HTTP '+r.status);
+ return j;
+}
+async function pages(path){
+ let out=[],after='';
+ for(let i=0;i<200;i++){
+  const j=await api(path,'?page_size=50'+(after?'&after='+encodeURIComponent(after):''));
+  out.push(...j.result);after=j.meta?.after;if(!after)return out;
+ }
+ throw new Error('history bahut badi hai, poora total nahi ban saka');
+}
+async function refresh(){
+ if(busy){again=true;return}busy=true;
+ const me=cred;
+ try{
+  const [a,b,w]=await Promise.all([pages('/v2/wallet/transactions'),pages('/v2/fills'),api('/v2/wallet/balances','')]);
+  if(me!==cred)return;
+  tx=a;fills=b;wallet=balance(w);build();paint();status('✅ Updated '+new Date().toLocaleTimeString('en-IN'));
+ }catch(e){
+  status('⚠️ History nahi aayi: '+(e instanceof TypeError?'browser ne request rok di (CORS) ya internet band hai':e.message));
+ }finally{busy=false;if(again){again=false;refresh()}}
+}
+/* har 10 sec: sirf latest page check, kuch naya ho tabhi poori history */
+let ticking=false;
+async function tick(){
+ if(!cred||document.hidden||busy||ticking)return;ticking=true;
+ const me=cred;
+ try{
+  const [a,b,w]=await Promise.all([api('/v2/wallet/transactions','?page_size=50'),api('/v2/fills','?page_size=50'),api('/v2/wallet/balances','')]);
+  if(me!==cred)return;
+  const key=r=>String(r.uuid??r.id),fresh=(rows,old)=>{const seen=new Set(old.map(key));return rows.some(r=>!seen.has(key(r)))};
+  if(fresh(a.result,tx)||fresh(b.result,fills))await refresh();
+  else{wallet=balance(w);paint();status('✅ Updated '+new Date().toLocaleTimeString('en-IN'))}
+ }catch(e){status('⚠️ Auto refresh nahi hua, 10 sec me dobara')}
+ finally{ticking=false}
+}
+setInterval(tick,10000);
+const money=v=>(v<0?'-':'+')+'$'+Math.abs(v).toFixed(2);
+const cls=v=>v<0?'dn':'up';
+const when=v=>new Date(v).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function balance(w){
+ const u=w.result.find(x=>x.asset_symbol==='USD')||w.result.find(x=>x.asset_symbol==='USDT');
+ return u?Number(u.balance):null;
+}
+/* ek trade = position khulne se poori band hone tak; paisa wallet transactions se */
+const order=(a,b)=>String(a.created_at).localeCompare(String(b.created_at))||Number(a.id)-Number(b.id);
+/* aakhri trade ke baad wallet me kya kata/juda */
+function gap(){
+ const t=closed.at(-1);if(!t||t.capital==null||wallet==null)return'';
+ const later=tx.filter(r=>new Date(r.created_at).getTime()>t.to+3000).sort(order),diff=wallet-t.capital;
+ if(Math.abs(diff)<.005&&!later.length)return'';
+ const rest=diff-later.reduce((s,r)=>s+Number(r.amount),0);
+ return `<div class="c t"><small>Aakhri trade ke baad balance me badlav</small>Trade ke baad ${usd(t.capital)}<br>`+later.map(r=>`${esc(r.transaction_type)} (${when(r.created_at)}): ${Number(r.amount).toFixed(4)}<br>`).join('')+(Math.abs(rest)>=.005?`Record me nahi mila: ${rest.toFixed(4)}<br>`:'')+`Current balance ${usd(wallet)}</div>`;
+}
+function build(){
+ const time=x=>new Date(x.created_at).getTime(),rows=tx.filter(t=>PNL.includes(t.transaction_type)).sort(order);
+ const all=[],cur={};
+ const start=(f,dir)=>{const t={id:f.product_id+'-'+f.created_at,pid:f.product_id,sym:f.product_symbol,dir,from:time(f),to:null,pos:0,buy:0,sell:0,bv:0,sv:0,net:0,fee:0,funding:0,capital:null};all.push(t);return cur[f.product_id]=t};
+ const add=(t,f,q)=>{if(f.side==='buy'){t.buy+=q;t.bv+=q*f.price;t.pos+=q}else{t.sell+=q;t.sv+=q*f.price;t.pos-=q}};
+ for(const f of [...fills].sort((a,b)=>time(a)-time(b))){
+  const dir=f.side==='buy'?1:-1;let q=Number(f.size),t=cur[f.product_id];
+  /* expiry par bina fill ke band hui position */
+  if(t){const x=rows.find(r=>r.transaction_type==='settlement'&&r.product_id===t.pid&&time(r)>=t.from&&time(r)<time(f));if(x){t.to=time(x);t=cur[f.product_id]=null}}
+  if(t&&Math.sign(t.pos)!==dir){const c=Math.min(q,Math.abs(t.pos));add(t,f,c);q-=c;if(!t.pos){t.to=time(f);t=cur[f.product_id]=null}}
+  if(q){t=t||start(f,dir);add(t,f,q)}
+ }
+ for(const t of Object.values(cur)){if(!t)continue;const x=rows.find(r=>r.transaction_type==='settlement'&&r.product_id===t.pid&&time(r)>=t.from);if(x)t.to=time(x)}
+ const used=new Set();
+ for(const t of [...all].sort((a,b)=>(a.to??Infinity)-(b.to??Infinity))){
+  for(const r of rows){
+   if(used.has(r)||r.product_id!==t.pid||time(r)<t.from-3000||time(r)>(t.to??Infinity)+3000)continue;
+   used.add(r);const v=Number(r.amount);t.net+=v;
+   if(r.transaction_type.startsWith('commission'))t.fee-=v;
+   if(r.transaction_type==='funding')t.funding+=v;
+   if(r.balance!=null)t.capital=Number(r.balance);
+  }
+ }
+ closed=all.filter(t=>t.to).sort((a,b)=>a.to-b.to);open=all.filter(t=>!t.to);
+}
+const usd=v=>v==null?'—':'$'+v.toFixed(2)+' (₹'+(v*INR).toFixed(0)+')';
+function info(t){
+ const px=(v,q)=>q?(v/q).toFixed(2):'—';
+ return `Side: <b style="display:inline">${t.dir>0?'BUY (Long)':'SELL (Short)'}</b><br>Entry time: ${when(t.from)}<br>Exit time: ${t.to?when(t.to):'abhi open'}<br>
+ Buy quantity: ${t.buy} lot @ ${px(t.bv,t.buy)}<br>Sell quantity: ${t.sell} lot @ ${px(t.sv,t.sell)}<br>Price se ${t.net+t.fee-t.funding<0?'loss':'profit'}: ${money(t.net+t.fee-t.funding)}<br>Fee (kharcha): ${money(-t.fee)}<br>Funding: ${money(t.funding)}<br>
+ ${t.net<0?'Kul loss (fee jodkar)':'Profit (fee kaatkar)'}: <span class="${cls(t.net)}">${money(t.net)} (₹${(t.net*INR).toFixed(0)})</span><br>Is trade ke baad capital: ${usd(t.capital)}<br>Current capital: ${usd(wallet)}`;
+}
+function totalCard(net,fee,fund){
+ const price=net-fee-fund;
+ return `<div class="c w"><small>${net<0?'Total Loss':'Total Profit'} (saari fee ke saath)</small><b class="${cls(net)}">${money(net)}</b><small>₹${(net*INR).toFixed(0)}<br>Trade se ${money(price)} · ab tak ki fee ${money(fee)}${fund?' · funding '+money(fund):''}</small></div>`;
+}
+function paint(){
+ const rows=tx.filter(t=>PNL.includes(t.transaction_type));
+ const add=f=>rows.filter(f).reduce((s,t)=>s+Number(t.amount),0),today=new Date().toDateString();
+ const card=(n,v,c,sub)=>`<div class="c"><small>${n}</small><b class="${c}">${v}</b><small>${sub}</small></div>`;
+ put($('sum'),card('Current balance',wallet==null?'—':'$'+wallet.toFixed(2),'',wallet==null?'':'₹'+(wallet*INR).toFixed(0))+
+  totalCard(add(()=>true),add(t=>t.transaction_type.startsWith('commission')),add(t=>t.transaction_type==='funding'))+
+  (v=>card('Aaj'+(v<0?' Loss':' Profit'),money(v),cls(v),'₹'+(v*INR).toFixed(0)+' · fee kaatkar'))(add(t=>new Date(t.created_at).toDateString()===today)));
+ const shown=new Set([...document.querySelectorAll('#list details[open]')].map(e=>e.dataset.id));
+ const list=[...open,...[...closed].reverse()];
+ $('n').textContent=`(${list.length})`;
+ put($('list'),gap()+list.map(t=>`<details class="c t" data-id="${esc(t.id)}"${shown.has(t.id)?' open':''}><summary>${!t.to?'🟡 OPEN':t.net<0?'🔴':'🟢'} ${esc(t.sym)} <span class="${cls(t.net)}">${money(t.net)}</span><br><small>${when(t.to??t.from)}</small></summary>${info(t)}</details>`).join('')||'<small>Koi trade nahi</small>');
+ chart();
+}
+/* ---- chart: zoom, drag, dots ---- */
+let dots=[],shownY=[0,0];
+function fit(a,b){
+ const n=closed.length,span=Math.max(Math.min(4,n),Math.min(n*3,b-a));
+ a=Math.max(-span*.8,Math.min(n-span*.2,a));view=[a,a+span];chart();
+}
+const range=()=>view||[0,closed.length];
+function zoom(f,at=.5){yr=null;const[a,b]=range(),m=a+(b-a)*at;fit(m-(m-a)*f,m+(b-m)*f)}
+function chart(){
+ const el=$('ch'),W=el.clientWidth||360,H=340;el.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let sum=0;const pts=[0,...closed.map(t=>sum+=t.net)],[a,b]=range();
+ const part=pts.slice(Math.max(0,Math.floor(a)),Math.max(0,Math.ceil(b)+1)),[lo,hi]=yr||[Math.min(0,...part),Math.max(0,...part)],R=W-52;
+ const x=i=>12+(i-a)/((b-a)||1)*(R-18),y=v=>H/2+(H/2-16-(v-lo)/((hi-lo)||1)*(H-32))*ys+yo;
+ shownY=[lo,hi];
+ dots=closed.map((t,i)=>({t,x:x(i+1),y:y(pts[i+1])})).filter(d=>d.x>=0&&d.x<=R&&d.y>=0&&d.y<=H);
+ const line=pts.map((v,i)=>x(i)+','+y(v)).join(' '),col=sum<0?'#ef4444':'#22c55e';
+ const grid=[0,1,2,3,4].map(i=>{const py=H-16-i*(H-32)/4,v=lo+(H/2-16-(py-H/2-yo)/ys)/(H-32)*((hi-lo)||1);return`<line x1="0" x2="${R}" y1="${py}" y2="${py}" stroke="#141c2b"/><text x="${R+6}" y="${py+3}">$${v.toFixed(2)}</text>`}).join('');
+ put(el,`<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient><clipPath id="cl"><rect width="${R}" height="${H}"/></clipPath></defs>${grid}<line x1="0" x2="${R}" y1="${y(0)}" y2="${y(0)}" stroke="#f0b43c" stroke-dasharray="4" opacity=".6"/><g clip-path="url(#cl)"><polygon points="${x(0)},${Math.max(H,...pts.map(y))} ${line} ${x(pts.length-1)},${Math.max(H,...pts.map(y))}" fill="url(#gr)"/><polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${line}"/></g>`+
+  dots.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="${d.t.id===sel?8:5}" fill="${d.t.net<0?'#ef4444':'#22c55e'}" stroke="${d.t.id===sel?'#fff':'#000'}" stroke-width="2"/>`).join(''));
+ $('range').textContent=closed.length?`Upar ${money(hi)} · neeche ${money(lo)} · dot par tap karein`:'Abhi koi band trade nahi';
+ const t=closed.find(t=>t.id===sel);put($('pick'),t?`<div class="c t"><b>${t.net<0?'🔴':'🟢'} ${esc(t.sym)}</b>${info(t)}</div>`:'');
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-tab]').forEach(x=>x.className=x===b?'on':'');
+ for(const n of['chart','hist','set'])$('p-'+n).hidden=n!==b.dataset.tab;
+ scrollTo(0,0);if(b.dataset.tab==='chart')chart();
+});
+$('zi').onclick=()=>zoom(.6);$('zo').onclick=()=>zoom(1/.6);$('zr').onclick=()=>{view=null;sel=null;yo=0;yr=null;ys=1;chart()};
+function stretch(f){const n=Math.max(.2,Math.min(30,ys*f));yo*=n/ys;ys=n;yr=yr||shownY;chart()}
+$('yu').onclick=()=>stretch(1.4);$('yd').onclick=()=>stretch(1/1.4);
+let axis=false;
+for(const t of['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+const fingers=new Map();let moved=0;
+const ch=$('ch'),at=cx=>(cx-ch.getBoundingClientRect().left)/ch.clientWidth;
+ch.onpointerdown=e=>{if(!fingers.size){moved=0;axis=at(e.clientX)*ch.clientWidth>ch.clientWidth-52}else moved=99;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});ch.setPointerCapture(e.pointerId)};
+ch.onpointermove=e=>{
+ const old=fingers.get(e.pointerId);if(!old)return;
+ const other=[...fingers].find(([id])=>id!==e.pointerId)?.[1];
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved+=Math.abs(e.clientX-old.x)+Math.abs(e.clientY-old.y);
+ if(other){
+  const nx=e.clientX-other.x,ny=e.clientY-other.y,ox=old.x-other.x,oy=old.y-other.y;
+  if(Math.abs(ox)>40&&Math.abs(nx)>40)zoom(Math.abs(ox)/Math.abs(nx),at((e.clientX+other.x)/2));
+  if(Math.abs(oy)>40&&Math.abs(ny)>40)stretch(Math.abs(ny)/Math.abs(oy));
+ }
+ else if(axis)stretch(Math.exp((old.y-e.clientY)/100));
+ else{if(moved<=8)return;yr=yr||shownY;yo+=e.clientY-old.y;const[a,b]=range(),shift=(old.x-e.clientX)/ch.clientWidth*(b-a);fit(a+shift,b+shift)}
+};
+ch.onpointerup=e=>{
+ fingers.delete(e.pointerId);if(moved>8||axis)return;
+ const r=ch.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,dist=d=>Math.hypot(d.x-px,d.y-py);
+ const near=[...dots].sort((a,b)=>dist(a)-dist(b))[0];
+ sel=near&&dist(near)<22?near.t.id:null;chart();
+};
+ch.onpointercancel=e=>fingers.delete(e.pointerId);
+addEventListener('resize',()=>{if(cred)chart()});
+function connect(){
+ const sock=ws=new WebSocket(WS),alive=()=>{clearTimeout(beat);beat=setTimeout(()=>sock.close(),40000)};
+ sock.onopen=async()=>{
+  const ts=Math.floor(Date.now()/1000),signature=await sign('GET'+ts+'/live');
+  sock.send(JSON.stringify({type:'key-auth',payload:{'api-key':cred.k,timestamp:ts,signature}}));
+  sock.send(JSON.stringify({type:'enable_heartbeat'}));alive();
+ };
+ let subbed=false;
+ sock.onmessage=e=>{
+  const m=JSON.parse(e.data);alive();
+  if((m.type==='key-auth'||m.type==='auth')){
+   if(m.success===false){status('⚠️ Key accept nahi hui: '+(m.message||m.status||''));return}
+   if(!subbed){subbed=true;sock.send(JSON.stringify({type:'subscribe',payload:{channels:[{name:'v2/user_trades',symbols:['all']}]}}));status('🟢 Live: naye trade ka intezaar');refresh()}
+  }
+  if(m.type==='v2/user_trades'&&m.p){
+   status(`🔔 Naya trade: ${String(m.S).toUpperCase()} ${m.sy} · ${m.s} lot @ ${m.p}`);navigator.vibrate?.(300);clearTimeout(timer);timer=setTimeout(refresh,2000);
+  }
+ };
+ sock.onclose=()=>{clearTimeout(beat);if(ws===sock&&cred){status('Connection toota, dobara jod rahe hain…');setTimeout(()=>{if(ws===sock&&cred)connect()},3000)}};
+}
+function start(c){cred=c;$('login').hidden=true;$('app').hidden=false;status('Jud rahe hain…');paint();connect();refresh()}
+$('login').onsubmit=e=>{e.preventDefault();const c={k:$('k').value.trim(),s:$('s').value.trim()};try{localStorage.setItem('dj',JSON.stringify(c))}catch(e){}$('s').value='';start(c)};
+$('out').onclick=()=>{try{localStorage.removeItem('dj')}catch(e){}cred=null;ws?.close();location.reload()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cred)refresh()});
+if(read())start(read());
+<\/script></body></html>
+</script>
 <div id="shot"></div>
 <div id="view" hidden><div id="vmsg"></div><div id="vbox"><img id="vimg" alt="Alert screenshot" draggable="false"></div><div class="row"><button id="vx">✕ Band karein</button><button id="vrs">↺ Zoom reset</button><button id="vmk">📍 Chart pe dekho</button></div></div>
 <button id="mute" hidden>🔕 Siren band karein</button>
@@ -836,7 +1090,8 @@ paint();tick();setInterval(tick,5000);
 let cur='chart';
 function tab(n){
  cur=n;
- for(const p of['trend','alerts','more'])$('p-'+p).hidden=p!==n;
+ for(const p of['trend','delta','alerts','more'])$('p-'+p).hidden=p!==n;
+ if(n==='delta'&&!$('djf').srcdoc)$('djf').srcdoc=$('djsrc').textContent.replaceAll('<\\/script','</'+'script');
  document.querySelectorAll('[data-tab]').forEach(b=>b.className=b.dataset.tab===n?'on':'');
  if(n==='chart'){setTool('');$('dbar').classList.add('min');if(R)stopReplay()}
  if(n==='draw')$('dbar').classList.remove('min');
