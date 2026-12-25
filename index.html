@@ -82,7 +82,7 @@ body{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<header><b>EDGEonTOP(Rudra) v2</b><select id="sym" aria-label="Coin"><option>BTCUSDT</option><option>ETHUSDT</option><option>XAUUSDT</option></select></header>
+<header><b>EDGEonTOP(Rudra) v3</b><select id="sym" aria-label="Coin"><option>BTCUSDT</option><option>ETHUSDT</option><option>XAUUSDT</option></select></header>
 <div id="tfs"></div>
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
 <main>
@@ -1138,6 +1138,65 @@ for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.
 /* notification tap (sw.js se) */
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.shot)openAlert(e.data.shot)});
 try{if(location.hash.startsWith('#shot=')){const x=JSON.parse(decodeURIComponent(location.hash.slice(6)));history.replaceState(null,'',location.pathname+location.search);openAlert(x)}}catch(e){}
+</script>
+<style>
+#pt{position:absolute;left:6px;bottom:32px;z-index:8;display:flex;gap:6px;align-items:center}
+#pt button{font-weight:700;padding:5px 12px}
+#pt .b{background:#16a34a;color:#fff}#pt .s{background:#dc2626;color:#fff}
+#pt span{background:#000c;border-radius:6px;padding:3px 7px;font-weight:700}
+.ph{position:absolute;right:70px;z-index:8;height:28px;margin-top:-14px;padding:0 9px;border-radius:99px;display:flex;align-items:center;color:#fff;font-weight:700;font-size:11px;touch-action:none;cursor:ns-resize;white-space:nowrap}
+</style>
+<script>
+(()=>{
+const wrap=$('wrap'),el=(tag,p)=>p.appendChild(document.createElement(tag));
+const bar=el('div',wrap);bar.id='pt';
+const buy=el('button',bar),sell=el('button',bar),close=el('button',bar),info=el('span',bar);
+buy.textContent='Buy';buy.className='b';sell.textContent='Sell';sell.className='s';close.textContent='✕ Close';
+const COL={e:'#2962ff',sl:'#dc2626',tp:'#16a34a'},NAME={e:'Entry',sl:'⇅ SL',tp:'⇅ Target'};
+const all=get('paper',{}),H={},L={};let drag=null,note='';
+for(const k in COL){H[k]=el('div',wrap);H[k].className='ph';H[k].style.background=COL[k];if(k==='e')H[k].style.cssText+=';pointer-events:none'}
+const last=()=>live.cs.data().at(-1)?.close,save=()=>put('paper',all);
+const pl=(p,x)=>(x-p.e)*p.d*p.q;
+const txt=v=>(v<0?'-$':'+$')+Math.abs(v).toFixed(2);
+function open(d){
+ const c=last(),q=Number(prompt('Practice quantity (coin/ounce me)',sym()==='BTCUSDT'?'0.01':'1'));
+ if(!c||!(q>0))return;
+ const gap=c*.003;all[sym()]={d,q,e:c,sl:c-d*gap,tp:c+d*gap*2};note='';save();
+}
+function exit(x,why){const p=all[sym()];note=why+' '+txt(pl(p,x));delete all[sym()];save()}
+buy.onclick=()=>open(1);sell.onclick=()=>open(-1);
+close.onclick=()=>exit(last(),'Close');
+for(const k of ['sl','tp']){
+ const h=H[k];
+ h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();drag=k;h.setPointerCapture(e.pointerId)};
+ h.onpointermove=e=>{
+  const p=all[sym()];if(drag!==k||!p)return;
+  const v=live.cs.coordinateToPrice(e.clientY-$('lwc').getBoundingClientRect().top),c=last();
+  /* SL aur target current price ko paar nahi kar sakte */
+  if(v!==null&&(k==='tp'?(v-c)*p.d>0:(c-v)*p.d>0)){p[k]=v;draw_()}
+ };
+ h.onpointerup=h.onpointercancel=()=>{drag=null;save()};
+}
+function draw_(){
+ const s=sym(),p=all[s],c=last(),replay=!!R;
+ bar.hidden=replay;
+ if(p&&c&&!replay&&!drag){
+  if((c-p.sl)*p.d<=0)exit(c,'SL laga');else if((c-p.tp)*p.d>=0)exit(c,'Target laga');
+ }
+ const now=all[s],on=now&&c&&!replay;
+ buy.hidden=sell.hidden=!!now;close.hidden=!now;
+ info.textContent=on?'PRACTICE '+txt(pl(now,c)):note||'PRACTICE';
+ for(const k in COL){
+  const y=on?live.cs.priceToCoordinate(now[k]):null;
+  H[k].hidden=y===null;
+  if(y!==null){H[k].style.top=Math.max(14,Math.min(wrap.clientHeight-60,y))+'px';H[k].textContent=NAME[k]+' '+now[k].toFixed(2)+(k==='e'?'':' ('+txt(pl(now,now[k]))+')')}
+  if(on){const o={price:now[k],color:COL[k],lineWidth:2,lineStyle:k==='e'?0:2,axisLabelVisible:true};L[k]?L[k].applyOptions(o):L[k]=live.cs.createPriceLine(o)}
+  else if(L[k]){live.cs.removePriceLine(L[k]);delete L[k]}
+ }
+}
+$('sym').addEventListener('change',()=>{note='';draw_()});
+setInterval(draw_,200);
+})();
 </script>
 </body>
 </html>
