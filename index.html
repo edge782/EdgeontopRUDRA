@@ -854,6 +854,15 @@ applyTheme();
 /* ---- app download: Firebase email login ke baad hi manifest judta hai ---- */
 const FIREBASE_KEY='AIzaSyBg4KZF38iCp6KWu2SnLgpuPqDuJu6jRuA'; // Firebase console > Project settings > firebaseConfig > apiKey
 let ask=null,unlocked=false;
+navigator.serviceWorker?.register('edge-sw.js').catch(()=>{});
+/* install ke liye zaroori files server par hain ya nahi */
+async function missing(){
+ const bad=[];
+ for(const f of ['manifest.webmanifest','icon-192.png','icon-512.png','edge-sw.js']){
+  try{const r=await fetch(f,{cache:'no-store'});if(!r.ok)bad.push(f);else if(f.endsWith('manifest'))await r.json()}catch(e){bad.push(f+' (kharab)')}
+ }
+ return bad;
+}
 const addManifest=()=>{if(!document.querySelector('link[rel=manifest]'))document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">')};
 const note=t=>$('imsg').textContent=t;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(unlocked){$('inst').textContent='📲 Ab install karein';note('Password sahi hai, button dabakar install karein.')}});
@@ -870,7 +879,9 @@ $('inst').onclick=async()=>{
   }catch(e){return note('⚠️ Internet check karein, login nahi ho paya')}
   finally{$('inst').disabled=false}
   unlocked=true;addManifest();$('pw').value='';$('inst').textContent='📲 Ab install karein';
-  return note('✅ Login ho gaya. 2-3 sec baad button dabayein. Popup na aaye to browser menu me "Install app" chunein.');
+  const bad=await missing();
+  if(bad.length)return note('⚠️ Login ho gaya, par ye file server par nahi mili: '+bad.join(', '));
+  return note('✅ Login ho gaya, saari files mil gayi. 2-3 sec baad button dabayein. Popup na aaye to browser menu me "Install app" chunein.');
  }
  if(ask){ask.prompt();await ask.userChoice;ask=null}else note('Browser menu (⋮) me "Install app" ya "Add to Home screen" chunein.');
 };
