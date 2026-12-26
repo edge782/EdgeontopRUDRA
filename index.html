@@ -561,9 +561,21 @@ function emaSignal(c,a,b){
  if(bull?c.close<=top:c.close>=bot)return null;
  return{both,d:bull?1:-1,color:both?'#facc15':'#a855f7'};
 }
+/* sirf hammer / marubozu / pin bar par rang badle; k=1 bullish, k=-1 bearish (ulta shape) */
+function strongShape(c,k,p,q){
+ /* p = pichli candle, q = usse pehle wali */
+ const r=c.high-c.low,body=Math.abs(c.close-c.open),up=c.high-Math.max(c.open,c.close),low=Math.min(c.open,c.close)-c.low;
+ if(r<=0)return false;
+ const tail=k>0?low:up,nose=k>0?up:low;
+ const marubozu=body>=r*.85,hammer=tail>=body*2&&nose<=r*.15,pin=tail>=r*.6&&nose<=r*.25;
+  const pb=k*(p.open-p.close),qb=k*(q.open-q.close);
+ const engulf=pb>0&&body>pb&&k*(c.close-p.open)>=0&&k*(p.close-c.open)>=0;
+ const star=qb>=(q.high-q.low)*.5&&Math.abs(p.close-p.open)<=qb*.3&&body>=r*.5&&k*(c.close-(q.open+q.close)/2)>0;
+ return marubozu||hammer||pin||engulf||star;
+}
 function paintCandles(full,closed){
  const a=ema(full,9),b=ema(full,15);
- return full.map((c,i)=>{const s=i>=20&&(closed||i<full.length-1)&&emaSignal(c,a[i],b[i]);if(!s)return c;const col=s.both?(s.d>0?'#adff2f':'#ff8c00'):s.d>0?'#6a5cff':'#d9218f';return{...c,color:col,borderColor:col,wickColor:col}});
+ return full.map((c,i)=>{const s=i>=20&&(closed||i<full.length-1)&&emaSignal(c,a[i],b[i]);if(!s||!strongShape(c,s.d,full[i-1],full[i-2]))return c;const col=s.both?(s.d>0?'#adff2f':'#ff8c00'):s.d>0?'#6a5cff':'#d9218f';return{...c,color:col,borderColor:col,wickColor:col}});
 }
 let actx=null,oscs=[],muteT=0,bigOn=false;
 const unlock=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx??=new C();if(actx.state!=='running')actx.resume().catch(()=>{})};
