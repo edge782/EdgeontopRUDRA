@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EDGEonTOP(Rudra)</title>
-<link rel="manifest" href="manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#0a0e16;--sf:#131a28;--ln:#222d42;--tx:#dde4f0;--mu:#8592aa;--ac:#2962ff;--go:#f0b43c}
@@ -95,6 +94,7 @@ header button,header select{border-radius:12px;padding:9px 12px}
 #tabs{gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top-color:transparent}
 #tabs button{gap:3px;padding:6px 0;border-radius:14px}
 .panel{padding:14px 16px 24px}
+#em,#pw{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:inherit;font:inherit}
 .panel h2{margin:12px 0}
 .panel .row{gap:10px;margin:10px 0 16px}
 #log details{border-radius:14px;margin-top:10px;padding:2px 14px}
@@ -123,7 +123,7 @@ body.themed #tabs button.on,body.themed #dbar button.on{background:var(--ln)}
 </div>
 <section class="panel" id="p-trend" hidden><h2>Trend har time frame pe</h2><div id="tr"></div><small>Blue: EMA9 · Orange: EMA15 · White: best trendline · Dashed white: parallel channel · Green/Red box: support/resistance · Purple: range/accumulation · White box: stop-loss zone (andaza) · Neeche bars: volume · Arrow: E = EMA cross, B = break, S = sweep</small></section>
 <section class="panel" id="p-alerts" hidden><h2 id="al">Alerts</h2><small>24 ghante baad apne aap hat jaate hain.</small><div class="row" id="coins"></div><div id="log"></div></section>
-<section class="panel" id="p-more" hidden><h2>EMA candle siren</h2><div class="row"><button id="stest">🚨 Siren test karein</button><button id="btest">🔥 Trend siren test</button></div><h2>Bolkar notification (time frame on/off)</h2><div class="row" id="nt"></div><small id="hint">App khuli rakhein. Page dobara kholne par awaaz ke liye screen pe ek baar tap karein.</small></section>
+<section class="panel" id="p-more" hidden><h2>📲 App download</h2><div class="row" style="flex-direction:column"><input id="em" type="email" placeholder="Email ID" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="inst">🔒 Login karke download karein</button></div><small id="imsg" role="status"></small><h2>EMA candle siren</h2><div class="row"><button id="stest">🚨 Siren test karein</button><button id="btest">🔥 Trend siren test</button></div><h2>Bolkar notification (time frame on/off)</h2><div class="row" id="nt"></div><small id="hint">App khuli rakhein. Page dobara kholne par awaaz ke liye screen pe ek baar tap karein.</small></section>
 <section class="panel" id="p-delta" style="padding:0" hidden><iframe id="djf" title="Delta Journal" style="width:100%;height:100%;border:0;display:block"></iframe></section>
 </main>
 <nav id="tabs"><button data-tab="chart" class="on"><span>📈</span>Chart</button><button data-tab="draw"><span>✏️</span>Draw</button><button data-tab="replay"><span>⏪</span>Replay</button><button data-tab="trend"><span>🧭</span>Trend</button><button data-tab="delta"><span>📒</span>Delta</button><button data-tab="alerts"><span>🔔</span>Alerts<i id="go"></i></button><button data-tab="more"><span>⚙️</span>Setting</button></nav>
@@ -851,6 +851,29 @@ $('thb').onclick=()=>{
  document.body.appendChild(box);
 };
 applyTheme();
+/* ---- app download: Firebase email login ke baad hi manifest judta hai ---- */
+const FIREBASE_KEY='AIzaSyBg4KZF38iCp6KWu2SnLgpuPqDuJu6jRuA'; // Firebase console > Project settings > firebaseConfig > apiKey
+let ask=null,unlocked=false;
+const addManifest=()=>{if(!document.querySelector('link[rel=manifest]'))document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">')};
+const note=t=>$('imsg').textContent=t;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(unlocked){$('inst').textContent='📲 Ab install karein';note('Password sahi hai, button dabakar install karein.')}});
+if(matchMedia('(display-mode: standalone)').matches){addManifest();$('inst').disabled=true;$('inst').textContent='✅ App install hai'}
+$('inst').onclick=async()=>{
+ if(!unlocked){
+  if(FIREBASE_KEY.startsWith('YAHAN'))return note('⚠️ Firebase apiKey abhi code me nahi daali');
+  const email=$('em').value.trim(),password=$('pw').value;
+  if(!email||!password)return note('Email aur password dono likhein');
+  note('Check ho raha hai…');$('inst').disabled=true;
+  try{
+   const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FIREBASE_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+   if(!r.ok){const code=(await r.json()).error?.message||'';return note(/PASSWORD|EMAIL|CREDENTIALS/.test(code)?'❌ Email ya password galat hai':'⚠️ Login nahi hua: '+code)}
+  }catch(e){return note('⚠️ Internet check karein, login nahi ho paya')}
+  finally{$('inst').disabled=false}
+  unlocked=true;addManifest();$('pw').value='';$('inst').textContent='📲 Ab install karein';
+  return note('✅ Login ho gaya. 2-3 sec baad button dabayein. Popup na aaye to browser menu me "Install app" chunein.');
+ }
+ if(ask){ask.prompt();await ask.userChoice;ask=null}else note('Browser menu (⋮) me "Install app" ya "Add to Home screen" chunein.');
+};
 $('zm').onclick=()=>zoomMode($('ov').hidden);
 $('rs').onclick=()=>{zoomMode(false);fit=true;tick()};
 $('ov').onpointerdown=e=>{start=point(e);$('ov').setPointerCapture(e.pointerId)};
