@@ -78,17 +78,44 @@ body{touch-action:pan-x pan-y}
 #view .row{justify-content:center;margin:8px}
 #delx{position:absolute;z-index:8;width:32px;height:32px;padding:0;border-radius:50%;background:#ef4444;border-color:#fff;color:#fff;font-size:15px}
 #mute{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:70;background:#ef4444;border-color:#fff;color:#fff;font-size:16px;font-weight:700;padding:12px 22px;border-radius:99px;white-space:nowrap}
+/* khula layout */
+header{gap:10px;padding:12px 14px 8px}
+header b{font-size:16px;white-space:nowrap}
+header button,header select{border-radius:12px;padding:9px 12px}
+#tfs{gap:8px;padding:4px 14px;scrollbar-width:none}
+#tfs button{min-width:44px;padding:8px 0;border-color:transparent}
+#tfs button.on{border-color:var(--ac)}
+#info{padding:8px 16px}
+#top{flex-wrap:nowrap;justify-content:flex-start;gap:8px;padding:2px 14px 10px;overflow-x:auto;scrollbar-width:none}
+#top::-webkit-scrollbar,#tfs::-webkit-scrollbar{display:none}
+#top button,#top select{flex:none;padding:8px 14px;border-radius:99px;border-color:transparent}
+#top button.on{border-color:var(--ac)}
+#cw{border-top-color:transparent}
+#dbar{width:44px;gap:4px}
+#tabs{gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top-color:transparent}
+#tabs button{gap:3px;padding:6px 0;border-radius:14px}
+.panel{padding:14px 16px 24px}
+.panel h2{margin:12px 0}
+.panel .row{gap:10px;margin:10px 0 16px}
+#log details{border-radius:14px;margin-top:10px;padding:2px 14px}
 @media(max-height:500px){header,#info{display:none}#tabs button span{display:none}}
 .glow{position:absolute;width:12px;border-radius:6px;pointer-events:none;z-index:3;animation:glow .8s ease-in-out infinite alternate}@keyframes glow{from{box-shadow:0 0 4px 1px #ffd70070}to{box-shadow:0 0 16px 6px #ffd700}}
-#zone{position:absolute;left:0;top:0;z-index:2;pointer-events:none;display:block}#zone polygon{fill:#ffd70018;stroke:#ffd700;stroke-width:2.5;filter:drop-shadow(0 0 5px #ffd700)}
+#zone{position:absolute;left:0;top:0;z-index:2;pointer-events:none;display:block}#zone polygon{fill:#ffd70008;stroke:#ffd700;stroke-width:1.1;filter:drop-shadow(0 0 2px #ffd700)}
+#when{display:block;font-size:11px;color:var(--mu);font-weight:400}
+header .ttl{margin-right:auto}
+#thm{position:fixed;inset:auto 8px 70px 8px;z-index:75;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:60vh;overflow:auto;box-shadow:0 10px 30px #000}
+#msg{position:fixed;right:8px;top:calc(240px + env(safe-area-inset-top));z-index:65;max-width:240px;padding:8px 12px;border-radius:14px 14px 2px 14px;background:#005c4b;color:#e9edef;box-shadow:0 6px 18px #000a;animation:in .4s ease-out}
+#msg b{display:block;color:#53bdeb;font-size:12px}#msg i{display:block;text-align:right;font-size:10px;font-style:normal;opacity:.7}
+@keyframes in{from{transform:translateX(120%)}}
+body.themed #tabs button.on,body.themed #dbar button.on{background:var(--ln)}
 </style>
 </head>
 <body>
-<header><b>EDGEonTOP(Rudra) v3</b><select id="sym" aria-label="Coin"><option>BTCUSDT</option><option>ETHUSDT</option><option>XAUUSDT</option></select></header>
+<header><div class="ttl"><b>EDGEonTOP(Rudra) v3</b><small id="when"></small></div><button id="thb" title="Themes" aria-label="Themes">🎨</button><select id="sym" aria-label="Coin"><option>BTCUSDT</option><option>ETHUSDT</option><option>XAUUSDT</option></select></header>
 <div id="tfs"></div>
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
 <main>
-<div id="fs"><div id="top"><select id="fstf" aria-label="Time frame"></select><button id="rb" title="Replay">⏪</button><button id="tog" title="Tools">🧰</button><button id="zm" title="Area zoom">🔍 Zoom</button><button id="rs" title="Reset">↺</button><button id="vb" title="Volume">📊</button><button id="lvb" title="Auto levels dikhao / chhupao">📏 Levels</button><button id="gb" title="Golden breakout on/off">✨ Golden</button><button id="tvb" title="TradingView">📈 TV</button><button id="rot" title="Ghumao">⟳</button><button id="fsb" title="Full screen">⛶</button></div>
+<div id="fs"><div id="top"><select id="fstf" aria-label="Time frame"></select><button id="rb" title="Replay">⏪</button><button id="tog" title="Tools">🧰</button><button id="zm" title="Area zoom">🔍 Zoom</button><button id="rs" title="Reset">↺</button><button id="vb" title="Volume">📊</button><button id="lvb" title="Auto levels dikhao / chhupao">📏 Levels</button><button id="gb" title="Golden breakout on/off">✨ Golden</button><select id="shp" aria-label="Golden area shape"><option value="auto">⬠ Auto</option><option value="box">▭ Box</option><option value="cir">◯ Circle</option><option value="ell">⬭ Ellipse</option><option value="tri">△ Triangle</option></select><button id="tvb" title="TradingView">📈 TV</button><button id="rot" title="Ghumao">⟳</button><button id="fsb" title="Full screen">⛶</button></div>
 <div id="st" hidden>Strategy check ho rahi hai…</div>
 <div id="dmsg" role="status"><small></small></div>
 <div id="cw"><div id="dbar" class="min"><button data-t="" title="Cursor" aria-label="Cursor" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7m0 4v7M3 12h7m4 0h7"/></svg></button><button data-t="sel" title="Select" aria-label="Select"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l12 10h-7l-4 6z"/></svg></button><hr><button data-t="tl" title="Trendline" aria-label="Trendline"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5l11-11"/></svg></button><button data-t="hl" title="Horizontal line" aria-label="Horizontal line"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M2 12h8m4 0h8"/></svg></button><button data-t="ch" title="Parallel channel" aria-label="Parallel channel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15L15 3M9 21L21 9"/><circle cx="3" cy="15" r="2"/><circle cx="15" cy="3" r="2"/><circle cx="9" cy="21" r="2"/></svg></button><button data-t="rc" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10M19 8v8M17 18H7M5 16V8"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></button><button data-t="pr" title="Price range" aria-label="Price range"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16M4 21h16M12 18V6m-3 3l3-3 3 3"/></svg></button><hr><button id="dh" title="Chhupao" aria-label="Chhupao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM4 4l16 16"/></svg></button><button id="du" title="Sab dikhao" aria-label="Sab dikhao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="dd" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12 9l5 6m0-6l-5 6"/></svg></button><button id="dc" title="Sab hatao" aria-label="Sab hatao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></button></div><div id="wrap"><div id="lwc"></div><div id="cut" hidden><b>✂</b></div><button id="mkx" hidden>✕ Mark hatayein</button><button id="delx" title="Ye drawing delete karein" aria-label="Ye drawing delete karein" hidden>🗑</button><div id="cd" hidden></div><div id="ov" hidden><div id="sel" hidden></div></div></div></div>
@@ -484,6 +511,23 @@ function tightAt(d,end,A){
 }
 /* breakout candle par chamakti golden roshni */
 let glows=[],zone=null;
+/* a,b = upar ke do kone; c,e = neeche ke (e baayan) */
+function shapePts(kind,x1,x2,a,b,c,e){
+ if([a,b,c,e,x1,x2].includes(null))return[];
+ const w=x2-x1,cx=(x1+x2)/2,cy=(a+b+c+e)/4,h=(e-a+c-b)/2;
+ if(kind==='tri')return[[x1,a],[x2+w*.25,(b+c)/2],[x1,e]];
+ if(kind==='cir'||kind==='ell'){
+  const rx=kind==='cir'?Math.hypot(w,h)/2:w*.6,ry=kind==='cir'?rx:h*.7;
+  return Array.from({length:60},(_,i)=>[cx+rx*Math.cos(i*Math.PI/30),cy+ry*Math.sin(i*Math.PI/30)]);
+ }
+ return[[x1,a],[x2,b],[x2,c],[x1,e]];
+}
+/* auto: candles sikud rahi = triangle, beech me phooli = ellipse, warna box/channel */
+function autoShape(w){
+ const k=Math.floor(w.length/3),size=a=>Math.max(...a.map(c=>c.high))-Math.min(...a.map(c=>c.low));
+ const a=size(w.slice(0,k)),m=size(w.slice(k,-k)),b=size(w.slice(-k));
+ return b<a*.65&&m<a?'tri':m>a*1.35&&m>b*1.35?'ell':'box';
+}
 function zoneDraw(){
  let el=$('zone');
  if(!el){$('lwc').insertAdjacentHTML('beforeend','<svg id="zone"><polygon/></svg>');el=$('zone')}
@@ -492,8 +536,8 @@ function zoneDraw(){
  if(!z||price>z.hi+z.rise+pad||price<z.lo+z.rise-pad)return p.setAttribute('points','');
  const ts=live.chart.timeScale(),x1=ts.timeToCoordinate(z.t1),x2=ts.timeToCoordinate(z.t2),y=v=>live.cs.priceToCoordinate(v);
  el.setAttribute('width',ts.width());el.setAttribute('height',$('lwc').clientHeight-ts.height());
- const pts=[[x1,y(z.hi)],[x2,y(z.hi+z.rise)],[x2,y(z.lo+z.rise)],[x1,y(z.lo)]];
- p.setAttribute('points',pts.flat().includes(null)?'':pts.join(' '));
+ const pts=shapePts(z.kind,x1,x2,y(z.hi),y(z.hi+z.rise),y(z.lo+z.rise),y(z.lo));
+ p.setAttribute('points',pts.join(' '));
 }
 function glowLoop(){
  zoneDraw();
@@ -704,7 +748,8 @@ function draw(full,v=live,a){
  [[l9,9],[l15,15]].forEach(([s,p])=>s.setData(ema(full,p).map((v,i)=>({time:full[i].time,value:v}))));
  if(v===live){
   const z=gbOn&&a.range;
-  zone=z?{t1:d[z.s].time,t2:d[n].time,hi:z.hi,lo:z.lo,rise:(z.m||0)*(n-z.s),close:d[n].close}:null;
+  const pick=get('shape','auto');
+  zone=z?{t1:d[z.s].time,t2:d[n-1].time,hi:z.hi,lo:z.lo,rise:(z.m||0)*(n-1-z.s),close:d[n].close,kind:pick!=='auto'?pick:autoShape(d.slice(z.s,n))}:null;
  }
  const L=a.line;
  if(lv&&L)[[L.at,0],[L.par,2]].forEach(([f,st])=>{const s=chart.addLineSeries({...flat,color:'#e5e7eb',lineWidth:2,lineStyle:st});s.setData([L.i,n].map(i=>({time:d[i].time,value:f(i)})));extra.push(s)});
@@ -746,6 +791,66 @@ lvPaint();
 const gbPaint=()=>$('gb').className=gbOn?'on':'';
 $('gb').onclick=()=>{gbOn=!gbOn;put('gb',gbOn);gbPaint();if(lastDraw){draw(lastDraw[0],live,lastDraw[1]);if(R)lastC=null}};
 gbPaint();
+$('shp').value=get('shape','auto');
+$('shp').onchange=()=>{put('shape',$('shp').value);if(lastDraw)draw(lastDraw[0],live,lastDraw[1])};
+/* ---- time, date, temperature ---- */
+let temp='';
+const clock=()=>{$('when').textContent=new Date().toLocaleString('en-IN',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})+temp};
+const weather=()=>navigator.geolocation?.getCurrentPosition(async({coords:c})=>{try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.latitude.toFixed(2)}&longitude=${c.longitude.toFixed(2)}&current=temperature_2m`)).json();temp=` · 🌡 ${Math.round(j.current.temperature_2m)}°C`}catch(e){}},()=>{},{maximumAge:18e5});
+clock();setInterval(clock,1000);weather();setInterval(weather,18e5);
+/* ---- motivation message ---- */
+const MOTIV=['Sabr hi trader ki asli taakat hai. Setup ka intezaar karo 💪','Stop loss lagana haar nahi, samajhdari hai 🛡️','Ek bura din aapki kahani tay nahi karta 🌅','Plan banao, plan par tiko 🎯','No trade bhi ek achha trade ho sakta hai 🧘','Roz thoda behtar, yahi jeet hai 🚀','Paani piyo, aankhon ko aaram do 💧','Capital bachega to mauke milte rahenge 🏦'];
+let mi=Math.floor(Math.random()*MOTIV.length),mt;
+function motivate(){
+ $('msg')?.remove();clearTimeout(mt);
+ const el=document.createElement('div');el.id='msg';el.onclick=()=>el.remove();
+ el.innerHTML=`<b>Hello EDGE 👋</b>${MOTIV[mi++%MOTIV.length]}<i>${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})} ✓✓</i>`;
+ document.body.appendChild(el);mt=setTimeout(()=>el.remove(),7000);
+}
+setTimeout(motivate,2000);setInterval(()=>{if(!document.hidden)motivate()},6e5);
+/* ---- themes: [bg, card, line, accent, title, chart] ---- */
+const THEMES={Original:null,
+ AMOLED:['#000000','#0d0d0d','#242424','#2962ff','#f0b43c','#000000'],
+ Ocean:['#04141f','#0a2233','#164560','#0284c7','#5eead4','#020d15'],
+ Forest:['#07130c','#0f2217','#21442f','#15803d','#bef264','#030a06'],
+ Royal:['#120a22','#1e1238','#3b2766','#7c3aed','#fcd34d','#0a0514'],
+ Crimson:['#17070a','#280d13','#52202b','#e11d48','#fda4af','#0d0305'],
+ Sunset:['#1a0d07','#2b170d','#57301b','#ea580c','#fdba74','#0f0703'],
+ Gold:['#12100a','#211d10','#4a401d','#a16207','#ffd700','#080703'],
+ Neon:['#05010d','#12062a','#3a1470','#c026d3','#22d3ee','#000000'],
+ Slate:['#111827','#1f2937','#374151','#4f46e5','#93c5fd','#0b1120'],
+ Coffee:['#140f0c','#241b16','#47362b','#92400e','#e7c9a9','#0c0806'],
+ Teal:['#041414','#0a2424','#164a4a','#0d9488','#99f6e4','#020c0c'],
+ Rose:['#1a0914','#2c1023','#5a2447','#db2777','#f9a8d4','#10040b'],
+ Midnight:['#050a1f','#0c1535','#1d2d66','#3b82f6','#e2e8f0','#02061a']};
+const VARS=['--bg','--sf','--ln','--ac','--go'];
+let theme=get('theme','Original');if(!(theme in THEMES))theme='Original';
+function paintDoc(doc){
+ const t=THEMES[theme];VARS.forEach((v,i)=>t?doc.documentElement.style.setProperty(v,t[i]):doc.documentElement.style.removeProperty(v));
+}
+function applyTheme(){
+ paintDoc(document);document.body.classList.toggle('themed',theme!=='Original');
+ const bg=THEMES[theme]?.[5]??'#000000';
+ live.chart.applyOptions({layout:{background:{color:bg}}});$('lwc').style.background=bg;
+ themeFrame();
+}
+function themeFrame(){
+ const doc=$('djf')?.contentDocument;if(!doc?.body)return;paintDoc(doc);
+ let st=doc.getElementById('tc');if(!st){st=doc.createElement('style');st.id='tc';doc.head.appendChild(st)}
+ st.textContent=theme==='Original'?'':'.c,.g .c:first-child{background:var(--sf)}';
+}
+$('djf')?.addEventListener('load',themeFrame);
+$('thb').onclick=()=>{
+ if($('thm'))return $('thm').remove();
+ const box=document.createElement('div');box.id='thm';
+ for(const name of Object.keys(THEMES)){
+  const b=document.createElement('button'),t=THEMES[name];b.textContent=name;b.className=name===theme?'on':'';
+  if(t&&name!==theme)Object.assign(b.style,{background:t[1],borderColor:t[3],color:t[4]});
+  b.onclick=()=>{theme=name;put('theme',name);applyTheme();box.remove()};box.appendChild(b);
+ }
+ document.body.appendChild(box);
+};
+applyTheme();
 $('zm').onclick=()=>zoomMode($('ov').hidden);
 $('rs').onclick=()=>{zoomMode(false);fit=true;tick()};
 $('ov').onpointerdown=e=>{start=point(e);$('ov').setPointerCapture(e.pointerId)};
