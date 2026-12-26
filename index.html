@@ -86,7 +86,7 @@ body{touch-action:pan-x pan-y}
 <div id="tfs"></div>
 <div id="info" aria-live="polite">Chart load ho raha hai…</div>
 <main>
-<div id="fs"><div id="top"><select id="fstf" aria-label="Time frame"></select><button id="rb" title="Replay">⏪</button><button id="tog" title="Tools">🧰</button><button id="zm" title="Area zoom">🔍 Zoom</button><button id="rs" title="Reset">↺</button><button id="vb" title="Volume">📊</button><button id="lvb" title="Auto levels dikhao / chhupao">📏 Levels</button><button id="tvb" title="TradingView">📈 TV</button><button id="rot" title="Ghumao">⟳</button><button id="fsb" title="Full screen">⛶</button></div>
+<div id="fs"><div id="top"><select id="fstf" aria-label="Time frame"></select><button id="rb" title="Replay">⏪</button><button id="tog" title="Tools">🧰</button><button id="zm" title="Area zoom">🔍 Zoom</button><button id="rs" title="Reset">↺</button><button id="vb" title="Volume">📊</button><button id="lvb" title="Auto levels dikhao / chhupao">📏 Levels</button><button id="gb" title="Golden breakout on/off">✨ Golden</button><button id="tvb" title="TradingView">📈 TV</button><button id="rot" title="Ghumao">⟳</button><button id="fsb" title="Full screen">⛶</button></div>
 <div id="st" hidden>Strategy check ho rahi hai…</div>
 <div id="dmsg" role="status"><small></small></div>
 <div id="cw"><div id="dbar" class="min"><button data-t="" title="Cursor" aria-label="Cursor" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7m0 4v7M3 12h7m4 0h7"/></svg></button><button data-t="sel" title="Select" aria-label="Select"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l12 10h-7l-4 6z"/></svg></button><hr><button data-t="tl" title="Trendline" aria-label="Trendline"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5l11-11"/></svg></button><button data-t="hl" title="Horizontal line" aria-label="Horizontal line"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M2 12h8m4 0h8"/></svg></button><button data-t="ch" title="Parallel channel" aria-label="Parallel channel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15L15 3M9 21L21 9"/><circle cx="3" cy="15" r="2"/><circle cx="15" cy="3" r="2"/><circle cx="9" cy="21" r="2"/></svg></button><button data-t="rc" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10M19 8v8M17 18H7M5 16V8"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></button><button data-t="pr" title="Price range" aria-label="Price range"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16M4 21h16M12 18V6m-3 3l3-3 3 3"/></svg></button><hr><button id="dh" title="Chhupao" aria-label="Chhupao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM4 4l16 16"/></svg></button><button id="du" title="Sab dikhao" aria-label="Sab dikhao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="dd" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12 9l5 6m0-6l-5 6"/></svg></button><button id="dc" title="Sab hatao" aria-label="Sab hatao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></button></div><div id="wrap"><div id="lwc"></div><div id="cut" hidden><b>✂</b></div><button id="mkx" hidden>✕ Mark hatayein</button><button id="delx" title="Ye drawing delete karein" aria-label="Ye drawing delete karein" hidden>🗑</button><div id="cd" hidden></div><div id="ov" hidden><div id="sel" hidden></div></div></div></div>
@@ -118,6 +118,7 @@ input,button{width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1p
 .g .c:first-child b{font-size:28px;color:var(--go)}
 .g .w{grid-column:1/-1}.g .w b{font-size:24px}.g .w~.c{grid-column:1/-1}
 .up{color:#22c55e}.dn{color:#ef4444}.t{margin-top:8px}
+.glow{position:absolute;width:12px;border-radius:6px;pointer-events:none;z-index:3;animation:glow .8s ease-in-out infinite alternate}@keyframes glow{from{box-shadow:0 0 4px 1px #ffd70070}to{box-shadow:0 0 16px 6px #ffd700}}
 .box{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:8px}
 svg{display:block;width:100%;height:340px;background:#000;border-radius:10px;touch-action:none;-webkit-user-select:none;user-select:none}
 svg text{fill:var(--mu);font-size:10px}
@@ -414,10 +415,39 @@ function levels(d,A){
  }),px=d.at(-1).close;
  return [...L.filter(x=>x<px).slice(-2),...L.filter(x=>x>=px).slice(0,2)];
 }
+/* asli consolidation: 15+ candle, tang range, upar aur neeche 2-2 baar takraye, koi seedhi chaal nahi */
 function rangeAt(d,end,A){
- let hi=-Infinity,lo=Infinity,s=end;
- for(;s>=0;s--){const h=Math.max(hi,d[s].high),l=Math.min(lo,d[s].low);if(h-l>A*5)break;hi=h;lo=l}
- s++;return end-s>=19&&Math.abs(d[end].close-d[s].close)<(hi-lo)*.5?{s,e:end,hi,lo}:null;
+ let hi=-Infinity,lo=Infinity,path=0,best=null;
+ for(let s=end;s>=0;s--){
+  hi=Math.max(hi,d[s].high);lo=Math.min(lo,d[s].low);
+  if(s<end)path+=Math.abs(d[s+1].close-d[s].close);
+  const h=hi-lo;if(h>A*4)break;
+  if(end-s<14)continue;
+  const net=Math.abs(d[end].close-d[s].close);
+  if(net>h*.35||net>path*.2)continue;
+  let top=0,bot=0,wasT=false,wasB=false;
+  for(let i=s;i<=end;i++){
+   const t=d[i].high>=hi-h*.2,b=d[i].low<=lo+h*.2;
+   if(t&&!wasT)top++;if(b&&!wasB)bot++;wasT=t;wasB=b;
+  }
+  if(top>=2&&bot>=2)best={s,e:end,hi,lo};
+ }
+ return best;
+}
+/* breakout candle par chamakti golden roshni */
+let glows=[];
+function glowLoop(){
+ const ts=live.chart.timeScale(),w=ts.width();
+ for(const g of glows){
+  const x=ts.timeToCoordinate(g.c.time),a=live.cs.priceToCoordinate(g.c.high),b=live.cs.priceToCoordinate(g.c.low);
+  const ok=x!==null&&a!==null&&b!==null&&x>0&&x<w;g.el.hidden=!ok;
+  if(ok)Object.assign(g.el.style,{left:x-6+'px',top:a-3+'px',height:b-a+6+'px'});
+ }
+ requestAnimationFrame(glowLoop);
+}
+function setGlow(list){
+ glows.forEach(g=>g.el.remove());
+ glows=list.map(c=>{const el=document.createElement('div');el.className='glow';el.hidden=true;$('lwc').appendChild(el);return{c,el}});
 }
 function liquidity(d,A){
  const zones=[],sweeps=[],from=d.length-150;
@@ -573,9 +603,9 @@ function strongShape(c,k,p,q){
  const star=qb>=(q.high-q.low)*.5&&Math.abs(p.close-p.open)<=qb*.3&&body>=r*.5&&k*(c.close-(q.open+q.close)/2)>0;
  return marubozu||hammer||pin||engulf||star;
 }
-function paintCandles(full,closed){
+function paintCandles(full,closed,gold=new Set()){
  const a=ema(full,9),b=ema(full,15);
- return full.map((c,i)=>{const s=i>=20&&(closed||i<full.length-1)&&emaSignal(c,a[i],b[i]);if(!s||!strongShape(c,s.d,full[i-1],full[i-2]))return c;const col=s.both?(s.d>0?'#adff2f':'#ff8c00'):s.d>0?'#6a5cff':'#d9218f';return{...c,color:col,borderColor:col,wickColor:col}});
+ return full.map((c,i)=>{if(gold.has(c.time))return{...c,color:'#ffd700',borderColor:'#ffd700',wickColor:'#ffd700'};const s=i>=20&&(closed||i<full.length-1)&&emaSignal(c,a[i],b[i]);if(!s||!strongShape(c,s.d,full[i-1],full[i-2]))return c;const col=s.both?(s.d>0?'#adff2f':'#ff8c00'):s.d>0?'#6a5cff':'#d9218f';return{...c,color:col,borderColor:col,wickColor:col}});
 }
 let actx=null,oscs=[],muteT=0,bigOn=false;
 const unlock=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx??=new C();if(actx.state!=='running')actx.resume().catch(()=>{})};
@@ -599,20 +629,22 @@ function siren(big){
 }
 $('mute').onclick=stopSiren;$('stest').onclick=()=>{unlock();siren()};$('btest').onclick=()=>{unlock();siren(true)};
 
-let lvOn=get('lv',true),lastDraw=null;
+let lvOn=get('lv',true),lastDraw=null,gbOn=get('gb',true);
 function draw(full,v=live,a){
  const d=full.slice(-300),N=full.length-1;a??=analyze(d.slice(0,-1));
  clear(v);
  const view=v,n=d.length-1,{chart,cs,l9,l15,extra,lines}=v;
  const lv=v!==live||lvOn;if(v===live)lastDraw=[full,a];
- cs.setData(paintCandles(full,!!R&&v===live));
+ const gold=gbOn?a.breaks.slice(-4).map(x=>d[x.i]):[];
+ cs.setData(paintCandles(full,!!R&&v===live,new Set(gold.map(c=>c.time))));
+ if(v===live)setGlow(gold);
  v.vs.setData(full.map(c=>({time:c.time,value:c.vol,color:c.close>=c.open?'#22c55e80':'#ef444480'})));
  v.vs.applyOptions({visible:volOn});
  if(v!==live)[l9,l15].forEach(thick);
  [[l9,9],[l15,15]].forEach(([s,p])=>s.setData(ema(full,p).map((v,i)=>({time:full[i].time,value:v}))));
  const box=z=>{const s=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:z.lo},topFillColor1:'#a855f740',topFillColor2:'#a855f740',topLineColor:'#a855f7',lineWidth:1});s.setData(d.slice(z.s,z.e+1).map(c=>({time:c.time,value:z.hi})));extra.push(s)};
- const last=a.breaks.at(-1);if(lv&&last)box(last.z);
- if(lv&&a.range&&(!last||a.range.s>last.z.e))box(a.range);
+ const last=gbOn&&a.breaks.at(-1);if(lv&&last)box(last.z);
+ if(lv&&gbOn&&a.range&&(!last||a.range.s>last.z.e))box(a.range);
  const L=a.line;
  if(lv&&L)[[L.at,0],[L.par,2]].forEach(([f,st])=>{const s=chart.addLineSeries({...flat,color:'#e5e7eb',lineWidth:2,lineStyle:st});s.setData([L.i,n].map(i=>({time:d[i].time,value:f(i)})));extra.push(s)});
  (lv?a.sr:[]).forEach(v=>{
@@ -629,7 +661,7 @@ function draw(full,v=live,a){
  });
  if(lv)drawS(cs,lines);
  const mark=(x,txt)=>({time:d[x.i].time,position:x.d>0?'belowBar':'aboveBar',color:x.d>0?'#22c55e':'#ef4444',shape:x.d>0?'arrowUp':'arrowDown',size:.5,text:txt[0]});
- cs.setMarkers([...(R&&v===live?R.marks:[]),...(!lv||S?.chop||chop(d.slice(0,-1))?[]:[...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.breaks.slice(-4).map(x=>mark(x,'BREAK')),...a.sweeps.slice(-4).map(x=>mark(x,'SWEEP'))])].sort((x,y)=>x.time-y.time));
+ cs.setMarkers([...(R&&v===live?R.marks:[]),...(!lv||S?.chop||chop(d.slice(0,-1))?[]:[...a.cross.slice(-8).map(x=>mark(x,'EMA')),...a.sweeps.slice(-4).map(x=>mark(x,'SWEEP'))]),...(gbOn?a.breaks.slice(-4):[]).map(x=>({...mark(x,'BREAK'),color:'#ffd700',text:'BREAK',size:1}))].sort((x,y)=>x.time-y.time));
  if(v!==live){extra.forEach(thick);chart.priceScale('right').applyOptions({autoScale:true});chart.timeScale().setVisibleLogicalRange({from:N-80,to:N+3});return}
  lastC={...d[n],tf};
  $('info').innerHTML=`<span class="${TN[a.t][1]}">${tf}: <b>${TN[a.t][0]}</b></span> · ${a.range?'Range / accumulation chal raha hai':'Range nahi hai'}${sym()==='XAUUSDT'&&paxg?' · Gold: PAXG price (XAU data nahi mila)':''}`;
@@ -650,6 +682,9 @@ volPaint();
 const lvPaint=()=>$('lvb').className=lvOn?'on':'';
 $('lvb').onclick=()=>{lvOn=!lvOn;put('lv',lvOn);lvPaint();if(lastDraw){draw(lastDraw[0],live,lastDraw[1]);if(R)lastC=null}};
 lvPaint();
+const gbPaint=()=>$('gb').className=gbOn?'on':'';
+$('gb').onclick=()=>{gbOn=!gbOn;put('gb',gbOn);gbPaint();if(lastDraw){draw(lastDraw[0],live,lastDraw[1]);if(R)lastC=null}};
+gbPaint();
 $('zm').onclick=()=>zoomMode($('ov').hidden);
 $('rs').onclick=()=>{zoomMode(false);fit=true;tick()};
 $('ov').onpointerdown=e=>{start=point(e);$('ov').setPointerCapture(e.pointerId)};
@@ -768,7 +803,11 @@ function check(t,d){
  state[k]={time:c[n].time,t:a.t,range:!!a.range};
  if(!old||old.time===c[n].time)return;
  emaAlert(t,d,c,a);
- if(!on[t]||S?.chop||chop(c))return;
+ if(!on[t])return;
+ const say0=(m,v,h)=>alertUser(t,m,v,d,a,{why:m,...h});
+ if(gbOn&&a.range&&!old.range)say0('Range / accumulation shuru','रेंज या अक्युमुलेशन ज़ोन बन रहा है',{box:{t1:c[a.range.s].time,t2:c[a.range.e].time,hi:a.range.hi,lo:a.range.lo}});
+ const b=a.breaks.at(-1);if(gbOn&&b&&b.i===n)say0(`✨ GOLDEN breakout: ${b.d>0?'BULLISH (upar)':'BEARISH (neeche)'} candle ne consolidation todi`,`मज़बूत ${b.d>0?'बुलिश':'बेयरिश'} कैंडल ने रेंज तोड़ी`,{box:{t1:c[b.z.s].time,t2:c[b.z.e].time,hi:b.z.hi,lo:b.z.lo}});
+ if(S?.chop||chop(c))return;
  const p=analyze(c.slice(0,n)),x=c[n],y=c[n-1],say=(m,v,h)=>alertUser(t,m,v,d,{...a,line:p.line,sr:p.sr,zones:p.zones},{why:m,...h});
  const crossed=(f)=>y.close<=f(n-1)&&x.close>f(n)?1:y.close>=f(n-1)&&x.close<f(n)?-1:0;
  if(a.t!==old.t)say('Trend ab '+TN[a.t][0],'ट्रेंड अब '+(a.t>0?'अपट्रेंड':a.t<0?'डाउनट्रेंड':'साइडवेज़')+' है',{seg:[[c[n-39].time,c[n-39].close],[x.time,x.close]]});
@@ -780,8 +819,6 @@ function check(t,d){
  for(const v of p.sr){const h=p.A*.25,s=crossed(()=>v+h)>0?1:crossed(()=>v-h)<0?-1:0;if(s)say(`${s>0?'Resistance':'Support'} ${v.toFixed(2)} break`,s>0?'रेजिस्टेंस टूटा':'सपोर्ट टूटा',{level:v})}
  for(const w of a.sweeps.filter(w=>w.i===n))say(`Liquidity sweep ${w.d>0?'neeche (bullish rejection)':'upar (bearish rejection)'} ${w.v.toFixed(2)}`,`लिक्विडिटी स्वीप, ${w.d>0?'नीचे':'ऊपर'} के स्टॉप लॉस हिट हुए`,{level:w.v});
  const e=a.cross.at(-1);if(e&&e.i===n)say(`EMA 9/15 cross ${e.d>0?'upar (uptrend)':'neeche (downtrend)'}`,`ई एम ए क्रॉस, ${e.d>0?'अपट्रेंड':'डाउनट्रेंड'}`,{dots:[a.e9[n]]});
- if(a.range&&!old.range)say('Range / accumulation shuru','रेंज या अक्युमुलेशन ज़ोन बन रहा है',{box:{t1:c[a.range.s].time,t2:c[a.range.e].time,hi:a.range.hi,lo:a.range.lo}});
- const b=a.breaks.at(-1);if(b&&b.i===n)say(`Strong ${b.d>0?'BULLISH':'BEARISH'} candle ne range todi`,`मज़बूत ${b.d>0?'बुलिश':'बेयरिश'} कैंडल ने रेंज तोड़ी`,{box:{t1:c[b.z.s].time,t2:c[b.z.e].time,hi:b.z.hi,lo:b.z.lo}});
 }
 
 let busy=false,round=0;
@@ -1097,7 +1134,7 @@ function trioAlert(c,dir,five){
 }
 trio();setInterval(trio,10000);
 show();setInterval(show,60000);
-paint();tick();setInterval(tick,5000);
+paint();tick();setInterval(tick,5000);glowLoop();
 /* bottom tabs */
 let cur='chart';
 function tab(n){
