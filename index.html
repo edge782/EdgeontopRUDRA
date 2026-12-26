@@ -79,6 +79,8 @@ body{touch-action:pan-x pan-y}
 #delx{position:absolute;z-index:8;width:32px;height:32px;padding:0;border-radius:50%;background:#ef4444;border-color:#fff;color:#fff;font-size:15px}
 #mute{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:70;background:#ef4444;border-color:#fff;color:#fff;font-size:16px;font-weight:700;padding:12px 22px;border-radius:99px;white-space:nowrap}
 @media(max-height:500px){header,#info{display:none}#tabs button span{display:none}}
+.glow{position:absolute;width:12px;border-radius:6px;pointer-events:none;z-index:3;animation:glow .8s ease-in-out infinite alternate}@keyframes glow{from{box-shadow:0 0 4px 1px #ffd70070}to{box-shadow:0 0 16px 6px #ffd700}}
+#zone{position:absolute;left:0;top:0;z-index:2;pointer-events:none;display:block}#zone polygon{fill:#ffd70018;stroke:#ffd700;stroke-width:2.5;filter:drop-shadow(0 0 5px #ffd700)}
 </style>
 </head>
 <body>
@@ -116,9 +118,8 @@ input,button{width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1p
 .c b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
 .g .c:first-child{grid-column:1/-1;background:linear-gradient(135deg,#1c2844,#131a28);border-color:#3a4a72}
 .g .c:first-child b{font-size:28px;color:var(--go)}
-.g .w{grid-column:1/-1}.g .w b{font-size:24px}.g .w~.c{grid-column:1/-1}
+.g .w{grid-column:1/-1}.g .w b{font-size:24px}
 .up{color:#22c55e}.dn{color:#ef4444}.t{margin-top:8px}
-.glow{position:absolute;width:12px;border-radius:6px;pointer-events:none;z-index:3;animation:glow .8s ease-in-out infinite alternate}@keyframes glow{from{box-shadow:0 0 4px 1px #ffd70070}to{box-shadow:0 0 16px 6px #ffd700}}
 .box{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:8px}
 svg{display:block;width:100%;height:340px;background:#000;border-radius:10px;touch-action:none;-webkit-user-select:none;user-select:none}
 svg text{fill:var(--mu);font-size:10px}
@@ -130,6 +131,15 @@ nav button span{font-size:18px;line-height:1.2}nav button.on{background:#1c2844;
 body{padding:0 10px 16px}header h1{display:none}header{justify-content:center}
 nav{position:sticky;top:0;bottom:auto;border:1px solid var(--ln);border-radius:12px;padding:3px;margin-bottom:8px;z-index:5}
 nav button{display:flex;justify-content:center;gap:5px;padding:6px 0}
+body{background:radial-gradient(120% 40% at 50% 0,#16213d 0,var(--bg) 70%) fixed}
+#cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}#cats[hidden]{display:none}
+#cats button{margin:0;padding:8px 2px;border-radius:14px;border-bottom:3px solid var(--k);line-height:1.3}
+#cats button.on{background:linear-gradient(160deg,var(--k) -60%,var(--sf) 85%);border-color:var(--k);box-shadow:0 0 12px -3px var(--k)}
+#cats b,#cats small{display:block;font-size:11px}#cats b{font-size:13px}
+.c{border-radius:16px;box-shadow:0 6px 16px -10px #000;background:linear-gradient(160deg,#172136,#111827)}
+.box{border-radius:18px;box-shadow:0 10px 24px -14px #2962ff}
+#list details{border-left:4px solid var(--k)}
+.tag{font-style:normal;font-size:10px;font-weight:700;color:var(--k);border:1px solid var(--k);border-radius:99px;padding:1px 7px;margin-right:6px}
 </style></head><body>
 <header><h1>Delta Journal</h1><small id="st" role="status">Jude nahi hain</small></header>
 <form id="login">
@@ -140,6 +150,7 @@ nav button{display:flex;justify-content:center;gap:5px;padding:6px 0}
 </form>
 <div id="app" hidden>
 <nav><button data-tab="chart" class="on"><span>📈</span>Chart</button><button data-tab="hist"><span>📜</span>History</button><button data-tab="set"><span>⚙️</span>Setting</button></nav>
+<div id="cats"></div>
 <section id="p-chart">
 <div class="g" id="sum"></div>
 <h2>📈 PnL growth (fee ke baad)</h2>
@@ -204,6 +215,15 @@ async function tick(){
  finally{ticking=false}
 }
 setInterval(tick,10000);
+const COINS={all:['📊 All','#2962ff'],gold:['🥇 Gold','#f0b43c'],btc:['₿ BTC','#f7931a'],eth:['Ξ ETH','#8b7cf6']};
+let cat='all';
+const coin=t=>/XAU|PAXG/i.test(t.sym)?'gold':/BTC/i.test(t.sym)?'btc':/ETH/i.test(t.sym)?'eth':'all';
+const mine=a=>cat==='all'?a:a.filter(t=>coin(t)===cat);
+const sumOf=(a,k)=>a.reduce((s,t)=>s+t[k],0);
+function cats(){
+ put($('cats'),Object.entries(COINS).map(([key,[name,color]])=>{const a=key==='all'?closed:closed.filter(t=>coin(t)===key),v=sumOf(a,'net');return `<button data-cat="${key}" class="${key===cat?'on':''}" style="--k:${color}"><b>${name}</b><small class="${cls(v)}">${money(v)}</small><small>${a.length} trade</small></button>`}).join(''));
+}
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;view=null;sel=null;yo=0;yr=null;ys=1;paint()};
 const money=v=>(v<0?'-':'+')+'$'+Math.abs(v).toFixed(2);
 const cls=v=>v<0?'dn':'up';
 const when=v=>new Date(v).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
@@ -261,40 +281,45 @@ function paint(){
  const rows=tx.filter(t=>PNL.includes(t.transaction_type));
  const add=f=>rows.filter(f).reduce((s,t)=>s+Number(t.amount),0),today=new Date().toDateString();
  const card=(n,v,c,sub)=>`<div class="c"><small>${n}</small><b class="${c}">${v}</b><small>${sub}</small></div>`;
+ const C=mine(closed),win=C.length?Math.round(C.filter(t=>t.net>0).length*100/C.length):0,all=cat==='all';
+ const day=all?add(t=>new Date(t.created_at).toDateString()===today):sumOf(C.filter(t=>new Date(t.to).toDateString()===today),'net');
+ cats();
  put($('sum'),card('Current balance',wallet==null?'—':'$'+wallet.toFixed(2),'',wallet==null?'':'₹'+(wallet*INR).toFixed(0))+
-  totalCard(add(()=>true),add(t=>t.transaction_type.startsWith('commission')),add(t=>t.transaction_type==='funding'))+
-  (v=>card('Aaj'+(v<0?' Loss':' Profit'),money(v),cls(v),'₹'+(v*INR).toFixed(0)+' · fee kaatkar'))(add(t=>new Date(t.created_at).toDateString()===today)));
+  (all?totalCard(add(()=>true),add(t=>t.transaction_type.startsWith('commission')),add(t=>t.transaction_type==='funding')):totalCard(sumOf(mine([...closed,...open]),'net'),-sumOf(mine([...closed,...open]),'fee'),sumOf(mine([...closed,...open]),'funding')))+
+  card('Aaj'+(day<0?' Loss':' Profit'),money(day),cls(day),'₹'+(day*INR).toFixed(0)+' · fee kaatkar')+
+  card('🎯 Win rate',win+'%',win<50?'dn':'up',C.filter(t=>t.net>0).length+' jeet · '+C.filter(t=>t.net<=0).length+' haar'));
  const shown=new Set([...document.querySelectorAll('#list details[open]')].map(e=>e.dataset.id));
- const list=[...open,...[...closed].reverse()];
+ const list=mine([...open,...[...closed].reverse()]);
  $('n').textContent=`(${list.length})`;
- put($('list'),gap()+list.map(t=>`<details class="c t" data-id="${esc(t.id)}"${shown.has(t.id)?' open':''}><summary>${!t.to?'🟡 OPEN':t.net<0?'🔴':'🟢'} ${esc(t.sym)} <span class="${cls(t.net)}">${money(t.net)}</span><br><small>${when(t.to??t.from)}</small></summary>${info(t)}</details>`).join('')||'<small>Koi trade nahi</small>');
+ put($('list'),(all?gap():'')+list.map(t=>`<details class="c t" style="--k:${COINS[coin(t)][1]}" data-id="${esc(t.id)}"${shown.has(t.id)?' open':''}><summary>${!t.to?'🟡 OPEN':t.net<0?'🔴':'🟢'} <i class="tag">${coin(t)==='all'?'OTHER':coin(t).toUpperCase()}</i>${esc(t.sym)} <span class="${cls(t.net)}">${money(t.net)}</span><br><small>${when(t.to??t.from)}</small></summary>${info(t)}</details>`).join('')||'<small>Koi trade nahi</small>');
  chart();
 }
 /* ---- chart: zoom, drag, dots ---- */
 let dots=[],shownY=[0,0];
 function fit(a,b){
- const n=closed.length,span=Math.max(Math.min(4,n),Math.min(n*3,b-a));
+ const n=mine(closed).length,span=Math.max(Math.min(4,n),Math.min(n*3,b-a));
  a=Math.max(-span*.8,Math.min(n-span*.2,a));view=[a,a+span];chart();
 }
-const range=()=>view||[0,closed.length];
+const range=()=>view||[0,mine(closed).length];
 function zoom(f,at=.5){yr=null;const[a,b]=range(),m=a+(b-a)*at;fit(m-(m-a)*f,m+(b-m)*f)}
 function chart(){
  const el=$('ch'),W=el.clientWidth||360,H=340;el.setAttribute('viewBox',`0 0 ${W} ${H}`);
- let sum=0;const pts=[0,...closed.map(t=>sum+=t.net)],[a,b]=range();
+ const C=mine(closed);let sum=0;const pts=[0,...C.map(t=>sum+=t.net)],[a,b]=range();
  const part=pts.slice(Math.max(0,Math.floor(a)),Math.max(0,Math.ceil(b)+1)),[lo,hi]=yr||[Math.min(0,...part),Math.max(0,...part)],R=W-52;
  const x=i=>12+(i-a)/((b-a)||1)*(R-18),y=v=>H/2+(H/2-16-(v-lo)/((hi-lo)||1)*(H-32))*ys+yo;
  shownY=[lo,hi];
- dots=closed.map((t,i)=>({t,x:x(i+1),y:y(pts[i+1])})).filter(d=>d.x>=0&&d.x<=R&&d.y>=0&&d.y<=H);
+ dots=C.map((t,i)=>({t,x:x(i+1),y:y(pts[i+1])})).filter(d=>d.x>=0&&d.x<=R&&d.y>=0&&d.y<=H);
  const line=pts.map((v,i)=>x(i)+','+y(v)).join(' '),col=sum<0?'#ef4444':'#22c55e';
  const grid=[0,1,2,3,4].map(i=>{const py=H-16-i*(H-32)/4,v=lo+(H/2-16-(py-H/2-yo)/ys)/(H-32)*((hi-lo)||1);return`<line x1="0" x2="${R}" y1="${py}" y2="${py}" stroke="#141c2b"/><text x="${R+6}" y="${py+3}">$${v.toFixed(2)}</text>`}).join('');
  put(el,`<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient><clipPath id="cl"><rect width="${R}" height="${H}"/></clipPath></defs>${grid}<line x1="0" x2="${R}" y1="${y(0)}" y2="${y(0)}" stroke="#f0b43c" stroke-dasharray="4" opacity=".6"/><g clip-path="url(#cl)"><polygon points="${x(0)},${Math.max(H,...pts.map(y))} ${line} ${x(pts.length-1)},${Math.max(H,...pts.map(y))}" fill="url(#gr)"/><polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${line}"/></g>`+
   dots.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="${d.t.id===sel?8:5}" fill="${d.t.net<0?'#ef4444':'#22c55e'}" stroke="${d.t.id===sel?'#fff':'#000'}" stroke-width="2"/>`).join(''));
- $('range').textContent=closed.length?`Upar ${money(hi)} · neeche ${money(lo)} · dot par tap karein`:'Abhi koi band trade nahi';
- const t=closed.find(t=>t.id===sel);put($('pick'),t?`<div class="c t"><b>${t.net<0?'🔴':'🟢'} ${esc(t.sym)}</b>${info(t)}</div>`:'');
+ $('range').textContent=C.length?`Upar ${money(hi)} · neeche ${money(lo)} · dot par tap karein`:'Abhi koi band trade nahi';
+ const t=C.find(t=>t.id===sel);put($('pick'),t?`<div class="c t"><b>${t.net<0?'🔴':'🟢'} ${esc(t.sym)}</b>${info(t)}</div>`:'');
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('[data-tab]').forEach(x=>x.className=x===b?'on':'');
  for(const n of['chart','hist','set'])$('p-'+n).hidden=n!==b.dataset.tab;
+  $('cats').hidden=b.dataset.tab==='set';
  scrollTo(0,0);if(b.dataset.tab==='chart')chart();
 });
 $('zi').onclick=()=>zoom(.6);$('zo').onclick=()=>zoom(1/.6);$('zr').onclick=()=>{view=null;sel=null;yo=0;yr=null;ys=1;chart()};
@@ -416,25 +441,28 @@ function levels(d,A){
  return [...L.filter(x=>x<px).slice(-2),...L.filter(x=>x>=px).slice(0,2)];
 }
 /* asli consolidation: 15+ candle, tang range, upar aur neeche 2-2 baar takraye, koi seedhi chaal nahi */
-/* zyadatar candles ke high-low ek hi patti me (1-2 spike chalenge) */
-function clusterAt(d,end,A){
+/* zyadatar candles ke high-low ek patti me: flat = rectangle, tirchhi = parallel channel */
+function boxAt(d,end,A,sloped){
  let best=null;
  for(let s=end-14;s>=Math.max(0,end-59);s--){
-  const w=d.slice(s,end+1),n=w.length,q=(k,p)=>w.map(c=>c[k]).sort((a,b)=>a-b)[Math.round((n-1)*p)];
-  const hi=q('high',.8),lo=q('low',.2),h=hi-lo;
-  if(h<=0||h>A*3)continue;
-  if(w.filter(c=>c.close>=lo&&c.close<=hi).length<n*.85)continue;
-  if(w.some(c=>c.close>hi+A*1.5||c.close<lo-A*1.5))continue;
-  const path=w.slice(1).reduce((t,c,i)=>t+Math.abs(c.close-w[i].close),0),net=Math.abs(w[n-1].close-w[0].close);
+  const w=d.slice(s,end+1),n=w.length,mx=(n-1)/2,m=sloped?w.reduce((t,c,i)=>t+(i-mx)*c.close,0)/w.reduce((t,c,i)=>t+(i-mx)**2,0):0;
+  const adj=w.map((c,i)=>({high:c.high-m*i,low:c.low-m*i,close:c.close-m*i}));
+  const q=(k,p)=>adj.map(c=>c[k]).sort((a,b)=>a-b)[Math.round((n-1)*p)];
+  const hi=q('high',.8),lo=q('low',.2),h=hi-lo,rise=Math.abs(m)*(n-1),last=adj[n-1].close;
+  if(h<=0||h>A*3||last>hi+h*.1||last<lo-h*.1)continue;
+  if(sloped&&(rise<h*.5||rise>h*1.5))continue;
+  if(adj.filter(c=>c.close>=lo&&c.close<=hi).length<n*.85)continue;
+  if(adj.some(c=>c.close>hi+A*1.5||c.close<lo-A*1.5))continue;
+  const path=adj.slice(1).reduce((t,c,i)=>t+Math.abs(c.close-adj[i].close),0),net=Math.abs(last-adj[0].close);
   if(net>h*1.1||net>path*.25)continue;
   let top=0,bot=0,wasT=false,wasB=false;
-  for(const c of w){const t=c.high>=hi-h*.15,b=c.low<=lo+h*.15;if(t&&!wasT)top++;if(b&&!wasB)bot++;wasT=t;wasB=b}
-  if(top>=2&&bot>=2)best={s,e:end,hi,lo};
+  for(const c of adj){const t=c.high>=hi-h*.15,b=c.low<=lo+h*.15;if(t&&!wasT)top++;if(b&&!wasB)bot++;wasT=t;wasB=b}
+  if(top>=2&&bot>=2)best={s,e:end,hi,lo,m};
  }
  return best;
 }
 function rangeAt(d,end,A){
- return clusterAt(d,end,A)||tightAt(d,end,A);
+ return boxAt(d,end,A,false)||tightAt(d,end,A)||boxAt(d,end,A,true);
 }
 function tightAt(d,end,A){
  let hi=-Infinity,lo=Infinity,path=0,best=null;
@@ -455,8 +483,20 @@ function tightAt(d,end,A){
  return best;
 }
 /* breakout candle par chamakti golden roshni */
-let glows=[];
+let glows=[],zone=null;
+function zoneDraw(){
+ let el=$('zone');
+ if(!el){$('lwc').insertAdjacentHTML('beforeend','<svg id="zone"><polygon/></svg>');el=$('zone')}
+ const p=el.firstChild,z=zone,price=lastC?.close??z?.close;
+ const pad=z?(z.hi-z.lo)*.1:0;
+ if(!z||price>z.hi+z.rise+pad||price<z.lo+z.rise-pad)return p.setAttribute('points','');
+ const ts=live.chart.timeScale(),x1=ts.timeToCoordinate(z.t1),x2=ts.timeToCoordinate(z.t2),y=v=>live.cs.priceToCoordinate(v);
+ el.setAttribute('width',ts.width());el.setAttribute('height',$('lwc').clientHeight-ts.height());
+ const pts=[[x1,y(z.hi)],[x2,y(z.hi+z.rise)],[x2,y(z.lo+z.rise)],[x1,y(z.lo)]];
+ p.setAttribute('points',pts.flat().includes(null)?'':pts.join(' '));
+}
 function glowLoop(){
+ zoneDraw();
  const ts=live.chart.timeScale(),w=ts.width();
  for(const g of glows){
   const x=ts.timeToCoordinate(g.c.time),a=live.cs.priceToCoordinate(g.c.high),b=live.cs.priceToCoordinate(g.c.low);
@@ -494,7 +534,7 @@ function analyze(d){
   const body=c.close-c.open;
   if(Math.abs(body)>A&&Math.abs(body)>(c.high-c.low)*.6){
    const z=rangeAt(d,i-1,A);
-   if(z&&(body>0?c.close>z.hi:c.close<z.lo))breaks.push({i,d:Math.sign(body),z});
+   if(z&&(body>0?c.close>z.hi+(z.m||0)*(i-z.s):c.close<z.lo+(z.m||0)*(i-z.s)))breaks.push({i,d:Math.sign(body),z});
   }
  }
  return{...liquidity(d,A),A,e9,e15,cross,breaks,t:trend(d,A),line:trendline(d,A),sr:levels(d,A),range:rangeAt(d,d.length-1,A)};
@@ -662,9 +702,10 @@ function draw(full,v=live,a){
  v.vs.applyOptions({visible:volOn});
  if(v!==live)[l9,l15].forEach(thick);
  [[l9,9],[l15,15]].forEach(([s,p])=>s.setData(ema(full,p).map((v,i)=>({time:full[i].time,value:v}))));
- const box=z=>{const s=chart.addBaselineSeries({...flat,baseValue:{type:'price',price:z.lo},topFillColor1:'#a855f740',topFillColor2:'#a855f740',topLineColor:'#a855f7',lineWidth:1});s.setData(d.slice(z.s,z.e+1).map(c=>({time:c.time,value:z.hi})));extra.push(s)};
- const last=gbOn&&a.breaks.at(-1);if(lv&&last)box(last.z);
- if(lv&&gbOn&&a.range&&(!last||a.range.s>last.z.e))box(a.range);
+ if(v===live){
+  const z=gbOn&&a.range;
+  zone=z?{t1:d[z.s].time,t2:d[n].time,hi:z.hi,lo:z.lo,rise:(z.m||0)*(n-z.s),close:d[n].close}:null;
+ }
  const L=a.line;
  if(lv&&L)[[L.at,0],[L.par,2]].forEach(([f,st])=>{const s=chart.addLineSeries({...flat,color:'#e5e7eb',lineWidth:2,lineStyle:st});s.setData([L.i,n].map(i=>({time:d[i].time,value:f(i)})));extra.push(s)});
  (lv?a.sr:[]).forEach(v=>{
