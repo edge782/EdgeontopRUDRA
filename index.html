@@ -416,7 +416,27 @@ function levels(d,A){
  return [...L.filter(x=>x<px).slice(-2),...L.filter(x=>x>=px).slice(0,2)];
 }
 /* asli consolidation: 15+ candle, tang range, upar aur neeche 2-2 baar takraye, koi seedhi chaal nahi */
+/* zyadatar candles ke high-low ek hi patti me (1-2 spike chalenge) */
+function clusterAt(d,end,A){
+ let best=null;
+ for(let s=end-14;s>=Math.max(0,end-59);s--){
+  const w=d.slice(s,end+1),n=w.length,q=(k,p)=>w.map(c=>c[k]).sort((a,b)=>a-b)[Math.round((n-1)*p)];
+  const hi=q('high',.8),lo=q('low',.2),h=hi-lo;
+  if(h<=0||h>A*3)continue;
+  if(w.filter(c=>c.close>=lo&&c.close<=hi).length<n*.85)continue;
+  if(w.some(c=>c.close>hi+A*1.5||c.close<lo-A*1.5))continue;
+  const path=w.slice(1).reduce((t,c,i)=>t+Math.abs(c.close-w[i].close),0),net=Math.abs(w[n-1].close-w[0].close);
+  if(net>h*1.1||net>path*.25)continue;
+  let top=0,bot=0,wasT=false,wasB=false;
+  for(const c of w){const t=c.high>=hi-h*.15,b=c.low<=lo+h*.15;if(t&&!wasT)top++;if(b&&!wasB)bot++;wasT=t;wasB=b}
+  if(top>=2&&bot>=2)best={s,e:end,hi,lo};
+ }
+ return best;
+}
 function rangeAt(d,end,A){
+ return clusterAt(d,end,A)||tightAt(d,end,A);
+}
+function tightAt(d,end,A){
  let hi=-Infinity,lo=Infinity,path=0,best=null;
  for(let s=end;s>=0;s--){
   hi=Math.max(hi,d[s].high);lo=Math.min(lo,d[s].low);
